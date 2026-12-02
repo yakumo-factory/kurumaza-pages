@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ja" data-shell="v9">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>道信俊昭 — 津和野町議会レポート</title>
+<style>
+/* spacing-exceptions: 0 1px 2px 3px 5px 6px 7px 9px 10px 26px 34px */
+/* reason: every value above is kept from the mock (docs/mocks/v9/v9.css) so the look does not change. */
+/* v9 style layer of the council report (canonical; the mock is now a record of decisions).
+   Fixed layout: b (tinted page + left-ruled headings, white boxes only for data), body text capped at 45em, white page.
+   Raw colors live only in the :root token definitions below; everything else uses var(--*).
+   A dark scheme would swap the :root values only; no dark color-scheme media block is kept here.
+   Component CSS (tables, switches, question lists, cards, ...) is appended by the component tasks. */
+:root{
+  /* colors */
+  --bg:#ffffff; --surface:#ffffff; --side:#f7f8fa;
+  --ink:#1c1e26; --ink-soft:#4d5263; --ink-faint:#656a7e; --zero:#8a8fa3; --rest:#c3c6cf; --rest-soft:#eceef1;
+  --line:#e2e4ea; --line-soft:#eef0f4;
+  --accent:#3a4a8c; --accent-ink:#2c3a70; --accent-soft:#eceff8;
+  --a2:#6b76b0; --a3:#a9b0d3; --a4:#d5d9ec; --a5:#eceef7;
+  --on-accent:#ffffff; /* text on an --accent fill */
+  /* shadows (the mock's raw rgba() values, moved into tokens) */
+  --shadow-card:0 1px 2px rgba(28,30,38,.04),0 8px 24px -18px rgba(28,30,38,.25);
+  --shadow-hover:0 6px 18px -12px rgba(58,74,140,.5);
+  --shadow-overlay:0 0 40px rgba(0,0,0,.2);
+  /* per-person colors: the --accent hue (228deg, saturation 41%) at HSL lightness 17/28/39/50/61/72%,
+     dark to light; --person-3 is --accent itself. CIE L* steps are about 9-13 apart. */
+  --person-1:#19203d; --person-2:#2a3564; --person-3:#3a4a8c; --person-4:#4a5fb4; --person-5:#7282c4; --person-6:#99a5d5;
+  /* spacing steps */
+  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:40px; --sp7:64px;
+  --radius:8px;
+  --cap:45em; /* body text cap (45 characters) */
+  --fs:15px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{ background:var(--bg); color:var(--ink); font-size:var(--fs); line-height:1.75;
+  font-family:"Yu Gothic UI","Yu Gothic","游ゴシック","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  font-feature-settings:"palt"; -webkit-text-size-adjust:100%; }
+a{ color:var(--accent); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.scroll:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.ic{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+/* ---- shell: sidebar ---- */
+.shell{ display:flex; min-height:100vh; }
+.side{ width:252px; flex:none; background:var(--side); border-right:1px solid var(--line); padding:var(--sp4) var(--sp3);
+  position:sticky; top:0; height:100vh; overflow-y:auto; font-size:14px; }
+.side .back{ display:flex; gap:var(--sp2); align-items:center; color:var(--ink-faint); text-decoration:none; font-size:12.5px; padding:var(--sp1) var(--sp2); }
+.side .rep{ margin:var(--sp2) 0 var(--sp4); padding:var(--sp2) var(--sp3); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); font-weight:700; display:flex; gap:var(--sp2); align-items:center; }
+.side .grp{ margin-top:var(--sp4); }
+.side .gh{ font-size:11.5px; color:var(--ink-faint); letter-spacing:.06em; padding:0 var(--sp2) var(--sp1); }
+.side a.it{ display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); border-radius:6px; color:var(--ink-soft); text-decoration:none; }
+.side a.it:hover{ background:var(--accent-soft); color:var(--accent-ink); }
+.side a.it[aria-current]{ background:var(--accent-soft); color:var(--accent-ink); font-weight:700; }
+.side details > summary{ list-style:none; cursor:pointer; display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); color:var(--ink-soft); border-radius:6px; }
+.side details > summary::-webkit-details-marker{ display:none; }
+.side details > summary::after{ content:""; margin-left:auto; border:4px solid transparent; border-left-color:var(--ink-faint); transform:translateX(2px); transition:transform .15s; }
+.side details[open] > summary::after{ transform:rotate(90deg) translateX(2px); }
+.side .sub{ padding-left:26px; }
+.side .sub a.it{ padding:var(--sp1) var(--sp2); font-size:13.5px; }
+.side .toc{ margin:2px 0 var(--sp2) 34px; border-left:1px solid var(--line); }
+.side .toc a{ display:block; padding:3px var(--sp3); font-size:12.5px; color:var(--ink-faint); text-decoration:none; }
+.side .toc a:hover{ color:var(--accent-ink); }
+/* the section in view, marked by the shell script (not in the mock) */
+.side .toc a[aria-current]{ color:var(--accent-ink); font-weight:700; box-shadow:inset 2px 0 0 var(--accent); }
+/* report switch: the legacy cross-nav block sits in .rep under the report name */
+.side .rep{ flex-wrap:wrap; }
+.side .rep a.rep-link{ display:flex; gap:var(--sp2); align-items:center; flex:1 1 auto; color:inherit; text-decoration:none; }
+.side .rep a.rep-link:hover,.side .rep a.rep-link[aria-current]{ color:var(--accent-ink); }
+.side .rep .cross-nav{ flex-basis:100%; font-weight:400; font-size:12.5px; }
+.side .cross-nav-inner{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp2); }
+.side .cross-nav a{ color:var(--accent); text-decoration:none; }
+.side .cross-nav-sep{ color:var(--line); }
+
+/* ---- shell: breadcrumb and page frame ---- */
+.main{ flex:1; min-width:0; }
+.crumb{ font-size:12.5px; color:var(--ink-faint); padding:var(--sp3) var(--sp6); border-bottom:1px solid var(--line-soft); background:var(--bg); }
+.crumb b{ color:var(--ink); font-weight:600; }
+.page{ max-width:1080px; padding:var(--sp6) var(--sp6) var(--sp7); }
+.menu{ display:none; }
+
+/* ---- page head: kicker, title, lead (the how-to box is a component) ---- */
+.kicker{ display:inline-block; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; margin-bottom:var(--sp2); }
+h1{ font-size:28px; line-height:1.35; margin:0 0 var(--sp3); letter-spacing:.02em; }
+.lead{ max-width:var(--cap); color:var(--ink-soft); margin:0 0 var(--sp5); }
+
+/* ---- sections: layout b (tinted page + left-ruled heading; white box only for data) ---- */
+/* --measure is the wrap width of body text in a section: the cap by default;
+   .sec.fit follows the section (= table) width and still stops at the cap. */
+.sec{ --measure:var(--cap); margin:0 0 var(--sp7); }
+.sec.fit{ --measure:min(var(--cap), 100%); }
+.sec > h2{ font-size:20px; line-height:1.4; margin:0 0 var(--sp3); border-left:4px solid var(--accent); padding-left:var(--sp3); }
+.sec h3{ font-size:17px; margin:var(--sp6) 0 var(--sp2); }
+.sec h4.sub{ font-size:14px; margin:var(--sp4) 0 var(--sp2); color:var(--ink-soft); }
+.prose{ max-width:var(--measure, var(--cap)); margin:0 0 var(--sp4); color:var(--ink-soft); }
+.meta{ max-width:var(--measure, var(--cap)); font-size:13px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.terms{ max-width:var(--measure, var(--cap)); font-size:12.5px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.data{ margin:0 0 var(--sp4); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp4);
+  box-shadow:var(--shadow-card); }
+
+/* ---- footer (tinted) ---- */
+.foot{ border-top:1px solid var(--line); padding:var(--sp5) var(--sp6); font-size:12.5px; color:var(--ink-faint); background:var(--side); }
+.foot a{ color:var(--accent); }
+.foot p{ margin:0; }
+.foot p + p{ margin-top:var(--sp1); }
+/* the one <noscript> note of the shell (requirement 3.8) */
+.noscript{ margin:0; padding:var(--sp2) var(--sp6); font-size:12.5px; background:var(--accent-soft); color:var(--accent-ink); }
+
+/* ---- mobile: sidebar becomes an overlay menu, body is one column ---- */
+@media (max-width:640px){
+  .side{ position:fixed; left:0; top:0; z-index:40; transform:translateX(-100%); transition:transform .2s; box-shadow:var(--shadow-overlay); }
+  .side.open{ transform:none; }
+  .side:target{ transform:none; }
+  .menu{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; margin-right:var(--sp2); border:1px solid var(--line); border-radius:8px; background:var(--surface); vertical-align:middle; }
+  .crumb{ padding:var(--sp2) var(--sp4); position:sticky; top:0; z-index:30; }
+  .page{ padding:var(--sp5) var(--sp4) var(--sp6); }
+  h1{ font-size:23px; }
+  .data{ padding:var(--sp3); }
+  .foot{ padding:var(--sp4); }
+  .noscript{ padding:var(--sp2) var(--sp4); }
+}
+
+/* ---- components (4.1): how-to box, counting section, tag, link rows, stacked band, policy marks ---- */
+/* how-to box: the mock's list indent of 1.2em is put on the --sp4 step (16px at 14px text vs 16.8px). */
+.howto{ max-width:var(--cap); border-left:3px solid var(--a3); background:var(--accent-soft); padding:var(--sp3) var(--sp4); border-radius:0 var(--radius) var(--radius) 0; margin:0 0 var(--sp6); font-size:14px; }
+.howto h2{ all:unset; display:block; font-weight:700; font-size:13px; color:var(--accent-ink); margin-bottom:var(--sp1); }
+.howto ul{ margin:0; padding-left:var(--sp4); }
+.howto li{ margin:2px 0; }
+.count{ font-size:14px; }
+.count dl{ margin:0; max-width:var(--cap); }
+.count dt{ font-weight:700; margin-top:var(--sp3); }
+.count dd{ margin:var(--sp1) 0 0; color:var(--ink-soft); }
+/* small tag: one part, four variants (legacy tag / ab / sk / rtag) */
+.tag{ display:inline-block; font-size:12px; line-height:1.6; padding:0 9px; border-radius:999px; border:1px solid var(--a4); background:var(--accent-soft); color:var(--accent-ink); }
+.tag.rest{ border-color:var(--line); background:var(--line-soft); color:var(--ink-faint); }
+.tag.role{ background:var(--surface); }
+.tag.out{ border-color:var(--line); background:var(--line-soft); color:var(--ink-soft); }
+/* link rows: page name + one-line description + arrow, ruled rows (not cards) */
+.llist{ list-style:none; margin:var(--sp2) 0 0; padding:0; max-width:var(--cap); border-top:1px solid var(--line); }
+.llist li{ border-bottom:1px solid var(--line); }
+.lrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--sp3); padding:var(--sp3) var(--sp2); text-decoration:none; color:var(--ink); }
+.lrow:hover{ background:var(--accent-soft); }
+.lrow .lt{ display:flex; gap:var(--sp2); align-items:center; font-weight:700; color:var(--accent-ink); }
+.lrow:hover .lt{ text-decoration:underline; text-underline-offset:3px; }
+.lrow .lt .ic{ color:var(--accent); }
+.lrow .ld{ grid-column:1; font-size:13px; color:var(--ink-soft); }
+.lrow .ar{ grid-column:2; grid-row:1 / span 2; align-self:center; color:var(--accent); }
+/* stacked band: tones 1-5 run dark to light; a legend may reuse the same tone classes */
+.stack{ display:flex; height:16px; border-radius:2px; overflow:hidden; }
+.stack .seg{ width:var(--w); }
+.stack .t1, .stacklegend .t1{ background:var(--accent-ink); }
+.stack .t2, .stacklegend .t2{ background:var(--accent); }
+.stack .t3, .stacklegend .t3{ background:var(--a2); }
+.stack .t4, .stacklegend .t4{ background:var(--a3); }
+.stack .t5, .stacklegend .t5{ background:var(--a4); }
+.stacklegend{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp4); font-size:12.5px; color:var(--ink-soft); margin:var(--sp3) 0 0; }
+.stacklegend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+/* policy marks: fixed-width columns so the marks line up across items */
+.pmarks{ display:inline-grid; grid-template-columns:8.6em 8.2em; column-gap:var(--sp3); align-items:baseline; }
+.pmark{ font-size:11.5px; padding:0 var(--sp2); border-radius:999px; line-height:1.7; white-space:nowrap; text-align:center; }
+.pmark.council{ background:var(--accent); color:var(--on-accent); }
+.pmark.executive{ background:var(--a3); color:var(--ink); }
+.pmark.after{ border:1px solid var(--a2); color:var(--accent-ink); }
+.pmark.none{ border:1px dashed var(--a3); color:var(--ink-faint); }
+
+/* ---- components (4.2): table + scale bar, heat cells, number cells ---- */
+/* a table wider than the page scrolls inside this wrapper, never the page (2.8; the mock's .scroll) */
+.scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.tbl{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.tbl th,.tbl td{ padding:7px 10px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:middle; }
+.tbl thead th{ font-size:12px; color:var(--ink-faint); font-weight:600; border-bottom:1px solid var(--line); white-space:nowrap; }
+.tbl tbody th{ font-weight:600; }
+.tbl tbody tr:last-child > *{ border-bottom:0; }
+.tbl .num{ text-align:right; white-space:nowrap; }
+.tbl a{ text-decoration:none; }
+.tbl a:hover{ text-decoration:underline; }
+.tbl tr.total > *{ border-top:1px solid var(--line); font-weight:700; }
+/* the caption names the table for assistive tech only; the visible title is the heading above the box */
+.tbl > caption{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* unified columns: name, scale bar (takes the rest), numbers */
+.cols{ table-layout:fixed; }
+.cols .c-name{ width:15em; }
+.cols .c-num{ width:5.5em; }
+.barcell{ padding-right:var(--sp4)!important; }
+/* the bar element is left out for 0, so no width rule hides it */
+.hbar{ display:block; height:10px; width:var(--w); min-width:2px; background:var(--accent); border-radius:2px; }
+/* catch-all rows (その他・当たる話題なし) are grey */
+.hbar.rest{ background:var(--rest); }
+.tbl tr.rest th{ font-weight:400; color:var(--ink-soft); }
+/* minor row: a sub-item indented under its parent (scale_table row key "minor"). */
+.tbl tr.minor th{ padding-left:var(--sp5); font-weight:400; color:var(--ink-soft); }
+/* heat steps (light type), both families always on: table.heat fills the cell (td.l3-l0),
+   any table fills the number's pill (td.num .h3-.h1). Steps are chosen by the caller. */
+.heat td.l3, td.num .h3{ background:var(--a4); color:var(--accent-ink); font-weight:700; }
+.heat td.l2, td.num .h2{ background:var(--a5); color:var(--ink-soft); }
+.heat td.l1, td.num .h1{ background:none; color:var(--ink-faint); }
+td.num .hr{ background:var(--rest-soft); color:var(--ink-soft); }
+td.num .h3, td.num .h2, td.num .h1, td.num .hr{ display:inline-block; min-width:2.6em; padding:1px var(--sp1); border-radius:3px; text-align:center; }
+/* a table zero is a faint 0; 「—」 is only for "no data / not applicable" */
+.zero, .heat td.l0{ color:var(--zero); }
+
+/* ---- mobile: the scale bar goes under the numbers at full width ---- */
+@media (max-width:640px){
+  .tbl.cols, .tbl.cols thead, .tbl.cols tbody{ display:block; }
+  .tbl.cols colgroup, .tbl.cols thead th:nth-child(2){ display:none; }
+  /* --n (number columns) is set on the table by the scale_table macro */
+  .tbl.cols tr{ display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--n),auto); column-gap:var(--sp3); align-items:baseline; border-bottom:1px solid var(--line-soft); }
+  .tbl.cols thead tr{ border-bottom-color:var(--line); }
+  .tbl.cols tr > *{ border-bottom:0!important; }
+  .tbl.cols td.barcell{ grid-column:1 / -1; grid-row:2; padding-top:0; padding-bottom:var(--sp2); }
+  /* as on the desktop, the last row has no rule of its own (the box edge or .panes draws it) */
+  .tbl.cols tbody tr:last-child{ border-bottom:0; }
+  /* the total row has no bar: drop its empty bar cell (it made a blank second line) and draw
+     the rule on the row, since per-cell rules break at the grid's column gaps */
+  .tbl.cols tr.total td.barcell{ display:none; }
+  .tbl.cols tr.total{ border-top:1px solid var(--line); }
+  .tbl.cols tr.total > *{ border-top:0; }
+}
+
+/* ---- components (4.3): switches, pick rows, 「残り○件」, question ---- */
+/* hidden always wins, also over a component's display (grid rows, flex lists) */
+[hidden]{ display:none!important; }
+/* period tabs, year buttons, chips: one row that scrolls sideways on a phone (3.9) */
+.tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:0 0 var(--sp3); overflow-x:auto; }
+.tab{ font:inherit; font-size:14px; background:none; border:0; border-bottom:3px solid transparent; padding:var(--sp2) var(--sp4); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.tab[aria-selected="true"]{ color:var(--accent-ink); border-bottom-color:var(--accent); font-weight:700; }
+.ystrip{ display:flex; gap:var(--sp1); overflow-x:auto; padding-bottom:var(--sp2); margin:0 0 var(--sp4); border-bottom:1px solid var(--line); }
+.ybtn{ font:inherit; font-size:12.5px; font-weight:600; line-height:1.35; flex:1 0 40px; padding:5px 0 var(--sp1); border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.ybtn:hover{ border-color:var(--a3); }
+.ybtn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* year buttons, form "count" (council-v9-topics, mock 05): the year over its topic count, 「途中」 under a year in progress */
+.ystrip.count .ybtn{ display:flex; flex-direction:column; align-items:center; gap:0; }
+.ystrip.count .ybtn .yl{ font-size:12.5px; font-weight:600; white-space:nowrap; }
+.ystrip.count .ybtn b{ font-size:10.5px; font-weight:400; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+.ystrip.count .ybtn b::after{ content:"話題"; }
+.ystrip.count .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; font-weight:400; text-align:center; }
+.ystrip.count .ybtn[aria-pressed="true"] b{ color:var(--on-accent); opacity:.85; }
+/* year buttons, form "bars" (council-v9-topics, mock 06): a bar per year, faded when it cannot be pressed,
+   a dot at the bar's root for a year with policy items only, a faint ground when pressed */
+.ystrip.bars .ybtn{ display:flex; flex-direction:column; align-items:center; gap:2px; flex:1 0 34px; padding:var(--sp1) 0; border:0; background:none; font-weight:400; }
+.ystrip.bars .ybtn .yv{ display:block; width:12px; height:56px; background:linear-gradient(to top,var(--a3) var(--h),transparent var(--h)); border-radius:2px; }
+.ystrip.bars .ybtn .yl{ font-size:10.5px; color:var(--ink-faint); white-space:nowrap; }
+.ystrip.bars .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; text-align:center; }
+.ystrip.bars .ybtn:hover:not([disabled]){ background:var(--line-soft); }
+.ystrip.bars .ybtn[disabled]{ cursor:default; opacity:.45; }
+.ystrip.bars .ybtn.pol .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--a3) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn.pol[aria-pressed="true"] .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--accent) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent-ink); }
+.ystrip.bars .ybtn[aria-pressed="true"] .yv{ background:linear-gradient(to top,var(--accent) var(--h),transparent var(--h)); }
+.chips{ display:flex; gap:var(--sp2); flex-wrap:nowrap; overflow-x:auto; margin:0 0 var(--sp3); padding-bottom:2px; }
+.chip{ font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px var(--sp3); cursor:pointer; white-space:nowrap; }
+.chip[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* rows-pick table: the whole row is pressable; the chosen row is tinted with a left rule */
+.pickbtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:600; color:var(--ink); width:100%; }
+tr.pick{ cursor:pointer; }
+tr.pick:hover > *{ background:var(--line-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) > *{ background:var(--accent-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) .pickbtn{ color:var(--accent-ink); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) th{ box-shadow:inset 3px 0 0 var(--accent); }
+.panes{ margin-top:var(--sp4); padding-top:var(--sp2); border-top:1px solid var(--line); }
+.panes h4.sub{ margin-top:var(--sp2); }
+/* one question: title -> meta line (member, kind, meeting) -> summary -> tags; li.line is the one-line form */
+.qlist{ list-style:none; margin:0; padding:0; }
+.qlist li{ padding:var(--sp3) 0; border-top:1px dashed var(--line); }
+.qlist li:first-child{ border-top:0; }
+.qt{ margin:0; font-weight:700; }
+.qm{ margin:2px 0 var(--sp1); font-size:12.5px; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:0 var(--sp3); }
+.qm a{ font-weight:600; }
+.qs{ margin:0; max-width:var(--cap); color:var(--ink-soft); font-size:14px; }
+.qlist .tg{ display:flex; flex-wrap:wrap; gap:var(--sp1); margin:var(--sp1) 0 0; }
+.qlist .tg a.tag{ text-decoration:none; }
+.qlist li.line{ padding:var(--sp1) 0; border-top:1px solid var(--line-soft); }
+.qlist li.line .qt{ font-weight:600; font-size:13.5px; }
+.qlist li.line .qm{ margin:0; }
+/* 「残り○件を表示」: drawn hidden; the behaviour script shows it and sets its text */
+.more{ font:inherit; font-size:13.5px; margin:var(--sp3) 0 0; padding:var(--sp2) var(--sp4); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--accent); cursor:pointer; }
+.more:hover{ border-color:var(--a3); }
+/* member pages (council-v9-members): 「…にも当たる」 under a question; a lone key button in a table
+   cell (the period name, mock 08's plink); a period row with no term (「在任していない」) */
+.qlist .also{ margin:var(--sp1) 0 0; font-size:12px; color:var(--ink-faint); }
+.keybtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:700; color:var(--accent); }
+.keybtn:hover{ text-decoration:underline; }
+.keybtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+.tbl tr.off > *{ color:var(--ink-faint); }
+.tbl tr.off th{ font-weight:400; }
+
+/* ---- mobile: a picked row of a unified-column table is tinted as one band ---- */
+@media (max-width:640px){
+  .tbl.cols tr.pick:has([aria-pressed="true"]){ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }
+  .tbl.cols tr.pick > *{ background:none!important; box-shadow:none!important; }
+}
+
+</style>
+<style>
+
+.prof{ display:grid; grid-template-columns:max-content 1fr; gap:var(--sp1) var(--sp4); margin:0 0 var(--sp5); font-size:14px; max-width:var(--cap); }
+.prof dt{ color:var(--ink-faint); }
+.prof dd{ margin:0; }
+.ptbl{ max-width:52em; }
+.ptbl .c-p{ width:5em; }
+.ptbl .c-span{ width:12.5em; }
+.ptbl .c-n{ width:5em; }
+.ptbl td.span{ color:var(--ink-soft); font-size:13px; white-space:nowrap; }
+.ptbl tr.off td.note{ font-size:12.5px; }
+.dtbl .c-d{ width:13em; }
+.dtbl .c-n{ width:4.2em; }
+.dtbl .c-bar{ min-width:5em; }
+.dtbl td.num{ text-align:center; }
+.dtbl td.num.tot{ text-align:right; font-weight:700; }
+.empty{ color:var(--ink-faint); font-size:14px; margin:var(--sp3) 0; }
+.qhead{ font-size:13.5px; color:var(--ink-soft); margin:0 0 var(--sp3); }
+.mtg{ margin:var(--sp5) 0 0; }
+.mtg:first-child{ margin-top:0; }
+.sec .mtg h3{ font-size:15px; margin:0 0 var(--sp1); }
+@media (max-width:640px){
+  .ptbl .c-span, .ptbl .span{ display:none; }
+  .prof{ grid-template-columns:1fr; gap:0; }
+  .prof dt{ margin-top:var(--sp2); font-size:12.5px; }
+  .dtbl{ font-size:12px; }
+  .dtbl .c-bar, .dtbl .bar, .dtbl td.barcell{ display:none; }
+  .dtbl th,.dtbl td{ padding:6px 3px; }
+}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="ic-hall" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></symbol>
+  <symbol id="ic-topics" viewBox="0 0 24 24"><path d="M4 6h10v7H8l-4 3z"/><path d="M14 9h6v7l-3-2h-5v-1"/></symbol>
+  <symbol id="ic-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24"><path d="M6 21V4h12v17M3 21h18M9.5 8h1M13.5 8h1M9.5 12h1M13.5 12h1M10.5 21v-4h3v4"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="ic-about" viewBox="0 0 24 24"><path d="M5 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5V19a1.3 1.3 0 0 0-1.3-1.3H5z"/><path d="M5 5.5A1.3 1.3 0 0 0 3.7 6.8v11.9A1.3 1.3 0 0 1 5 17.7"/></symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="12" x2="12" y2="4"/><line x1="12" y1="12" x2="18.9" y2="15.6"/></symbol>
+  <symbol id="ic-speech" viewBox="0 0 24 24"><path d="M4.5 7a1.5 1.5 0 0 1 1.5-1.5h12A1.5 1.5 0 0 1 19.5 7v6.5a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.4V15H6a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+  <symbol id="ic-topic" viewBox="0 0 24 24"><path d="M5 6.5h9.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H9.5L6.5 17v-2.5H5A1.5 1.5 0 0 1 3.5 13V8A1.5 1.5 0 0 1 5 6.5z"/><path d="M18 9.5h.5A1.5 1.5 0 0 1 20 11v4.5a1.5 1.5 0 0 1-1.5 1.5H18v2l-2.6-2h-2.9"/></symbol>
+</svg>
+<div class="shell">
+<nav class="side sidebar" id="side" aria-label="レポートの目次">
+<a class="back" href="../../../index.html"><svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>津和野町／車座プロジェクト</a>
+<div class="rep"><a class="rep-link" href="../index.html"><svg class="ic" aria-hidden="true"><use href="#ic-hall"/></svg>議会レポート</a>
+    <nav class="cross-nav" aria-label="レポート間ナビゲーション">
+        <div class="cross-nav-inner">
+            <a href="../../../index.html" class="cross-nav-portal">ポータル</a>
+        </div>
+    </nav>
+</div>
+<a class="it" href="../about.html"><svg class="ic" aria-hidden="true"><use href="#ic-book"/></svg>このレポートについて</a>
+<div class="grp"><div class="gh">話題</div>
+<a class="it" href="../topics.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>議会で語られてきた話題</a>
+<details><summary><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>区分</summary><div class="sub">
+<a class="it" href="../topic_childcare.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>子育てと少子化</a>
+<a class="it" href="../topic_education.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>学校教育</a>
+<a class="it" href="../topic_welfare.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>医療・介護・福祉</a>
+<a class="it" href="../topic_safety.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>防災と地域の安全</a>
+<a class="it" href="../topic_infrastructure.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>都市基盤と生活環境</a>
+<a class="it" href="../topic_community.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>住民自治と人権</a>
+<a class="it" href="../topic_population.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>人口減少と地域の維持</a>
+<a class="it" href="../topic_industry.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>産業・雇用</a>
+<a class="it" href="../topic_agriculture.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>農林水産業</a>
+<a class="it" href="../topic_tourism.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>観光・文化・交流</a>
+<a class="it" href="../topic_environment.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>エネルギー・環境</a>
+<a class="it" href="../topic_nuclear.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>原子力</a>
+<a class="it" href="../topic_administration.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>行財政運営</a>
+</div></details>
+</div>
+<div class="grp"><div class="gh">議員の活動</div>
+<a class="it" href="../members.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#ic-person"/></svg>議員の名簿</a>
+<div class="toc"><a href="#s-periods">期ごとの質問の回数</a><a href="#s-divs">取り上げた区分</a><a href="#s-qs">質問の題と要約</a><a href="#s-count">このページの数え方</a></div>
+</div>
+<div class="grp"><div class="gh">首長と執行部</div>
+<a class="it" href="../policy_speech.html"><svg class="ic" aria-hidden="true"><use href="#ic-speech"/></svg>施政方針と議会の動き</a>
+<a class="it" href="../executives.html"><svg class="ic" aria-hidden="true"><use href="#ic-building"/></svg>首長と執行部の答弁</a>
+</div>
+<div class="grp"><div class="gh">議会の活動</div>
+<a class="it" href="../bill_breakdown.html"><svg class="ic" aria-hidden="true"><use href="#ic-pie"/></svg>議案</a>
+</div>
+</nav>
+<div class="main">
+<div class="crumb"><button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="目次をひらく"><svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg></button>津和野町・議会レポート / <a href="../members.html">議員の名簿</a> / <b>道信俊昭</b></div>
+<noscript><p class="noscript">期・年度などの切替には JavaScript を使います。JavaScript が無効の時は、それぞれ最初に選ばれている内容だけを表示しています。<a href="#side">目次をひらく</a></p></noscript>
+<main class="page">
+<span class="kicker">議員の活動</span>
+<h1 class="page-title">道信俊昭</h1>
+
+<p class="lead">第1期、第2期、第4期、第5期に在任した議員です。本会議で質問に立った回数の移り変わりと、質問の題と要約を並べています。</p>
+
+
+<aside class="howto"><h2>このページの読み方</h2><ul><li>本会議で質問に立った回数と、そこで取り上げた質問の題と要約を並べています。委員会での発言や議案への質疑、質問以外の活動は含みません。</li><li>回数や区分の多い少ないは、議員の活動の良し悪しを示す物ではありません。</li></ul></aside>
+
+
+<div class="switch" data-switch="期">
+<section class="sec" id="s-periods"><h2>期ごとの質問の回数</h2>
+<p class="prose">表示している全ての期を並べています。在任した期の質問の題と要約は、下の「質問の題と要約」に有ります。</p>
+<div class="data"><div class="scroll"><table class="tbl ptbl">
+<caption>道信俊昭の期ごとの質問の回数</caption>
+<colgroup><col class="c-p"><col class="c-span"><col class="c-n"><col class="c-bar"></colgroup>
+<thead><tr><th scope="col">期</th><th scope="col" class="span">期間</th><th scope="col" class="num">一般質問</th><th scope="col">回数の計</th></tr></thead>
+<tbody>
+<tr><th scope="row"><button type="button" class="keybtn" data-switch-key="第1期" aria-pressed="false">第1期</button></th><td class="span">2006年4月〜2010年4月</td><td class="num">15</td><td class="barcell"><span class="hbar" style="--w:93.8%"></span></td></tr>
+<tr><th scope="row"><button type="button" class="keybtn" data-switch-key="第2期" aria-pressed="false">第2期</button></th><td class="span">2010年4月〜2014年4月</td><td class="num">16</td><td class="barcell"><span class="hbar" style="--w:100.0%"></span></td></tr>
+<tr class="off"><th scope="row">第3期</th><td class="span">2014年4月〜2018年4月</td><td class="note" colspan="2">在任していない</td></tr>
+<tr><th scope="row"><button type="button" class="keybtn" data-switch-key="第4期" aria-pressed="false">第4期</button></th><td class="span">2018年4月〜2022年4月</td><td class="num">16</td><td class="barcell"><span class="hbar" style="--w:100.0%"></span></td></tr>
+<tr><th scope="row"><button type="button" class="keybtn" data-switch-key="第5期" aria-pressed="true">第5期</button></th><td class="span">2022年4月〜2026年4月</td><td class="num">11</td><td class="barcell"><span class="hbar" style="--w:68.8%"></span></td></tr>
+<tr class="total"><th scope="row">計</th><td class="span"></td><td class="num">58</td><td class="barcell"></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section class="sec" id="s-divs"><h2>取り上げた区分</h2>
+<p class="prose">本会議の質問を、取り上げた論点の話題の区分毎に、在任した期を追って数えています。1つの質問が2つ以上の区分に当たる時は、それぞれの区分に1つずつ数えます。どの区分にも当たらない質問は「当たる話題なし」に数えます。</p>
+<div class="data"><div class="scroll"><table class="tbl dtbl">
+<caption>道信俊昭が取り上げた区分（質問の数）</caption>
+<colgroup><col class="c-d"><col class="c-n"><col class="c-bar"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-n"></colgroup>
+<thead><tr><th scope="col">区分</th><th scope="col" class="num">計</th><th scope="col" class="bar">計の棒</th><th scope="col" class="num">第1期</th><th scope="col" class="num">第2期</th><th scope="col" class="num">第4期</th><th scope="col" class="num">第5期</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="../topic_infrastructure.html">都市基盤と生活環境</a></th><td class="num tot">19</td><td class="barcell"><span class="hbar" style="--w:100.0%"></span></td><td class="num l2"><span class="h2">4</span></td><td class="num l3"><span class="h3">10</span></td><td class="num l2"><span class="h2">3</span></td><td class="num l2"><span class="h2">2</span></td></tr>
+<tr><th scope="row"><a href="../topic_tourism.html">観光・文化・交流</a></th><td class="num tot">17</td><td class="barcell"><span class="hbar" style="--w:89.5%"></span></td><td class="num l2"><span class="h2">3</span></td><td class="num l2"><span class="h2">2</span></td><td class="num l3"><span class="h3">6</span></td><td class="num l3"><span class="h3">6</span></td></tr>
+<tr><th scope="row"><a href="../topic_community.html">住民自治と人権</a></th><td class="num tot">16</td><td class="barcell"><span class="hbar" style="--w:84.2%"></span></td><td class="num l3"><span class="h3">5</span></td><td class="num l2"><span class="h2">2</span></td><td class="num l2"><span class="h2">4</span></td><td class="num l3"><span class="h3">5</span></td></tr>
+<tr><th scope="row"><a href="../topic_population.html">人口減少と地域の維持</a></th><td class="num tot">11</td><td class="barcell"><span class="hbar" style="--w:57.9%"></span></td><td class="num l2"><span class="h2">3</span></td><td class="num l2"><span class="h2">2</span></td><td class="num l3"><span class="h3">5</span></td><td class="num l1"><span class="h1">1</span></td></tr>
+<tr><th scope="row"><a href="../topic_administration.html">行財政運営</a></th><td class="num tot">11</td><td class="barcell"><span class="hbar" style="--w:57.9%"></span></td><td class="num l2"><span class="h2">4</span></td><td class="num l1"><span class="h1">1</span></td><td class="num l3"><span class="h3">5</span></td><td class="num l1"><span class="h1">1</span></td></tr>
+<tr><th scope="row"><a href="../topic_childcare.html">子育てと少子化</a></th><td class="num tot">10</td><td class="barcell"><span class="hbar" style="--w:52.6%"></span></td><td class="num l3"><span class="h3">5</span></td><td class="num l2"><span class="h2">3</span></td><td class="num l2"><span class="h2">2</span></td><td class="num l0"><span class="zero">0</span></td></tr>
+<tr><th scope="row"><a href="../topic_education.html">学校教育</a></th><td class="num tot">10</td><td class="barcell"><span class="hbar" style="--w:52.6%"></span></td><td class="num l2"><span class="h2">2</span></td><td class="num l2"><span class="h2">2</span></td><td class="num l2"><span class="h2">3</span></td><td class="num l2"><span class="h2">3</span></td></tr>
+<tr><th scope="row"><a href="../topic_welfare.html">医療・介護・福祉</a></th><td class="num tot">7</td><td class="barcell"><span class="hbar" style="--w:36.8%"></span></td><td class="num l3"><span class="h3">6</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">1</span></td><td class="num l0"><span class="zero">0</span></td></tr>
+<tr><th scope="row"><a href="../topic_industry.html">産業・雇用</a></th><td class="num tot">5</td><td class="barcell"><span class="hbar" style="--w:26.3%"></span></td><td class="num l2"><span class="h2">2</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">1</span></td><td class="num l2"><span class="h2">2</span></td></tr>
+<tr><th scope="row"><a href="../topic_safety.html">防災と地域の安全</a></th><td class="num tot">3</td><td class="barcell"><span class="hbar" style="--w:15.8%"></span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">1</span></td><td class="num l2"><span class="h2">2</span></td><td class="num l0"><span class="zero">0</span></td></tr>
+<tr><th scope="row"><a href="../topic_agriculture.html">農林水産業</a></th><td class="num tot">2</td><td class="barcell"><span class="hbar" style="--w:10.5%"></span></td><td class="num l2"><span class="h2">2</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr>
+<tr><th scope="row"><a href="../topic_environment.html">エネルギー・環境</a></th><td class="num tot">2</td><td class="barcell"><span class="hbar" style="--w:10.5%"></span></td><td class="num l2"><span class="h2">2</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr>
+<tr class="rest"><th scope="row">当たる話題なし</th><td class="num tot">3</td><td class="barcell"></td><td class="num l0"><span class="zero">0</span></td><td class="num"><span class="hr">2</span></td><td class="num"><span class="hr">1</span></td><td class="num l0"><span class="zero">0</span></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section class="sec" id="s-qs"><h2>質問の題と要約</h2>
+<p class="prose">期毎、区分毎に、質問の論点を並べています。1回の質問で複数の論点を取り上げる事が有る為、上の表の質問の数とは合わない事が有ります。2つ以上の区分に当たる論点は、その期に論点の多い方の区分で要約まで出し、他の区分の側には題の一行と「…にも当たる」の印だけを置いています。</p>
+<div class="tabs" role="tablist" aria-label="期"><button type="button" role="tab" class="tab" data-switch-key="第1期" aria-selected="false">第1期</button><button type="button" role="tab" class="tab" data-switch-key="第2期" aria-selected="false">第2期</button><button type="button" role="tab" class="tab" data-switch-key="第4期" aria-selected="false">第4期</button><button type="button" role="tab" class="tab" data-switch-key="第5期" aria-selected="true">第5期</button></div>
+<div class="pane" data-switch-pane="第1期" hidden>
+<p class="qhead">2006年4月〜2010年4月・一般質問 15回</p>
+<div class="switch" data-switch="区分">
+<div class="chips" role="group" aria-label="区分で絞る"><button type="button" class="chip" data-switch-key="all" aria-pressed="true">すべて</button><button type="button" class="chip" data-switch-key="医療・介護・福祉" aria-pressed="false">医療・介護・福祉</button><button type="button" class="chip" data-switch-key="子育てと少子化" aria-pressed="false">子育てと少子化</button><button type="button" class="chip" data-switch-key="住民自治と人権" aria-pressed="false">住民自治と人権</button><button type="button" class="chip" data-switch-key="行財政運営" aria-pressed="false">行財政運営</button><button type="button" class="chip" data-switch-key="都市基盤と生活環境" aria-pressed="false">都市基盤と生活環境</button><button type="button" class="chip" data-switch-key="人口減少と地域の維持" aria-pressed="false">人口減少と地域の維持</button><button type="button" class="chip" data-switch-key="観光・文化・交流" aria-pressed="false">観光・文化・交流</button><button type="button" class="chip" data-switch-key="学校教育" aria-pressed="false">学校教育</button><button type="button" class="chip" data-switch-key="産業・雇用" aria-pressed="false">産業・雇用</button><button type="button" class="chip" data-switch-key="農林水産業" aria-pressed="false">農林水産業</button><button type="button" class="chip" data-switch-key="エネルギー・環境" aria-pressed="false">エネルギー・環境</button><button type="button" class="chip" data-switch-key="当たる話題なし" aria-pressed="false">当たる話題なし</button></div>
+<div class="pane" data-switch-pane="all">
+<div class="mtg"><h3><a href="../topic_welfare.html">医療・介護・福祉</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">病院問題</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">津和野共存病院が医師2名に頼る体制での療養病床再開の可能性と意思、大学医局の感触、3階病床の開業医利用や介護施設化を含む町内開業医との連携、診療停止に備えた山口・益田・浜田への町バス運行の準備を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">病院職員の年俸制</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">共存病院の年俸制に基本給・賞与・退職金・時間外手当が含まれるかを確かめ、看護師の減少と募集難の要因と考える年俸制を堅持する理由と、町長が医療スタッフから直接意見を聞くこと、確保でなく招聘という姿勢を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">町立病院の経営と人材確保</p><p class="qm"><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">橘井堂の平成21年度収益計画と4月の売り上げ実績の差とその理由、医師と看護師の人数の推移、患者減少の背景にある苦情の処理、看護師確保の障害となる年俸制の見直し、町による看護師募集の努力、療養病棟の再開に要する看護師数、医師招聘における大学の壁を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">共存病院の存続</p><p class="qm"><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">1万418人の署名や住民集会で存続が求められ、ＪＡ厚生事業発祥の地でもある共存病院について、町として病院を守る意思があるのかを質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">医学部進学と医師確保</p><p class="qm"><span>一般質問</span><span>平成18年第6回津和野町議会定例会</span></p><p class="qs">津和野高校の新入生減少と共存病院の医師不足を関連づけ、島根大学医学部の地域枠推薦入学の概略と町の取り組み姿勢、県の医学生地域医療奨学金の金額と体制、町独自の奨学金の旧町間の金額差の一本化と時期を質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">人口減少の対策</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">国勢調査で約1,100人減り国からの収入が毎年約2億円減ることや共存病院の存続問題を挙げ、人口減少を食い止めるために町がとっている具体策と今後とろうとしている策を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="../topic_population.html#topic-01">人口減少</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_childcare.html">子育てと少子化</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て支援活動への補助</p><p class="qm"><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">地域子育て支援拠点事業の活動への補助金の上限3万円の根拠と、子育て中の母親など現場の声を町がどの程度聞いているかを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-04">子育ての経済的支援</a></div></li><li><p class="qt">情報公開と説明責任</p><p class="qm"><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="qs">子育て支援センターの受託辞退が約2カ月知らされなかった事例を挙げ、情報公開と説明責任の線引きの基準、職員への研修と取り組む姿勢、まちづくり出前講座で苦情や要望が出た場合の対処、真に住民サイドに立つとは何かを、ホームページの「例規集」を「町条例」と表記する提案も含めて質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-04">子育ての経済的支援</a><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">子育て支援センターとこっころ</p><p class="qm"><span>一般質問</span><span>平成20年第2回津和野町議会定例会</span></p><p class="qs">子育て支援センターの開館時間、利用者の費用、町の予算、職員の人数と身分、今後の運営と、子育て応援パスポート「こっころ」の発行場所、交付状況、協賛店の数、町の予算と今後の取り組みを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-04">子育ての経済的支援</a></div></li><li><p class="qt">乳幼児期の教育</p><p class="qm"><span>一般質問</span><span>平成19年第8回津和野町議会定例会</span></p><p class="qs">乳幼児期の教育の重要性を自らの見聞から説き、教育の町として保育園や幼稚園を見直し、乳幼児の教育を尊重する町の方向性を改めて考えるよう提起した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li><li><p class="qt">保育所の充実</p><p class="qm"><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">児童が激減する中で子育て家族を町外から呼び込むため、早朝・延長・一時・土日保育や病院との連携など保育サービスの充実と職員の待遇改善を予算に盛り込めないかを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_community.html">住民自治と人権</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">スタジオBBでのテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">公民館などにある大型テレビとスタジオBBを使い本庁舎・分庁舎・公民館の間でテレビ会議を行い、職員の移動時間とガソリン代を減らすことを、検討でなく実行するよう提起した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li><li><p class="qt">情報公開の基準</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">自治会長名の扱いを例に、積極的に公開するもの、申請により公開するもの、公開できないものの線引きの基準を問い、公開できないもの以外を課ごとのフォルダから町のホームページへすべて載せる方法を提起した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a></div></li><li><p class="qt">スタジオBBの活用</p><p class="qm"><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">庁舎間の移動や遠方の住民の相談の負担を挙げ、公民館や郵便局に設置されている双方向映像会話システム「スタジオBB」の事情と使用の仕方を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li class="line"><p class="qt">情報公開と説明責任</p><p class="qm"><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="also">子育てと少子化にも当たる</p></li><li><p class="qt">新しい公民館体制</p><p class="qm"><span>一般質問</span><span>平成20年第2回津和野町議会定例会</span></p><p class="qs">住民の意見をとことん聞いて原案を練り直すことを求め、新旧体制の人件費の比較、分館の館長一人体制、旧日原を4館とした根拠、館長の任命権、郵便局と連携した証明書の交付など民間との提携を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_administration.html#topic-02">行財政改革と定員管理</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_administration.html">行財政運営</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">保育料の半額化</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">若い夫婦の定住のため保育料を半額にすることを提起し、子育て中の母親の声に耳を傾けてきたか、徴収額3,500万円の半額1,750万円を交付税の試算に照らして実行の方向に移せないかを質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-10">税と徴収</a></div></li><li class="line"><p class="qt">スタジオBBでのテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="also">住民自治と人権にも当たる</p></li><li><p class="qt">橘井堂による病院経営</p><p class="qm"><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">橘井堂の資本構成を民間出資の指定管理者の形にできないか、理事である副町長の対応、収入を町が受けるシステムと赤字の限界の数字、橘井堂の受け皿の有無、総合メディカルとの契約経緯、交付金の財源、医師招聘への働きかけ、社会医療法人債の早期検討、他の指定管理者候補への打診の有無、年俸制の表現、益田圏域との連携を質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li class="line"><p class="qt">新しい公民館体制</p><p class="qm"><span>一般質問</span><span>平成20年第2回津和野町議会定例会</span></p><p class="also">住民自治と人権にも当たる</p></li><li><p class="qt">固定資産税の説明</p><p class="qm"><span>一般質問</span><span>平成19年第4回津和野町議会定例会</span></p><p class="qs">地価が下がっているのに土地の税金が上がる理由のわかりやすい説明と、地価公示価格を誰が決めるか、旧津和野町内で地価が何か所に分かれているかを質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-10">税と徴収</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_infrastructure.html">都市基盤と生活環境</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">地籍調査の促進</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">地籍調査について、9号線からの景観のための伐採が所有者の入り乱れで進まない現状、完了見込みが50年から100年になった理由、くい打ちの段階までで早める方法、進捗率12%と旧須佐町との差を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_infrastructure.html#topic-09">地籍調査</a></div></li><li><p class="qt">国道9号沿いの樹木伐採</p><p class="qm"><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">国道9号沿いの青野山の下の樹木や竹やぶが景観を損ねているとして、国土交通省所有地からの伐採と、伐採材の粉炭やエタノール化、割りばし、有機の土づくりへの活用による循環を提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">携帯電話不通地域の解消</p><p class="qm"><span>一般質問</span><span>平成20年第6回津和野町議会定例会</span></p><p class="qs">携帯電話が通じない地域の解消について、ドコモが吹野や三歩市・奥ケ野などに基地局を置く具体案を示している中で、ケーブルテレビ用の光ケーブルを携帯電話に使わせることへの町の考え方と方針を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a></div></li><li><p class="qt">CATVの商工業への活用</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">CATVを商工業の振興に生かすため、各分野に放送の時間枠を提供し行政・議会・民間による検討委員会で協議すること、町外へのPRで定住対策につなげることを提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_population.html">人口減少と地域の維持</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">ＵＩターン支援と官民一体</p><p class="qm"><span>一般質問</span><span>平成19年第6回津和野町議会定例会</span></p><p class="qs">県の島根暮らしＵＩターン支援事業の具体的な内容と、町民の側から情報が上がる時代に官民一体で定住対策に取り組む町長の考えを質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li class="line"><p class="qt">CATVの商工業への活用</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="also">都市基盤と生活環境にも当たる</p></li><li class="line"><p class="qt">人口減少の対策</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="also">医療・介護・福祉にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_tourism.html">観光・文化・交流</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">観光組織の一元化</p><p class="qm"><span>一般質問</span><span>平成19年第6回津和野町議会定例会</span></p><p class="qs">津和野観光振興協議会がうまく機能していないとして、行政と民間で重なる観光の情報、人、資金を一つの組織にまとめ官民一体で進めることへの考えと、行政にしかできない事業の具体例を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">小京都からの脱却</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">観光客の減少に歯止めをかけるため小京都のレッテルからの脱却を掲げ、時代の流れをつかんで津和野と日原に共通するキャッチフレーズを組み立て、観光の方向性を示すべきことを提起した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">県と連携した観光振興</p><p class="qm"><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">国の仕掛けが失われ観光客が減少した中で、国に代わって島根県とタイアップすることを役場の観光の仕事とする新しい形への町の考えを質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_education.html">学校教育</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">「ようこそ先輩」授業の導入</p><p class="qm"><span>一般質問</span><span>平成20年第4回津和野町議会定例会</span></p><p class="qs">津和野高校100周年のフォーラムを踏まえ、各界で活躍する町内外の先輩が小中学生に夢を語るNHKの課外授業「ようこそ先輩」のような授業を、中高一貫教育を成功させる手段として町が積極的に取り入れるよう提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li><li class="line"><p class="qt">医学部進学と医師確保</p><p class="qm"><span>一般質問</span><span>平成18年第6回津和野町議会定例会</span></p><p class="also">医療・介護・福祉にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_industry.html">産業・雇用</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">零細事業者の景気対策</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">零細な商工業者への利子補給の引き上げと対象外の事業者への支援、独居高齢者の住まいの小修繕を担う一人親方向けの100万円単位の小口事業の発注、県の業者登録の負担への配慮を求めた。</p><div class="tg"><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a></div></li><li class="line"><p class="qt">CATVの商工業への活用</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="also">都市基盤と生活環境にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_agriculture.html">農林水産業</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">森林整備加速化事業の獲得</p><p class="qm"><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">森林整備加速化・林業再生事業の資金を町が獲得するための努力と、各課にまたがる事業を横断的に取りまとめる仕組みやプロジェクトチームの構築を質した。</p><div class="tg"><a class="tag" href="../topic_agriculture.html#topic-04">林業と森林の管理</a></div></li><li><p class="qt">国道9号線沿いの樹木整備</p><p class="qm"><span>一般質問</span><span>平成19年第4回津和野町議会定例会</span></p><p class="qs">国道9号線から津和野盆地の町並みを望めるよう、国土交通省所有の法面の樹木・竹林を森林・林業振興頑張る市町村応援交付金で整備できないかと、課を越えた連携の在り方を質した。</p><div class="tg"><a class="tag" href="../topic_agriculture.html#topic-04">林業と森林の管理</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_environment.html">エネルギー・環境</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">太陽光発電の支援</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">石油の枯渇を見据えた太陽光発電への補助金や町独自の支援、吉賀町などの取り組みを踏まえた町の考え、150万円の補助金の配分方法を質した。</p><div class="tg"><a class="tag" href="../topic_environment.html#topic-02">再生可能エネルギーの導入</a></div></li><li><p class="qt">省エネルギービジョンの実行</p><p class="qm"><span>一般質問</span><span>平成20年第6回津和野町議会定例会</span></p><p class="qs">津和野町地域省エネルギービジョンに策定後すぐに実行し町職員が原則全員取り組んで実施状況を公表すると記されていることについて、町の取り組みの姿勢を質した。</p><div class="tg"><a class="tag" href="../topic_environment.html#topic-04">省エネルギーと節電</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3>当たる話題なし</h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">郷土館の再興</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">郷土館を歴史に詳しい人材や会に任せること、行政の学芸員1人と民間による官民での運営、大学教授に頼らないこと、カーテンの無い展示や雨漏りなどの傷み、国や県の資金に向けた再興の取り組みを提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">森鴎外の写真の掲示</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">津和野の子供たちが森鴎外の顔を知らない状況を危惧し、学校に森鴎外の写真を飾るよう町として学校長に申し立てることを提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">所信表明の時期</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">町長のあいさつが広報に載った後、約1か月遅れて臨時議会で所信表明がなされ順序が逆になった理由と、議会制民主主義と直接民主制についての町長の理解、就任後1週間以内に表明できなかった理由を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">雇用促進住宅の存続</p><p class="qm"><span>一般質問</span><span>平成20年第6回津和野町議会定例会</span></p><p class="qs">2011年度に廃止の方針が示された雇用促進住宅について、入居者や周辺住民らの署名を背景に町による1棟でも買い取りと廃止時期の早期の明示を求め、派遣労働者の住宅の問い合わせへの対応を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">町を挙げた学習環境づくり</p><p class="qm"><span>一般質問</span><span>平成20年第4回津和野町議会定例会</span></p><p class="qs">中高一貫教育を成功させるため町民みずからが学問に励む環境づくりに町としてどう取り組むか、学習力のある町内の人材をどの程度把握し、応援団として力を借りる考えがあるかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">行政が担う観光対策</p><p class="qm"><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="qs">町職員の作品が朝の連続小説「だんだん」をＰＲするドラマの脚本に採用された事例を挙げ、出雲・石見銀山・津和野を結ぶ観光ルートづくりに向けた県との協議など行政の取り組む姿勢と、町としての具体的な考えを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">農業とデザインの接点</p><p class="qm"><span>一般質問</span><span>平成19年第8回津和野町議会定例会</span></p><p class="qs">高齢の生産者の生きがいとなる野菜の販売に向け、かつて一流のデザイナーから町に無償提供されたデザインを農産品のパッケージに活用し、生産者と販売者を結ぶ役割を行政が担うよう提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">条例のホームページ公開</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">町の条例を町民が簡単に見られるようホームページで公開することと、せめてCD-ROMにして議員に配付することを求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">県から町への権限移譲</p><p class="qm"><span>一般質問</span><span>平成18年第6回津和野町議会定例会</span></p><p class="qs">県が市町村へ移譲するとした211項目の事務と権限について、パスポートの申請交付や県道の維持管理など町民の時間と移動距離の短縮につながるとして、受け入れる心構えと具体的に始まる時期を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">ごみ袋の材質と価格</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">破れやすくなったごみ袋を以前の材質に戻せるか、可能ならいつからかに加え、近隣市町より高いごみ袋の価格を周辺並みに引き下げる検討について質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">庁舎の総合案内表示</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">庁舎が二つになり課が再編された中で、来庁者が担当課を探して迷っている実態を挙げ、総合受付・総合案内の看板の位置や形をわかりやすくする具体的な改善を求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+</div>
+<div class="pane" data-switch-pane="医療・介護・福祉" hidden>
+<ul class="qlist"><li><p class="qt">病院問題</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">津和野共存病院が医師2名に頼る体制での療養病床再開の可能性と意思、大学医局の感触、3階病床の開業医利用や介護施設化を含む町内開業医との連携、診療停止に備えた山口・益田・浜田への町バス運行の準備を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">病院職員の年俸制</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">共存病院の年俸制に基本給・賞与・退職金・時間外手当が含まれるかを確かめ、看護師の減少と募集難の要因と考える年俸制を堅持する理由と、町長が医療スタッフから直接意見を聞くこと、確保でなく招聘という姿勢を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">町立病院の経営と人材確保</p><p class="qm"><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">橘井堂の平成21年度収益計画と4月の売り上げ実績の差とその理由、医師と看護師の人数の推移、患者減少の背景にある苦情の処理、看護師確保の障害となる年俸制の見直し、町による看護師募集の努力、療養病棟の再開に要する看護師数、医師招聘における大学の壁を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">共存病院の存続</p><p class="qm"><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">1万418人の署名や住民集会で存続が求められ、ＪＡ厚生事業発祥の地でもある共存病院について、町として病院を守る意思があるのかを質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">医学部進学と医師確保</p><p class="qm"><span>一般質問</span><span>平成18年第6回津和野町議会定例会</span></p><p class="qs">津和野高校の新入生減少と共存病院の医師不足を関連づけ、島根大学医学部の地域枠推薦入学の概略と町の取り組み姿勢、県の医学生地域医療奨学金の金額と体制、町独自の奨学金の旧町間の金額差の一本化と時期を質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">人口減少の対策</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">国勢調査で約1,100人減り国からの収入が毎年約2億円減ることや共存病院の存続問題を挙げ、人口減少を食い止めるために町がとっている具体策と今後とろうとしている策を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="../topic_population.html#topic-01">人口減少</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="子育てと少子化" hidden>
+<ul class="qlist"><li><p class="qt">子育て支援活動への補助</p><p class="qm"><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">地域子育て支援拠点事業の活動への補助金の上限3万円の根拠と、子育て中の母親など現場の声を町がどの程度聞いているかを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-04">子育ての経済的支援</a></div></li><li><p class="qt">情報公開と説明責任</p><p class="qm"><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="qs">子育て支援センターの受託辞退が約2カ月知らされなかった事例を挙げ、情報公開と説明責任の線引きの基準、職員への研修と取り組む姿勢、まちづくり出前講座で苦情や要望が出た場合の対処、真に住民サイドに立つとは何かを、ホームページの「例規集」を「町条例」と表記する提案も含めて質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-04">子育ての経済的支援</a><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">子育て支援センターとこっころ</p><p class="qm"><span>一般質問</span><span>平成20年第2回津和野町議会定例会</span></p><p class="qs">子育て支援センターの開館時間、利用者の費用、町の予算、職員の人数と身分、今後の運営と、子育て応援パスポート「こっころ」の発行場所、交付状況、協賛店の数、町の予算と今後の取り組みを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-04">子育ての経済的支援</a></div></li><li><p class="qt">乳幼児期の教育</p><p class="qm"><span>一般質問</span><span>平成19年第8回津和野町議会定例会</span></p><p class="qs">乳幼児期の教育の重要性を自らの見聞から説き、教育の町として保育園や幼稚園を見直し、乳幼児の教育を尊重する町の方向性を改めて考えるよう提起した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li><li><p class="qt">保育所の充実</p><p class="qm"><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">児童が激減する中で子育て家族を町外から呼び込むため、早朝・延長・一時・土日保育や病院との連携など保育サービスの充実と職員の待遇改善を予算に盛り込めないかを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="住民自治と人権" hidden>
+<ul class="qlist"><li><p class="qt">スタジオBBでのテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">公民館などにある大型テレビとスタジオBBを使い本庁舎・分庁舎・公民館の間でテレビ会議を行い、職員の移動時間とガソリン代を減らすことを、検討でなく実行するよう提起した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li><li><p class="qt">情報公開の基準</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">自治会長名の扱いを例に、積極的に公開するもの、申請により公開するもの、公開できないものの線引きの基準を問い、公開できないもの以外を課ごとのフォルダから町のホームページへすべて載せる方法を提起した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a></div></li><li><p class="qt">スタジオBBの活用</p><p class="qm"><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">庁舎間の移動や遠方の住民の相談の負担を挙げ、公民館や郵便局に設置されている双方向映像会話システム「スタジオBB」の事情と使用の仕方を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">情報公開と説明責任</p><p class="qm"><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="qs">子育て支援センターの受託辞退が約2カ月知らされなかった事例を挙げ、情報公開と説明責任の線引きの基準、職員への研修と取り組む姿勢、まちづくり出前講座で苦情や要望が出た場合の対処、真に住民サイドに立つとは何かを、ホームページの「例規集」を「町条例」と表記する提案も含めて質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-04">子育ての経済的支援</a><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">新しい公民館体制</p><p class="qm"><span>一般質問</span><span>平成20年第2回津和野町議会定例会</span></p><p class="qs">住民の意見をとことん聞いて原案を練り直すことを求め、新旧体制の人件費の比較、分館の館長一人体制、旧日原を4館とした根拠、館長の任命権、郵便局と連携した証明書の交付など民間との提携を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_administration.html#topic-02">行財政改革と定員管理</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="行財政運営" hidden>
+<ul class="qlist"><li><p class="qt">保育料の半額化</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">若い夫婦の定住のため保育料を半額にすることを提起し、子育て中の母親の声に耳を傾けてきたか、徴収額3,500万円の半額1,750万円を交付税の試算に照らして実行の方向に移せないかを質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">スタジオBBでのテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">公民館などにある大型テレビとスタジオBBを使い本庁舎・分庁舎・公民館の間でテレビ会議を行い、職員の移動時間とガソリン代を減らすことを、検討でなく実行するよう提起した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li><li><p class="qt">橘井堂による病院経営</p><p class="qm"><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">橘井堂の資本構成を民間出資の指定管理者の形にできないか、理事である副町長の対応、収入を町が受けるシステムと赤字の限界の数字、橘井堂の受け皿の有無、総合メディカルとの契約経緯、交付金の財源、医師招聘への働きかけ、社会医療法人債の早期検討、他の指定管理者候補への打診の有無、年俸制の表現、益田圏域との連携を質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">新しい公民館体制</p><p class="qm"><span>一般質問</span><span>平成20年第2回津和野町議会定例会</span></p><p class="qs">住民の意見をとことん聞いて原案を練り直すことを求め、新旧体制の人件費の比較、分館の館長一人体制、旧日原を4館とした根拠、館長の任命権、郵便局と連携した証明書の交付など民間との提携を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_administration.html#topic-02">行財政改革と定員管理</a></div></li><li><p class="qt">固定資産税の説明</p><p class="qm"><span>一般質問</span><span>平成19年第4回津和野町議会定例会</span></p><p class="qs">地価が下がっているのに土地の税金が上がる理由のわかりやすい説明と、地価公示価格を誰が決めるか、旧津和野町内で地価が何か所に分かれているかを質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-10">税と徴収</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="都市基盤と生活環境" hidden>
+<ul class="qlist"><li><p class="qt">地籍調査の促進</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">地籍調査について、9号線からの景観のための伐採が所有者の入り乱れで進まない現状、完了見込みが50年から100年になった理由、くい打ちの段階までで早める方法、進捗率12%と旧須佐町との差を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_infrastructure.html#topic-09">地籍調査</a></div></li><li><p class="qt">国道9号沿いの樹木伐採</p><p class="qm"><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">国道9号沿いの青野山の下の樹木や竹やぶが景観を損ねているとして、国土交通省所有地からの伐採と、伐採材の粉炭やエタノール化、割りばし、有機の土づくりへの活用による循環を提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">携帯電話不通地域の解消</p><p class="qm"><span>一般質問</span><span>平成20年第6回津和野町議会定例会</span></p><p class="qs">携帯電話が通じない地域の解消について、ドコモが吹野や三歩市・奥ケ野などに基地局を置く具体案を示している中で、ケーブルテレビ用の光ケーブルを携帯電話に使わせることへの町の考え方と方針を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a></div></li><li><p class="qt">CATVの商工業への活用</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">CATVを商工業の振興に生かすため、各分野に放送の時間枠を提供し行政・議会・民間による検討委員会で協議すること、町外へのPRで定住対策につなげることを提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="人口減少と地域の維持" hidden>
+<ul class="qlist"><li><p class="qt">ＵＩターン支援と官民一体</p><p class="qm"><span>一般質問</span><span>平成19年第6回津和野町議会定例会</span></p><p class="qs">県の島根暮らしＵＩターン支援事業の具体的な内容と、町民の側から情報が上がる時代に官民一体で定住対策に取り組む町長の考えを質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">CATVの商工業への活用</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">CATVを商工業の振興に生かすため、各分野に放送の時間枠を提供し行政・議会・民間による検討委員会で協議すること、町外へのPRで定住対策につなげることを提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a></div></li><li><p class="qt">人口減少の対策</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">国勢調査で約1,100人減り国からの収入が毎年約2億円減ることや共存病院の存続問題を挙げ、人口減少を食い止めるために町がとっている具体策と今後とろうとしている策を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="../topic_population.html#topic-01">人口減少</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="観光・文化・交流" hidden>
+<ul class="qlist"><li><p class="qt">観光組織の一元化</p><p class="qm"><span>一般質問</span><span>平成19年第6回津和野町議会定例会</span></p><p class="qs">津和野観光振興協議会がうまく機能していないとして、行政と民間で重なる観光の情報、人、資金を一つの組織にまとめ官民一体で進めることへの考えと、行政にしかできない事業の具体例を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">小京都からの脱却</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">観光客の減少に歯止めをかけるため小京都のレッテルからの脱却を掲げ、時代の流れをつかんで津和野と日原に共通するキャッチフレーズを組み立て、観光の方向性を示すべきことを提起した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">県と連携した観光振興</p><p class="qm"><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">国の仕掛けが失われ観光客が減少した中で、国に代わって島根県とタイアップすることを役場の観光の仕事とする新しい形への町の考えを質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="学校教育" hidden>
+<ul class="qlist"><li><p class="qt">「ようこそ先輩」授業の導入</p><p class="qm"><span>一般質問</span><span>平成20年第4回津和野町議会定例会</span></p><p class="qs">津和野高校100周年のフォーラムを踏まえ、各界で活躍する町内外の先輩が小中学生に夢を語るNHKの課外授業「ようこそ先輩」のような授業を、中高一貫教育を成功させる手段として町が積極的に取り入れるよう提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li><li><p class="qt">医学部進学と医師確保</p><p class="qm"><span>一般質問</span><span>平成18年第6回津和野町議会定例会</span></p><p class="qs">津和野高校の新入生減少と共存病院の医師不足を関連づけ、島根大学医学部の地域枠推薦入学の概略と町の取り組み姿勢、県の医学生地域医療奨学金の金額と体制、町独自の奨学金の旧町間の金額差の一本化と時期を質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="産業・雇用" hidden>
+<ul class="qlist"><li><p class="qt">零細事業者の景気対策</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">零細な商工業者への利子補給の引き上げと対象外の事業者への支援、独居高齢者の住まいの小修繕を担う一人親方向けの100万円単位の小口事業の発注、県の業者登録の負担への配慮を求めた。</p><div class="tg"><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a></div></li><li><p class="qt">CATVの商工業への活用</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">CATVを商工業の振興に生かすため、各分野に放送の時間枠を提供し行政・議会・民間による検討委員会で協議すること、町外へのPRで定住対策につなげることを提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="農林水産業" hidden>
+<ul class="qlist"><li><p class="qt">森林整備加速化事業の獲得</p><p class="qm"><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">森林整備加速化・林業再生事業の資金を町が獲得するための努力と、各課にまたがる事業を横断的に取りまとめる仕組みやプロジェクトチームの構築を質した。</p><div class="tg"><a class="tag" href="../topic_agriculture.html#topic-04">林業と森林の管理</a></div></li><li><p class="qt">国道9号線沿いの樹木整備</p><p class="qm"><span>一般質問</span><span>平成19年第4回津和野町議会定例会</span></p><p class="qs">国道9号線から津和野盆地の町並みを望めるよう、国土交通省所有の法面の樹木・竹林を森林・林業振興頑張る市町村応援交付金で整備できないかと、課を越えた連携の在り方を質した。</p><div class="tg"><a class="tag" href="../topic_agriculture.html#topic-04">林業と森林の管理</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="エネルギー・環境" hidden>
+<ul class="qlist"><li><p class="qt">太陽光発電の支援</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">石油の枯渇を見据えた太陽光発電への補助金や町独自の支援、吉賀町などの取り組みを踏まえた町の考え、150万円の補助金の配分方法を質した。</p><div class="tg"><a class="tag" href="../topic_environment.html#topic-02">再生可能エネルギーの導入</a></div></li><li><p class="qt">省エネルギービジョンの実行</p><p class="qm"><span>一般質問</span><span>平成20年第6回津和野町議会定例会</span></p><p class="qs">津和野町地域省エネルギービジョンに策定後すぐに実行し町職員が原則全員取り組んで実施状況を公表すると記されていることについて、町の取り組みの姿勢を質した。</p><div class="tg"><a class="tag" href="../topic_environment.html#topic-04">省エネルギーと節電</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="当たる話題なし" hidden>
+<ul class="qlist"><li><p class="qt">郷土館の再興</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">郷土館を歴史に詳しい人材や会に任せること、行政の学芸員1人と民間による官民での運営、大学教授に頼らないこと、カーテンの無い展示や雨漏りなどの傷み、国や県の資金に向けた再興の取り組みを提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">森鴎外の写真の掲示</p><p class="qm"><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">津和野の子供たちが森鴎外の顔を知らない状況を危惧し、学校に森鴎外の写真を飾るよう町として学校長に申し立てることを提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">所信表明の時期</p><p class="qm"><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">町長のあいさつが広報に載った後、約1か月遅れて臨時議会で所信表明がなされ順序が逆になった理由と、議会制民主主義と直接民主制についての町長の理解、就任後1週間以内に表明できなかった理由を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">雇用促進住宅の存続</p><p class="qm"><span>一般質問</span><span>平成20年第6回津和野町議会定例会</span></p><p class="qs">2011年度に廃止の方針が示された雇用促進住宅について、入居者や周辺住民らの署名を背景に町による1棟でも買い取りと廃止時期の早期の明示を求め、派遣労働者の住宅の問い合わせへの対応を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">町を挙げた学習環境づくり</p><p class="qm"><span>一般質問</span><span>平成20年第4回津和野町議会定例会</span></p><p class="qs">中高一貫教育を成功させるため町民みずからが学問に励む環境づくりに町としてどう取り組むか、学習力のある町内の人材をどの程度把握し、応援団として力を借りる考えがあるかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">行政が担う観光対策</p><p class="qm"><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="qs">町職員の作品が朝の連続小説「だんだん」をＰＲするドラマの脚本に採用された事例を挙げ、出雲・石見銀山・津和野を結ぶ観光ルートづくりに向けた県との協議など行政の取り組む姿勢と、町としての具体的な考えを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">農業とデザインの接点</p><p class="qm"><span>一般質問</span><span>平成19年第8回津和野町議会定例会</span></p><p class="qs">高齢の生産者の生きがいとなる野菜の販売に向け、かつて一流のデザイナーから町に無償提供されたデザインを農産品のパッケージに活用し、生産者と販売者を結ぶ役割を行政が担うよう提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">条例のホームページ公開</p><p class="qm"><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">町の条例を町民が簡単に見られるようホームページで公開することと、せめてCD-ROMにして議員に配付することを求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">県から町への権限移譲</p><p class="qm"><span>一般質問</span><span>平成18年第6回津和野町議会定例会</span></p><p class="qs">県が市町村へ移譲するとした211項目の事務と権限について、パスポートの申請交付や県道の維持管理など町民の時間と移動距離の短縮につながるとして、受け入れる心構えと具体的に始まる時期を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">ごみ袋の材質と価格</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">破れやすくなったごみ袋を以前の材質に戻せるか、可能ならいつからかに加え、近隣市町より高いごみ袋の価格を周辺並みに引き下げる検討について質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">庁舎の総合案内表示</p><p class="qm"><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">庁舎が二つになり課が再編された中で、来庁者が担当課を探して迷っている実態を挙げ、総合受付・総合案内の看板の位置や形をわかりやすくする具体的な改善を求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul>
+</div>
+</div>
+</div>
+<div class="pane" data-switch-pane="第2期" hidden>
+<p class="qhead">2010年4月〜2014年4月・一般質問 16回</p>
+<div class="switch" data-switch="区分">
+<div class="chips" role="group" aria-label="区分で絞る"><button type="button" class="chip" data-switch-key="all" aria-pressed="true">すべて</button><button type="button" class="chip" data-switch-key="都市基盤と生活環境" aria-pressed="false">都市基盤と生活環境</button><button type="button" class="chip" data-switch-key="子育てと少子化" aria-pressed="false">子育てと少子化</button><button type="button" class="chip" data-switch-key="住民自治と人権" aria-pressed="false">住民自治と人権</button><button type="button" class="chip" data-switch-key="観光・文化・交流" aria-pressed="false">観光・文化・交流</button><button type="button" class="chip" data-switch-key="学校教育" aria-pressed="false">学校教育</button><button type="button" class="chip" data-switch-key="人口減少と地域の維持" aria-pressed="false">人口減少と地域の維持</button><button type="button" class="chip" data-switch-key="防災と地域の安全" aria-pressed="false">防災と地域の安全</button><button type="button" class="chip" data-switch-key="行財政運営" aria-pressed="false">行財政運営</button><button type="button" class="chip" data-switch-key="当たる話題なし" aria-pressed="false">当たる話題なし</button></div>
+<div class="pane" data-switch-pane="all">
+<div class="mtg"><h3><a href="../topic_infrastructure.html">都市基盤と生活環境</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">SLと山口線の早期開通</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">山口線とSLの運行再開の見通しと早期開通のために町がすべきこと、SLの部品確保など運行延長への町の協力、SLがなくなった後のまちづくりの考えを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a></div></li><li><p class="qt">歴史的風致計画の実行</p><p class="qm"><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">歴史的風致維持向上計画の実行に向け、国の予算取りまとめに間に合う準備、事業の補助率、推進チームの人数と国との窓口、観光の所管、教育委員会との連携、地域住民の声を早期に聞く時間の確保を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">山と川をきれいに</p><p class="qm"><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">山と川をきれいにする取り組みとして、見晴らし広場整備事業と棚田公園整備事業による景観を遮る雑木の伐採、川の流れを改善する基本設計の予算化、土木との調整を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_infrastructure.html#topic-06">公園と遊具の整備</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">町営バスのラッピング</p><p class="qm"><span>一般質問</span><span>平成24年第8回津和野町議会定例会</span></p><p class="qs">都営バスの例を挙げ、町営バスのラッピングを森鴎外や西周の偉人シリーズにしてPRすることを提言し、現行のアンペルマンのラッピングの契約の有無と切りかえの可否を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a></div></li><li><p class="qt">養老館と郷土館の活用</p><p class="qm"><span>一般質問</span><span>平成24年第2回津和野町議会定例会</span></p><p class="qs">歴史的風致維持向上計画策定の委託料がコンサル向けか、委員会の構成、養老館内部に町民の意見を反映させる仕組み、教育委員会の一部を郷土館へ移した理由、空き部屋を町民の歴史研究室に開放できないかを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">行政区を越えた取り組み</p><p class="qm"><span>一般質問</span><span>平成23年第8回津和野町議会定例会</span></p><p class="qs">木部地区の白杭トンネル先の蛍橋付近で起きた玉突き事故への町の対応と除雪への人・物・金の提供の考え、山陰自動車道と県道17号線との接続を今から働きかける考えと総決起集会の感触を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a></div></li><li><p class="qt">国道9号沿いの景観</p><p class="qm"><span>一般質問</span><span>平成23年第6回津和野町議会定例会</span></p><p class="qs">青野山下の国道9号沿いからの眺めを守るため、休業中の店や赤さびた看板の撤去・補修・転用への行政の支援、竹や雑木の伐採の方法、景観の改善に資金を引っ張ってくる案と町長の考えを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">藩校養老館の復元と活用</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">藩校養老館について、中高一貫教育の養老館コースにふさわしい内部への復元を県と共同で策定すること、歴史まちづくり法による歴史的風致維持向上計画の活用、民俗資料の早期の1カ所への集約と担当課の体制を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">白杭トンネル付近の除雪</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">白杭トンネルを出た益田市側の蛍橋付近で町民4台の玉突き事故が起きたことについて、町が事故を把握し対応したか、益田市に具体的に何を依頼したか、約800メートルの区間で地域担当職員等が融雪剤を散布するなど町として協力できないかを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a></div></li><li><p class="qt">庁舎間のテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第5回津和野町議会定例会</span></p><p class="qs">本庁舎と津和野庁舎の間の職員の往来や豪雨時の災害対策本部の運営を踏まえ、光ケーブルと既存の大型テレビ、スタジオＢＢを使った安価なテレビ会議の早期設置と情報漏えいの懸念を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li><li><p class="qt">駅前の花壇と観光看板</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">ＪＲ津和野駅前のロータリーでボランティアが手入れするプランターを、アスファルトを除いて土にし水道を引く花壇に改める整備とＪＲ用地の占用許可の内容・担当課、外国人観光客向けの看板と総合的な看板整備の意味を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a><a class="tag" href="../topic_tourism.html#topic-02">インバウンド</a></div></li><li><p class="qt">ＣＡＴＶの明るい放送</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">ＣＡＴＶで訃報だけでなく出生や結婚、100歳を迎えた人など明るい話題を本人の了解を得て放送し、その情報を地域担当制の中で集めることを提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_childcare.html">子育てと少子化</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">木部・直地保育園の廃園案</p><p class="qm"><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">木部・直地保育園の廃園案について、若者定住住宅の建設との矛盾と入居募集要項への廃園予定の明記、保育士確保の努力と有資格者の把握、正規職員化の優先順位、あり方検討委員会の構成と保護者アンケートの内容、借地の賃借料、施設が古いとする基準と耐震診断の有無、説明会での住民の反応、私立1園に絞る場合の宗教上の問題を質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">プール事故後の減給</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">日原保育園のプール事故について、町長・副町長の自主的減給が今になった理由、約330万円の使途、処分と自主的返納の違いを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li><li><p class="qt">通級教室の就学前への拡充</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">通級教室について、保育園や幼稚園の時期からの早期の指導、小学校の通級指導教室の教員を1名から2名へ増員する努力、3歳児健診では見落としがちな発達の課題をとらえる5歳児健診の導入を求めた。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a><a class="tag" href="../topic_education.html#topic-10">特別支援教育</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_community.html">住民自治と人権</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">公民館と連絡所の位置づけ</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">同じ館にある公民館と連絡所で職員がどちらの部局の命令に従うのか、教育委員会と町長部局の線引きや役割分担を明確にし、教育委員会の所管外を明言することを質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">情報公開と全協の秘密会</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">町長の情報公開の考え方、10月31日の全員協議会を秘密会とした理由について当事者本人に確認したか、裁判への影響が具体的に何を指すのかを質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">豪雨災害の初動と本部体制</p><p class="qm"><span>一般質問</span><span>平成25年第7回津和野町議会定例会</span></p><p class="qs">7月28日の災害で対策本部を立ち上げた判断の起因、名賀・木部の被害の把握時刻、本部を津和野庁舎に置かなかった理由と条例にある現地対策本部の設置、両庁舎間が不通の際の職員の動きと参集基準、津和野庁舎への総務課職員の配置、地域担当制と土地カンのある職員配置、自治会長の名簿の有無、法定外公共物（青線）の町の復旧責任、テレビ会議システムの構築を質した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_tourism.html">観光・文化・交流</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">山と川をきれいに</p><p class="qm"><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="also">都市基盤と生活環境にも当たる</p></li><li class="line"><p class="qt">駅前の花壇と観光看板</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="also">都市基盤と生活環境にも当たる</p></li><li><p class="qt">文化研究室の設置</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">約4,000点の文化財の把握調査を踏まえ、官と民が融合する拠点として郷土館に文化研究室を設け、行政・専門家・町の有識者のトライアングルで文化財を活用する体制と、文化の問い合わせ窓口の郷土館への一極集中を提起した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_education.html">学校教育</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">児童生徒の学力向上</p><p class="qm"><span>一般質問</span><span>平成24年第4回津和野町議会定例会</span></p><p class="qs">県の学力調査で24教科中17教科が県平均を下回る中、教育ビジョンに基づく学力向上の方策、先人の生き方の副読本、文部科学省での経験を踏まえた教育長の所感、中高一貫教育の精神、土曜日の補講塾とIFJの学生の参画、町出身の教員数、史談会の参画を質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-02">学力向上</a></div></li><li class="line"><p class="qt">通級教室の就学前への拡充</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="also">子育てと少子化にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_population.html">人口減少と地域の維持</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">木部・直地保育園の廃園案</p><p class="qm"><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="also">子育てと少子化にも当たる</p></li><li><p class="qt">ＩＦＪと地域おこし協力隊</p><p class="qm"><span>一般質問</span><span>平成24年第6回津和野町議会定例会</span></p><p class="qs">定住・定着の施策として、イノベーション・フォー・ジャパンの活動に町が何を期待しているか、町民の認知度と目に見える成果の意味、現状打破の提言を受けとめる余地、事業終了後の受け皿づくり、運営主体と支払先を質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-05">地域おこし協力隊</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_safety.html">防災と地域の安全</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">豪雨災害の初動と本部体制</p><p class="qm"><span>一般質問</span><span>平成25年第7回津和野町議会定例会</span></p><p class="also">住民自治と人権にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_administration.html">行財政運営</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">庁舎間のテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第5回津和野町議会定例会</span></p><p class="also">都市基盤と生活環境にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3>当たる話題なし</h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">鴎外記念館のガイド</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">森鴎外記念館の横に完成した建物を拠点とする記念館内のガイドシステムが具体的にいつどう動き出すのか、日付を入れて示すことを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">予定価格の事前公表</p><p class="qm"><span>一般質問</span><span>平成25年第3回津和野町議会定例会</span></p><p class="qs">入札制度について、事後公表している予定価格の事前公表の是非と、事前・事後公表の長所と短所を補う方策、電子入札への考え、基礎設計を専門家に任せる仕組みを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">法定外公共物の管理責任</p><p class="qm"><span>一般質問</span><span>平成25年第3回津和野町議会定例会</span></p><p class="qs">水路や里道など法定外公共物について、前回答弁の管理条例と現実の対応との関係、国の先例の意味、機能管理の最終責任の所在、水路が利用されない状態の具体例、町と住民の役割の線引きを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">風呂屋井堰と水路の情報提供</p><p class="qm"><span>一般質問</span><span>平成24年第8回津和野町議会定例会</span></p><p class="qs">鷲原地区の風呂屋井堰のバルーン方式への改修について、住民に事業の正式名称と水害対策としての趣旨を説明したか、地元負担1%の決め方と上流域への負担、定期点検費用の扱い、水路の管理責任が町にあることと青線の情報提供を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">庁舎の松の手入れ</p><p class="qm"><span>一般質問</span><span>平成24年第8回津和野町議会定例会</span></p><p class="qs">東京津和野会が寄贈した津和野庁舎内の松が長く手入れされていないことから、庁舎の風景に合うよう手入れしてはどうかを提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">子連れ向けの授乳と遊び場</p><p class="qm"><span>一般質問</span><span>平成24年第6回津和野町議会定例会</span></p><p class="qs">幼い子供連れのため、授乳できる町の施設、民間の簡易な設備への補助、施設の案内図やステッカー、子供の遊び場の整備と子供の声の調査、県の子育て施策を伝えるホームページのリンクを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">ユビナビの今後</p><p class="qm"><span>一般質問</span><span>平成24年第4回津和野町議会定例会</span></p><p class="qs">観光ガイド端末ユビナビについて、充電器の耐用年数と費用、その他のメンテナンス費用、年32万円を負担するユビキタス協議会の内容、イノベーション・フォー・ジャパンの学生の評価、利用収入が少ない中での事業の打ち切りとスマートフォンを使った観光ナビへの切りかえを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">感染症外来の工事補償</p><p class="qm"><span>一般質問</span><span>平成24年第2回津和野町議会定例会</span></p><p class="qs">感染症外来の工事を巡り、町が提示した請負金額の10％の補償について斉藤建築と和解が成立しているとして議会の議決に付すべきではないか、裁判の結果を待つ理由、判決後の町長の政治責任と補正予算の想定を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">いわみ美術回廊の活性化</p><p class="qm"><span>一般質問</span><span>平成23年第8回津和野町議会定例会</span></p><p class="qs">いわみ美術回廊の設立時期・目的・会員・役員・活動状況を確かめたうえで、活動を進展させる考えと人と人のつながりの現状を問い、津和野町がリーダーシップをとる体制づくりを求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">萩・津和野・益田の観光連携</p><p class="qm"><span>一般質問</span><span>平成23年第6回津和野町議会定例会</span></p><p class="qs">萩・津和野・益田のトライアングルの観光ルートの構築、既存の組織での協議内容、「神話の国しまね」への参加の働きかけと県や益田市との人脈づくり、サイクリングや日本百景めぐりの企画を提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">国の予算編成への対応体制</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">国の予算編成に町民の企画などを盛り込むよう働きかけるための役場内の体制と担当課を問い、営業課が取りまとめる仕組みが案内役かプロジェクトチームかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">軽工事の安全対策費</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">屋根の修理中の転落事故を受け、修理などの軽工事のこれまでの発注方法、見積もりと安全対策費の有無、発注者責任が生じる契約の範囲、今後事前に安全対策費を確保するかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">感染症外来の民事調停</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">感染症外来をめぐる3月9日の民事調停について、町から誰が出席しどういう内容だったか、決裁権を持つ町長がなぜ出席しなかったか、41万円余りの数字を今後も堅持するか、山陰リーガルクリニックとの委任関係についての町長公印の文書の扱いを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">チップボイラーの入札</p><p class="qm"><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">なごみの里のチップボイラーについて、設計業務の不自然な入札金額、総合評定値を1,550点とした理由の非公開、吉賀町のゆららより高い事業費、見積もりの社数、契約規則の遅延損害金の矛盾など例規の遵守を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">感染症外来の損害賠償</p><p class="qm"><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">感染症外来施設の建設場所が二転し業者を約6カ月待たせた件について、業者への損害賠償の意思、町長の補償の約束と代理人弁護士のゼロ回答の食い違い、示談の可否と弁護士との契約関係を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">町民の声の集約と回答</p><p class="qm"><span>一般質問</span><span>平成22年第5回津和野町議会定例会</span></p><p class="qs">町民からの意見募集について、町への誹謗中傷の有無、未掲載の件数と回答の有無、アンケートの集約方法を尋ね、事務負担が増す中で既に出ている要望への対応を先に進められるかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">まちづくりアンケートの扱い</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">まちづくりアンケートの意見を広報に載せる際の誹謗中傷や悪質な意図による削除の基準が検閲に当たるおそれと削除の実例を問い、個人情報保護を理由とした情報提供の課ごとのばらつきについて内部の意思統一を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+</div>
+<div class="pane" data-switch-pane="都市基盤と生活環境" hidden>
+<ul class="qlist"><li><p class="qt">SLと山口線の早期開通</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">山口線とSLの運行再開の見通しと早期開通のために町がすべきこと、SLの部品確保など運行延長への町の協力、SLがなくなった後のまちづくりの考えを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a></div></li><li><p class="qt">歴史的風致計画の実行</p><p class="qm"><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">歴史的風致維持向上計画の実行に向け、国の予算取りまとめに間に合う準備、事業の補助率、推進チームの人数と国との窓口、観光の所管、教育委員会との連携、地域住民の声を早期に聞く時間の確保を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">山と川をきれいに</p><p class="qm"><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">山と川をきれいにする取り組みとして、見晴らし広場整備事業と棚田公園整備事業による景観を遮る雑木の伐採、川の流れを改善する基本設計の予算化、土木との調整を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_infrastructure.html#topic-06">公園と遊具の整備</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">町営バスのラッピング</p><p class="qm"><span>一般質問</span><span>平成24年第8回津和野町議会定例会</span></p><p class="qs">都営バスの例を挙げ、町営バスのラッピングを森鴎外や西周の偉人シリーズにしてPRすることを提言し、現行のアンペルマンのラッピングの契約の有無と切りかえの可否を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a></div></li><li><p class="qt">養老館と郷土館の活用</p><p class="qm"><span>一般質問</span><span>平成24年第2回津和野町議会定例会</span></p><p class="qs">歴史的風致維持向上計画策定の委託料がコンサル向けか、委員会の構成、養老館内部に町民の意見を反映させる仕組み、教育委員会の一部を郷土館へ移した理由、空き部屋を町民の歴史研究室に開放できないかを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">行政区を越えた取り組み</p><p class="qm"><span>一般質問</span><span>平成23年第8回津和野町議会定例会</span></p><p class="qs">木部地区の白杭トンネル先の蛍橋付近で起きた玉突き事故への町の対応と除雪への人・物・金の提供の考え、山陰自動車道と県道17号線との接続を今から働きかける考えと総決起集会の感触を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a></div></li><li><p class="qt">国道9号沿いの景観</p><p class="qm"><span>一般質問</span><span>平成23年第6回津和野町議会定例会</span></p><p class="qs">青野山下の国道9号沿いからの眺めを守るため、休業中の店や赤さびた看板の撤去・補修・転用への行政の支援、竹や雑木の伐採の方法、景観の改善に資金を引っ張ってくる案と町長の考えを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">藩校養老館の復元と活用</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">藩校養老館について、中高一貫教育の養老館コースにふさわしい内部への復元を県と共同で策定すること、歴史まちづくり法による歴史的風致維持向上計画の活用、民俗資料の早期の1カ所への集約と担当課の体制を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li><li><p class="qt">白杭トンネル付近の除雪</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">白杭トンネルを出た益田市側の蛍橋付近で町民4台の玉突き事故が起きたことについて、町が事故を把握し対応したか、益田市に具体的に何を依頼したか、約800メートルの区間で地域担当職員等が融雪剤を散布するなど町として協力できないかを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a></div></li><li><p class="qt">庁舎間のテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第5回津和野町議会定例会</span></p><p class="qs">本庁舎と津和野庁舎の間の職員の往来や豪雨時の災害対策本部の運営を踏まえ、光ケーブルと既存の大型テレビ、スタジオＢＢを使った安価なテレビ会議の早期設置と情報漏えいの懸念を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li><li><p class="qt">駅前の花壇と観光看板</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">ＪＲ津和野駅前のロータリーでボランティアが手入れするプランターを、アスファルトを除いて土にし水道を引く花壇に改める整備とＪＲ用地の占用許可の内容・担当課、外国人観光客向けの看板と総合的な看板整備の意味を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a><a class="tag" href="../topic_tourism.html#topic-02">インバウンド</a></div></li><li><p class="qt">ＣＡＴＶの明るい放送</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">ＣＡＴＶで訃報だけでなく出生や結婚、100歳を迎えた人など明るい話題を本人の了解を得て放送し、その情報を地域担当制の中で集めることを提起した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="子育てと少子化" hidden>
+<ul class="qlist"><li><p class="qt">木部・直地保育園の廃園案</p><p class="qm"><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">木部・直地保育園の廃園案について、若者定住住宅の建設との矛盾と入居募集要項への廃園予定の明記、保育士確保の努力と有資格者の把握、正規職員化の優先順位、あり方検討委員会の構成と保護者アンケートの内容、借地の賃借料、施設が古いとする基準と耐震診断の有無、説明会での住民の反応、私立1園に絞る場合の宗教上の問題を質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">プール事故後の減給</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">日原保育園のプール事故について、町長・副町長の自主的減給が今になった理由、約330万円の使途、処分と自主的返納の違いを質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li><li><p class="qt">通級教室の就学前への拡充</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">通級教室について、保育園や幼稚園の時期からの早期の指導、小学校の通級指導教室の教員を1名から2名へ増員する努力、3歳児健診では見落としがちな発達の課題をとらえる5歳児健診の導入を求めた。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a><a class="tag" href="../topic_education.html#topic-10">特別支援教育</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="住民自治と人権" hidden>
+<ul class="qlist"><li><p class="qt">公民館と連絡所の位置づけ</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">同じ館にある公民館と連絡所で職員がどちらの部局の命令に従うのか、教育委員会と町長部局の線引きや役割分担を明確にし、教育委員会の所管外を明言することを質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">情報公開と全協の秘密会</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">町長の情報公開の考え方、10月31日の全員協議会を秘密会とした理由について当事者本人に確認したか、裁判への影響が具体的に何を指すのかを質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">豪雨災害の初動と本部体制</p><p class="qm"><span>一般質問</span><span>平成25年第7回津和野町議会定例会</span></p><p class="qs">7月28日の災害で対策本部を立ち上げた判断の起因、名賀・木部の被害の把握時刻、本部を津和野庁舎に置かなかった理由と条例にある現地対策本部の設置、両庁舎間が不通の際の職員の動きと参集基準、津和野庁舎への総務課職員の配置、地域担当制と土地カンのある職員配置、自治会長の名簿の有無、法定外公共物（青線）の町の復旧責任、テレビ会議システムの構築を質した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="観光・文化・交流" hidden>
+<ul class="qlist"><li><p class="qt">山と川をきれいに</p><p class="qm"><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">山と川をきれいにする取り組みとして、見晴らし広場整備事業と棚田公園整備事業による景観を遮る雑木の伐採、川の流れを改善する基本設計の予算化、土木との調整を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_infrastructure.html#topic-06">公園と遊具の整備</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">駅前の花壇と観光看板</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">ＪＲ津和野駅前のロータリーでボランティアが手入れするプランターを、アスファルトを除いて土にし水道を引く花壇に改める整備とＪＲ用地の占用許可の内容・担当課、外国人観光客向けの看板と総合的な看板整備の意味を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a><a class="tag" href="../topic_tourism.html#topic-02">インバウンド</a></div></li><li><p class="qt">文化研究室の設置</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">約4,000点の文化財の把握調査を踏まえ、官と民が融合する拠点として郷土館に文化研究室を設け、行政・専門家・町の有識者のトライアングルで文化財を活用する体制と、文化の問い合わせ窓口の郷土館への一極集中を提起した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="学校教育" hidden>
+<ul class="qlist"><li><p class="qt">児童生徒の学力向上</p><p class="qm"><span>一般質問</span><span>平成24年第4回津和野町議会定例会</span></p><p class="qs">県の学力調査で24教科中17教科が県平均を下回る中、教育ビジョンに基づく学力向上の方策、先人の生き方の副読本、文部科学省での経験を踏まえた教育長の所感、中高一貫教育の精神、土曜日の補講塾とIFJの学生の参画、町出身の教員数、史談会の参画を質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-02">学力向上</a></div></li><li><p class="qt">通級教室の就学前への拡充</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">通級教室について、保育園や幼稚園の時期からの早期の指導、小学校の通級指導教室の教員を1名から2名へ増員する努力、3歳児健診では見落としがちな発達の課題をとらえる5歳児健診の導入を求めた。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a><a class="tag" href="../topic_education.html#topic-10">特別支援教育</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="人口減少と地域の維持" hidden>
+<ul class="qlist"><li><p class="qt">木部・直地保育園の廃園案</p><p class="qm"><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">木部・直地保育園の廃園案について、若者定住住宅の建設との矛盾と入居募集要項への廃園予定の明記、保育士確保の努力と有資格者の把握、正規職員化の優先順位、あり方検討委員会の構成と保護者アンケートの内容、借地の賃借料、施設が古いとする基準と耐震診断の有無、説明会での住民の反応、私立1園に絞る場合の宗教上の問題を質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">ＩＦＪと地域おこし協力隊</p><p class="qm"><span>一般質問</span><span>平成24年第6回津和野町議会定例会</span></p><p class="qs">定住・定着の施策として、イノベーション・フォー・ジャパンの活動に町が何を期待しているか、町民の認知度と目に見える成果の意味、現状打破の提言を受けとめる余地、事業終了後の受け皿づくり、運営主体と支払先を質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-05">地域おこし協力隊</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="防災と地域の安全" hidden>
+<ul class="qlist"><li><p class="qt">豪雨災害の初動と本部体制</p><p class="qm"><span>一般質問</span><span>平成25年第7回津和野町議会定例会</span></p><p class="qs">7月28日の災害で対策本部を立ち上げた判断の起因、名賀・木部の被害の把握時刻、本部を津和野庁舎に置かなかった理由と条例にある現地対策本部の設置、両庁舎間が不通の際の職員の動きと参集基準、津和野庁舎への総務課職員の配置、地域担当制と土地カンのある職員配置、自治会長の名簿の有無、法定外公共物（青線）の町の復旧責任、テレビ会議システムの構築を質した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="行財政運営" hidden>
+<ul class="qlist"><li><p class="qt">庁舎間のテレビ会議</p><p class="qm"><span>一般質問</span><span>平成22年第5回津和野町議会定例会</span></p><p class="qs">本庁舎と津和野庁舎の間の職員の往来や豪雨時の災害対策本部の運営を踏まえ、光ケーブルと既存の大型テレビ、スタジオＢＢを使った安価なテレビ会議の早期設置と情報漏えいの懸念を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="当たる話題なし" hidden>
+<ul class="qlist"><li><p class="qt">鴎外記念館のガイド</p><p class="qm"><span>一般質問</span><span>平成25年第11回津和野町議会定例会</span></p><p class="qs">森鴎外記念館の横に完成した建物を拠点とする記念館内のガイドシステムが具体的にいつどう動き出すのか、日付を入れて示すことを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">予定価格の事前公表</p><p class="qm"><span>一般質問</span><span>平成25年第3回津和野町議会定例会</span></p><p class="qs">入札制度について、事後公表している予定価格の事前公表の是非と、事前・事後公表の長所と短所を補う方策、電子入札への考え、基礎設計を専門家に任せる仕組みを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">法定外公共物の管理責任</p><p class="qm"><span>一般質問</span><span>平成25年第3回津和野町議会定例会</span></p><p class="qs">水路や里道など法定外公共物について、前回答弁の管理条例と現実の対応との関係、国の先例の意味、機能管理の最終責任の所在、水路が利用されない状態の具体例、町と住民の役割の線引きを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">風呂屋井堰と水路の情報提供</p><p class="qm"><span>一般質問</span><span>平成24年第8回津和野町議会定例会</span></p><p class="qs">鷲原地区の風呂屋井堰のバルーン方式への改修について、住民に事業の正式名称と水害対策としての趣旨を説明したか、地元負担1%の決め方と上流域への負担、定期点検費用の扱い、水路の管理責任が町にあることと青線の情報提供を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">庁舎の松の手入れ</p><p class="qm"><span>一般質問</span><span>平成24年第8回津和野町議会定例会</span></p><p class="qs">東京津和野会が寄贈した津和野庁舎内の松が長く手入れされていないことから、庁舎の風景に合うよう手入れしてはどうかを提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">子連れ向けの授乳と遊び場</p><p class="qm"><span>一般質問</span><span>平成24年第6回津和野町議会定例会</span></p><p class="qs">幼い子供連れのため、授乳できる町の施設、民間の簡易な設備への補助、施設の案内図やステッカー、子供の遊び場の整備と子供の声の調査、県の子育て施策を伝えるホームページのリンクを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">ユビナビの今後</p><p class="qm"><span>一般質問</span><span>平成24年第4回津和野町議会定例会</span></p><p class="qs">観光ガイド端末ユビナビについて、充電器の耐用年数と費用、その他のメンテナンス費用、年32万円を負担するユビキタス協議会の内容、イノベーション・フォー・ジャパンの学生の評価、利用収入が少ない中での事業の打ち切りとスマートフォンを使った観光ナビへの切りかえを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">感染症外来の工事補償</p><p class="qm"><span>一般質問</span><span>平成24年第2回津和野町議会定例会</span></p><p class="qs">感染症外来の工事を巡り、町が提示した請負金額の10％の補償について斉藤建築と和解が成立しているとして議会の議決に付すべきではないか、裁判の結果を待つ理由、判決後の町長の政治責任と補正予算の想定を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">いわみ美術回廊の活性化</p><p class="qm"><span>一般質問</span><span>平成23年第8回津和野町議会定例会</span></p><p class="qs">いわみ美術回廊の設立時期・目的・会員・役員・活動状況を確かめたうえで、活動を進展させる考えと人と人のつながりの現状を問い、津和野町がリーダーシップをとる体制づくりを求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">萩・津和野・益田の観光連携</p><p class="qm"><span>一般質問</span><span>平成23年第6回津和野町議会定例会</span></p><p class="qs">萩・津和野・益田のトライアングルの観光ルートの構築、既存の組織での協議内容、「神話の国しまね」への参加の働きかけと県や益田市との人脈づくり、サイクリングや日本百景めぐりの企画を提起した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">国の予算編成への対応体制</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">国の予算編成に町民の企画などを盛り込むよう働きかけるための役場内の体制と担当課を問い、営業課が取りまとめる仕組みが案内役かプロジェクトチームかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">軽工事の安全対策費</p><p class="qm"><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">屋根の修理中の転落事故を受け、修理などの軽工事のこれまでの発注方法、見積もりと安全対策費の有無、発注者責任が生じる契約の範囲、今後事前に安全対策費を確保するかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">感染症外来の民事調停</p><p class="qm"><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">感染症外来をめぐる3月9日の民事調停について、町から誰が出席しどういう内容だったか、決裁権を持つ町長がなぜ出席しなかったか、41万円余りの数字を今後も堅持するか、山陰リーガルクリニックとの委任関係についての町長公印の文書の扱いを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">チップボイラーの入札</p><p class="qm"><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">なごみの里のチップボイラーについて、設計業務の不自然な入札金額、総合評定値を1,550点とした理由の非公開、吉賀町のゆららより高い事業費、見積もりの社数、契約規則の遅延損害金の矛盾など例規の遵守を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">感染症外来の損害賠償</p><p class="qm"><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">感染症外来施設の建設場所が二転し業者を約6カ月待たせた件について、業者への損害賠償の意思、町長の補償の約束と代理人弁護士のゼロ回答の食い違い、示談の可否と弁護士との契約関係を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">町民の声の集約と回答</p><p class="qm"><span>一般質問</span><span>平成22年第5回津和野町議会定例会</span></p><p class="qs">町民からの意見募集について、町への誹謗中傷の有無、未掲載の件数と回答の有無、アンケートの集約方法を尋ね、事務負担が増す中で既に出ている要望への対応を先に進められるかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">まちづくりアンケートの扱い</p><p class="qm"><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">まちづくりアンケートの意見を広報に載せる際の誹謗中傷や悪質な意図による削除の基準が検閲に当たるおそれと削除の実例を問い、個人情報保護を理由とした情報提供の課ごとのばらつきについて内部の意思統一を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul>
+</div>
+</div>
+</div>
+<div class="pane" data-switch-pane="第4期" hidden>
+<p class="qhead">2018年4月〜2022年4月・一般質問 16回</p>
+<div class="switch" data-switch="区分">
+<div class="chips" role="group" aria-label="区分で絞る"><button type="button" class="chip" data-switch-key="all" aria-pressed="true">すべて</button><button type="button" class="chip" data-switch-key="観光・文化・交流" aria-pressed="false">観光・文化・交流</button><button type="button" class="chip" data-switch-key="人口減少と地域の維持" aria-pressed="false">人口減少と地域の維持</button><button type="button" class="chip" data-switch-key="行財政運営" aria-pressed="false">行財政運営</button><button type="button" class="chip" data-switch-key="住民自治と人権" aria-pressed="false">住民自治と人権</button><button type="button" class="chip" data-switch-key="学校教育" aria-pressed="false">学校教育</button><button type="button" class="chip" data-switch-key="都市基盤と生活環境" aria-pressed="false">都市基盤と生活環境</button><button type="button" class="chip" data-switch-key="子育てと少子化" aria-pressed="false">子育てと少子化</button><button type="button" class="chip" data-switch-key="防災と地域の安全" aria-pressed="false">防災と地域の安全</button><button type="button" class="chip" data-switch-key="医療・介護・福祉" aria-pressed="false">医療・介護・福祉</button><button type="button" class="chip" data-switch-key="産業・雇用" aria-pressed="false">産業・雇用</button><button type="button" class="chip" data-switch-key="当たる話題なし" aria-pressed="false">当たる話題なし</button></div>
+<div class="pane" data-switch-pane="all">
+<div class="mtg"><h3><a href="../topic_tourism.html">観光・文化・交流</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">道の駅のホテル計画</p><p class="qm"><span>一般質問</span><span>令和3年第11回津和野町議会定例会</span></p><p class="qs">道の駅隣接地のマリオットが経営する外資系ホテル計画について、計画の経緯と町の役割、防災ヘリの離発着への影響、インバウンドの見込みと採算、交付金の積算、土地貸与と撤去の契約、誘致企業への優遇、景観への影響、議会への説明、子供連れの観光客への施策、かわべの喫茶の売上を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_tourism.html#topic-02">インバウンド</a></div></li><li><p class="qt">日本遺産認定の再審査</p><p class="qm"><span>一般質問</span><span>令和3年第8回津和野町議会定例会</span></p><p class="qs">日本遺産の認定取消しの可能性を受け、百景図を歩くの内容、推進協議会の構成、担当課、委託業者との役割分担、文化庁の指摘、商標登録、民間への波及策、協議会と委託業者の見直し、指定管理者への移行、観光文化課の新設を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">青野山の文化財指定</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">線引き図面の住民への周知、土地所有者の財産権や樹木等への制約、許可申請と罰則の変化、地元の範囲とメリット、6月補正のお祝い予算の執行、地元説明会の開催、周辺地区の活性化を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">バチカン訪問と政教分離</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">町長のドイツ・バチカン訪問の行程と教会への相談の有無、津和野国際交流協会のドイツ交流ツアーの予算、福者認定に向けた動きと政教分離や他の宗教団体との距離の取り方を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-06">国際交流と姉妹都市</a></div></li><li><p class="qt">日本遺産センター業務委託</p><p class="qm"><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="qs">日本遺産センターの運営支援業務を委託した契約について、入札方法と随意契約とした理由、55日の試算に対する229日の勤務、センター名での他の取引、指定管理者制度との違いを質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">国道9号線からの眺め</p><p class="qm"><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="qs">国道9号線から見える津和野の眺めを観光客に見せるため、風致維持向上計画の一環として地権者と交渉しスポット的に伐採を進めることを提起した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">役場の本庁舎を殿町へ移すよう、本庁舎と分庁舎の名目の入れ替え、議場の移動、山村開発センターの機能を現議場の場所へ持ってくる構想を示し、土砂災害警戒区域や洪水浸水想定区域を理由とする不適地論や耐震診断の有無、観光客への案内の利点を挙げ、殿町への移転と町長の考える庁舎の位置の理由を提起した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_population.html">人口減少と地域の維持</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">町道被災・除雪・水路管理</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">自治会長向けのお知らせにある町道等の被災報告に雪が含まれるか、破産管財人が管理する物件からの落雪と除雪、空き家所有者の追跡、水路など町有財産の管理の対価、道路愛護団・河川愛護団の位置づけを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">Uターンを促す支援体制</p><p class="qm"><span>一般質問</span><span>令和2年第7回津和野町議会定例会</span></p><p class="qs">Uターンを促す支援体制として、県や国の補助金・給付金の把握、都会に住む人への帰郷の呼びかけ、空き家の整備と提供、わくわく島根生活実現支援事業などの資金援助、江津てごねっととの交流、集落支援員の派遣基準を質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">青野山の再発見と活用</p><p class="qm"><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">青野山の再発見と再利用として、笹山へ向かう新道や中国自然道を生かしたサイクリングロード整備、ハイキングクラブへの応援、愛宕神社や風穴の活用による観光と定住促進を提起した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">空き家活用定住住宅</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">新規事業の入居条件を都会、特に東京23区からのUIターン者に絞ることと、リノベーションという言葉で発信することを質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">津和野高校の下宿支援</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">寮の4人部屋が時代に合わないとして、空き家を活用してNPOが運営する下宿と食事の専用場所での提供、寮費3万5,000円に対し7万円かかる下宿生への援助、寮生の生活環境の整備を提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_administration.html">行財政運営</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">日本遺産認定の再審査</p><p class="qm"><span>一般質問</span><span>令和3年第8回津和野町議会定例会</span></p><p class="also">観光・文化・交流にも当たる</p></li><li><p class="qt">かわべの喫茶運営</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">オープンから2月までの喫茶の売り上げ、月16日の営業を続けるのか、粗利で人件費も出ない点について質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-02">行財政改革と定員管理</a></div></li><li><p class="qt">本庁舎移転の請願</p><p class="qm"><span>一般質問</span><span>平成31年第2回津和野町議会定例会</span></p><p class="qs">本庁舎移転をめぐり、請願を重く受けとめるとした町長が請願をどう取り扱うか、請願書が今後も生きているか、合併協議会に法的拘束力がないことを質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a><a class="tag" href="../topic_administration.html#topic-07">合併の検証</a></div></li><li class="line"><p class="qt">日本遺産センター業務委託</p><p class="qm"><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="also">観光・文化・交流にも当たる</p></li><li class="line"><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="also">観光・文化・交流にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_community.html">住民自治と人権</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">ホテル誘致と情報開示</p><p class="qm"><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">なごみの里の横に建築予定のホテルについて、その後の進捗状況、交渉相手と交渉回数・直近の時期、企業名を明かさない根拠を、知る権利と情報公開条例の不開示情報の規定に照らして質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li class="line"><p class="qt">町道被災・除雪・水路管理</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="also">人口減少と地域の維持にも当たる</p></li><li><p class="qt">女性管理職の登用</p><p class="qm"><span>一般質問</span><span>令和3年第3回津和野町議会定例会</span></p><p class="qs">男女共同参画のうち、視点が変わるという考えから女性管理職の登用を質し、課長に女性を増やしていく方針を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-08">男女共同参画</a></div></li><li class="line"><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="also">観光・文化・交流にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_education.html">学校教育</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">促進住宅の下宿活用</p><p class="qm"><span>一般質問</span><span>令和3年第3回津和野町議会定例会</span></p><p class="qs">津和野高校生が促進住宅に入居して進学できた事例を踏まえ、促進住宅の住環境や入居条件の課題を一つずつ解消し、食事先を確保して下宿や第2の寮として、またコンソーシアム構想に活用することを提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li><li><p class="qt">津和野高校の魅力化</p><p class="qm"><span>一般質問</span><span>平成31年第2回津和野町議会定例会</span></p><p class="qs">津和野高校の魅力化として、県外から通う生徒の保護者の費用負担を少しでも軽くする支援と、高校のコーディネーターの処遇に対する手助けを質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li><li class="line"><p class="qt">津和野高校の下宿支援</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="also">人口減少と地域の維持にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_infrastructure.html">都市基盤と生活環境</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">道の駅のホテル計画</p><p class="qm"><span>一般質問</span><span>令和3年第11回津和野町議会定例会</span></p><p class="also">観光・文化・交流にも当たる</p></li><li class="line"><p class="qt">町道被災・除雪・水路管理</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="also">人口減少と地域の維持にも当たる</p></li><li><p class="qt">津和野駅前の駐車場</p><p class="qm"><span>一般質問</span><span>令和2年第9回津和野町議会定例会</span></p><p class="qs">津和野駅前の駐車場として、観光バスの待機と乗降の流れ、タクシーの待機場所と乗車の伝え方、傾斜で滑る危険、タクシー運転手との協議を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_childcare.html">子育てと少子化</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">木部保育園の自園調理室</p><p class="qm"><span>一般質問</span><span>令和2年第7回津和野町議会定例会</span></p><p class="qs">木部保育園に自園調理室をつくる際の財源、園児20人以上とする判定時点と清流会の経営好転の基準、基準の文書化、日原保育園の調理品を運ぶ2時間の問題と園児を増やすための町の指導を質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li><li><p class="qt">木部保育園の自園調理</p><p class="qm"><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">木部さとやま保育園の改築移転に際し、自園調理を廃止して外部搬入に切り替える理由、連携施設と連携契約の内容・予算措置、外部搬入の距離や時間の基準、町の判断の考え方を質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_safety.html">防災と地域の安全</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">直地の豪雨災害対策</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">8月の大雨で被害を受けた直地について、平成25年の豪雨災害後の事業化の状況、堤防を管理する県への要望の有無、地域住民の要望の受けとめを質した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a></div></li><li class="line"><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="also">観光・文化・交流にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_welfare.html">医療・介護・福祉</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">介護サービスの利用案内</p><p class="qm"><span>一般質問</span><span>令和元年第4回津和野町議会定例会</span></p><p class="qs">介護サービスの利用について、要介護認定の年齢・相談先・認定の期間と費用・有効期間・不服の申し立て・ケアマネジャーの変更・施設の区分と情報提供、窓口で相談しやすい配慮を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-03">介護保険と介護予防</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_industry.html">産業・雇用</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">テレワークへの町の対応</p><p class="qm"><span>一般質問</span><span>令和2年第9回津和野町議会定例会</span></p><p class="qs">テレワークへの対応として、コロナ給付金の要件に月の半分の勤務とある矛盾、要項へのテレワーク追加と入札参加の可否、国の支援情報の伝え方、支店を置くお試し期間としての活用を質した。</p><div class="tg"><a class="tag" href="../topic_industry.html#topic-06">人手不足と働き方</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3>当たる話題なし</h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">クレープリーいとの売上</p><p class="qm"><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">前回の答弁漏れとして、日原の「クレープリーいと」の令和3年1月から12月の月ごとの売上額を尋ね、この水準で営業を続けられるのかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">職人を育てる町づくり</p><p class="qm"><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">職人を育てることについて、行政事業を都会のコンサルタントに委ねず町の職員と住民に任せる考えと、ＹｏｕＴｕｂｅｒを育てる機材整備や指導への支援を、子ども議会の提案も踏まえて質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">旧日原庁舎跡地の利用</p><p class="qm"><span>一般質問</span><span>令和3年第8回津和野町議会定例会</span></p><p class="qs">旧日原庁舎と周辺の自動車工場跡、板金屋の跡地について、活用や売却の手立てを示すよう質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">青野山の活用計画</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">青野山の活用計画の委託料の委託先と委託内容、土木関係の建設コンサルが活用まで担えるか、民間・コンサル・役場の連携、協力者への手当、土地や木への規制と地元説明会を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">補助金要綱の「等」の表現</p><p class="qm"><span>一般質問</span><span>令和3年第3回津和野町議会定例会</span></p><p class="qs">津和野町町内事業者営業等支援事業補助金交付要綱の「等」の意味を質し、的確な単語を三つ四つ並べること、追って連絡する仕組みの職員間の共有、「町長が認めたとき」の文言の考え方を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">清流会の経営基盤</p><p class="qm"><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">社会福祉法人清流会の損益に触れ、経営基盤の立て直しへの町の指導、補助金を出す立場と経営に指導する立場にないとの整合、今後の補助金の方向性と事務局長の退職を踏まえた体制見直しを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">城山のリフト</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">リフトの安全面、待合室、上のトイレ、ペンキの塗り替え、足元の石の整備など、現場の声を聞いた補修から手がけることを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">議員ドイツ派遣の旅費支出</p><p class="qm"><span>一般質問</span><span>令和元年第8回津和野町議会定例会</span></p><p class="qs">議員のドイツ・バチカン派遣の旅費を商工観光費の普通旅費から支出したことと、派遣後の9月補正での予算の組みかえ・更正、全員協議会での了解の位置づけ、会計管理者の支出命令の適否を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">SL展示の整備と水はけ</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">駅前に展示した蒸気機関車のシャフト部分について、ボランティアの協力を得た整備と、展示場所の水はけの改善を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">駅前広場のイベント設備</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">駅前広場でイベントを行う際に不足する電気とボリューム、洗い場の設置を求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">公金出張のマイレージ</p><p class="qm"><span>一般質問</span><span>令和元年第4回津和野町議会定例会</span></p><p class="qs">公金で出張する職員や町長等の特別職が得た航空マイレージの取り扱いについて、昨年の使用状況、国・県・近隣自治体の扱いを踏まえた規則等の整備と町の財源への活用を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">新観光ルートの構築</p><p class="qm"><span>一般質問</span><span>平成31年第2回津和野町議会定例会</span></p><p class="qs">廿日市市との関わりと、宮島・津和野・萩・長門を結ぶ新観光ルートの構築について、こちらから働きかけて応援する姿勢を示すことや、教育委員会の交流実績と今後の取り組みを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">懲戒処分の基準整備</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">懲戒処分を行う機関と構成メンバー、処分の基準、人事院の指針の職員への周知、訓告と戒告の効果の違い、町独自の懲戒処分の基準の整備を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">津和野までの距離看板</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">国道9号線の徳佐からトンネルを抜けた先の「津和野まで15キロ」の表示について、国交省へ削除を交渉するよう求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">職員の勤務中の規律</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">勤務中の喫煙や休憩時間の扱いを例に、昼休みに歯磨きをしながら町民の前を通る姿も挙げて、庁舎職員の規律と町民の目への配慮を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+</div>
+<div class="pane" data-switch-pane="観光・文化・交流" hidden>
+<ul class="qlist"><li><p class="qt">道の駅のホテル計画</p><p class="qm"><span>一般質問</span><span>令和3年第11回津和野町議会定例会</span></p><p class="qs">道の駅隣接地のマリオットが経営する外資系ホテル計画について、計画の経緯と町の役割、防災ヘリの離発着への影響、インバウンドの見込みと採算、交付金の積算、土地貸与と撤去の契約、誘致企業への優遇、景観への影響、議会への説明、子供連れの観光客への施策、かわべの喫茶の売上を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_tourism.html#topic-02">インバウンド</a></div></li><li><p class="qt">日本遺産認定の再審査</p><p class="qm"><span>一般質問</span><span>令和3年第8回津和野町議会定例会</span></p><p class="qs">日本遺産の認定取消しの可能性を受け、百景図を歩くの内容、推進協議会の構成、担当課、委託業者との役割分担、文化庁の指摘、商標登録、民間への波及策、協議会と委託業者の見直し、指定管理者への移行、観光文化課の新設を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">青野山の文化財指定</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">線引き図面の住民への周知、土地所有者の財産権や樹木等への制約、許可申請と罰則の変化、地元の範囲とメリット、6月補正のお祝い予算の執行、地元説明会の開催、周辺地区の活性化を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">バチカン訪問と政教分離</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">町長のドイツ・バチカン訪問の行程と教会への相談の有無、津和野国際交流協会のドイツ交流ツアーの予算、福者認定に向けた動きと政教分離や他の宗教団体との距離の取り方を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-06">国際交流と姉妹都市</a></div></li><li><p class="qt">日本遺産センター業務委託</p><p class="qm"><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="qs">日本遺産センターの運営支援業務を委託した契約について、入札方法と随意契約とした理由、55日の試算に対する229日の勤務、センター名での他の取引、指定管理者制度との違いを質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">国道9号線からの眺め</p><p class="qm"><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="qs">国道9号線から見える津和野の眺めを観光客に見せるため、風致維持向上計画の一環として地権者と交渉しスポット的に伐採を進めることを提起した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">役場の本庁舎を殿町へ移すよう、本庁舎と分庁舎の名目の入れ替え、議場の移動、山村開発センターの機能を現議場の場所へ持ってくる構想を示し、土砂災害警戒区域や洪水浸水想定区域を理由とする不適地論や耐震診断の有無、観光客への案内の利点を挙げ、殿町への移転と町長の考える庁舎の位置の理由を提起した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="人口減少と地域の維持" hidden>
+<ul class="qlist"><li><p class="qt">町道被災・除雪・水路管理</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">自治会長向けのお知らせにある町道等の被災報告に雪が含まれるか、破産管財人が管理する物件からの落雪と除雪、空き家所有者の追跡、水路など町有財産の管理の対価、道路愛護団・河川愛護団の位置づけを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">Uターンを促す支援体制</p><p class="qm"><span>一般質問</span><span>令和2年第7回津和野町議会定例会</span></p><p class="qs">Uターンを促す支援体制として、県や国の補助金・給付金の把握、都会に住む人への帰郷の呼びかけ、空き家の整備と提供、わくわく島根生活実現支援事業などの資金援助、江津てごねっととの交流、集落支援員の派遣基準を質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">青野山の再発見と活用</p><p class="qm"><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">青野山の再発見と再利用として、笹山へ向かう新道や中国自然道を生かしたサイクリングロード整備、ハイキングクラブへの応援、愛宕神社や風穴の活用による観光と定住促進を提起した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">空き家活用定住住宅</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">新規事業の入居条件を都会、特に東京23区からのUIターン者に絞ることと、リノベーションという言葉で発信することを質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">津和野高校の下宿支援</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">寮の4人部屋が時代に合わないとして、空き家を活用してNPOが運営する下宿と食事の専用場所での提供、寮費3万5,000円に対し7万円かかる下宿生への援助、寮生の生活環境の整備を提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="行財政運営" hidden>
+<ul class="qlist"><li><p class="qt">日本遺産認定の再審査</p><p class="qm"><span>一般質問</span><span>令和3年第8回津和野町議会定例会</span></p><p class="qs">日本遺産の認定取消しの可能性を受け、百景図を歩くの内容、推進協議会の構成、担当課、委託業者との役割分担、文化庁の指摘、商標登録、民間への波及策、協議会と委託業者の見直し、指定管理者への移行、観光文化課の新設を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">かわべの喫茶運営</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">オープンから2月までの喫茶の売り上げ、月16日の営業を続けるのか、粗利で人件費も出ない点について質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-02">行財政改革と定員管理</a></div></li><li><p class="qt">本庁舎移転の請願</p><p class="qm"><span>一般質問</span><span>平成31年第2回津和野町議会定例会</span></p><p class="qs">本庁舎移転をめぐり、請願を重く受けとめるとした町長が請願をどう取り扱うか、請願書が今後も生きているか、合併協議会に法的拘束力がないことを質した。</p><div class="tg"><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a><a class="tag" href="../topic_administration.html#topic-07">合併の検証</a></div></li><li><p class="qt">日本遺産センター業務委託</p><p class="qm"><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="qs">日本遺産センターの運営支援業務を委託した契約について、入札方法と随意契約とした理由、55日の試算に対する229日の勤務、センター名での他の取引、指定管理者制度との違いを質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">役場の本庁舎を殿町へ移すよう、本庁舎と分庁舎の名目の入れ替え、議場の移動、山村開発センターの機能を現議場の場所へ持ってくる構想を示し、土砂災害警戒区域や洪水浸水想定区域を理由とする不適地論や耐震診断の有無、観光客への案内の利点を挙げ、殿町への移転と町長の考える庁舎の位置の理由を提起した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="住民自治と人権" hidden>
+<ul class="qlist"><li><p class="qt">ホテル誘致と情報開示</p><p class="qm"><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">なごみの里の横に建築予定のホテルについて、その後の進捗状況、交渉相手と交渉回数・直近の時期、企業名を明かさない根拠を、知る権利と情報公開条例の不開示情報の規定に照らして質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">町道被災・除雪・水路管理</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">自治会長向けのお知らせにある町道等の被災報告に雪が含まれるか、破産管財人が管理する物件からの落雪と除雪、空き家所有者の追跡、水路など町有財産の管理の対価、道路愛護団・河川愛護団の位置づけを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">女性管理職の登用</p><p class="qm"><span>一般質問</span><span>令和3年第3回津和野町議会定例会</span></p><p class="qs">男女共同参画のうち、視点が変わるという考えから女性管理職の登用を質し、課長に女性を増やしていく方針を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-08">男女共同参画</a></div></li><li><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">役場の本庁舎を殿町へ移すよう、本庁舎と分庁舎の名目の入れ替え、議場の移動、山村開発センターの機能を現議場の場所へ持ってくる構想を示し、土砂災害警戒区域や洪水浸水想定区域を理由とする不適地論や耐震診断の有無、観光客への案内の利点を挙げ、殿町への移転と町長の考える庁舎の位置の理由を提起した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="学校教育" hidden>
+<ul class="qlist"><li><p class="qt">促進住宅の下宿活用</p><p class="qm"><span>一般質問</span><span>令和3年第3回津和野町議会定例会</span></p><p class="qs">津和野高校生が促進住宅に入居して進学できた事例を踏まえ、促進住宅の住環境や入居条件の課題を一つずつ解消し、食事先を確保して下宿や第2の寮として、またコンソーシアム構想に活用することを提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li><li><p class="qt">津和野高校の魅力化</p><p class="qm"><span>一般質問</span><span>平成31年第2回津和野町議会定例会</span></p><p class="qs">津和野高校の魅力化として、県外から通う生徒の保護者の費用負担を少しでも軽くする支援と、高校のコーディネーターの処遇に対する手助けを質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li><li><p class="qt">津和野高校の下宿支援</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">寮の4人部屋が時代に合わないとして、空き家を活用してNPOが運営する下宿と食事の専用場所での提供、寮費3万5,000円に対し7万円かかる下宿生への援助、寮生の生活環境の整備を提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="都市基盤と生活環境" hidden>
+<ul class="qlist"><li><p class="qt">道の駅のホテル計画</p><p class="qm"><span>一般質問</span><span>令和3年第11回津和野町議会定例会</span></p><p class="qs">道の駅隣接地のマリオットが経営する外資系ホテル計画について、計画の経緯と町の役割、防災ヘリの離発着への影響、インバウンドの見込みと採算、交付金の積算、土地貸与と撤去の契約、誘致企業への優遇、景観への影響、議会への説明、子供連れの観光客への施策、かわべの喫茶の売上を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_tourism.html#topic-02">インバウンド</a></div></li><li><p class="qt">町道被災・除雪・水路管理</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">自治会長向けのお知らせにある町道等の被災報告に雪が含まれるか、破産管財人が管理する物件からの落雪と除雪、空き家所有者の追跡、水路など町有財産の管理の対価、道路愛護団・河川愛護団の位置づけを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a><a class="tag" href="../topic_infrastructure.html#topic-08">除雪</a><a class="tag" href="../topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="../topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">津和野駅前の駐車場</p><p class="qm"><span>一般質問</span><span>令和2年第9回津和野町議会定例会</span></p><p class="qs">津和野駅前の駐車場として、観光バスの待機と乗降の流れ、タクシーの待機場所と乗車の伝え方、傾斜で滑る危険、タクシー運転手との協議を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-01">地域公共交通の維持</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="子育てと少子化" hidden>
+<ul class="qlist"><li><p class="qt">木部保育園の自園調理室</p><p class="qm"><span>一般質問</span><span>令和2年第7回津和野町議会定例会</span></p><p class="qs">木部保育園に自園調理室をつくる際の財源、園児20人以上とする判定時点と清流会の経営好転の基準、基準の文書化、日原保育園の調理品を運ぶ2時間の問題と園児を増やすための町の指導を質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li><li><p class="qt">木部保育園の自園調理</p><p class="qm"><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">木部さとやま保育園の改築移転に際し、自園調理を廃止して外部搬入に切り替える理由、連携施設と連携契約の内容・予算措置、外部搬入の距離や時間の基準、町の判断の考え方を質した。</p><div class="tg"><a class="tag" href="../topic_childcare.html#topic-01">待機児童と保育所整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="防災と地域の安全" hidden>
+<ul class="qlist"><li><p class="qt">直地の豪雨災害対策</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">8月の大雨で被害を受けた直地について、平成25年の豪雨災害後の事業化の状況、堤防を管理する県への要望の有無、地域住民の要望の受けとめを質した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a></div></li><li><p class="qt">本庁舎の位置と殿町移転</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">役場の本庁舎を殿町へ移すよう、本庁舎と分庁舎の名目の入れ替え、議場の移動、山村開発センターの機能を現議場の場所へ持ってくる構想を示し、土砂災害警戒区域や洪水浸水想定区域を理由とする不適地論や耐震診断の有無、観光客への案内の利点を挙げ、殿町への移転と町長の考える庁舎の位置の理由を提起した。</p><div class="tg"><a class="tag" href="../topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_administration.html#topic-05">庁舎の整備</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="医療・介護・福祉" hidden>
+<ul class="qlist"><li><p class="qt">介護サービスの利用案内</p><p class="qm"><span>一般質問</span><span>令和元年第4回津和野町議会定例会</span></p><p class="qs">介護サービスの利用について、要介護認定の年齢・相談先・認定の期間と費用・有効期間・不服の申し立て・ケアマネジャーの変更・施設の区分と情報提供、窓口で相談しやすい配慮を質した。</p><div class="tg"><a class="tag" href="../topic_welfare.html#topic-03">介護保険と介護予防</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="産業・雇用" hidden>
+<ul class="qlist"><li><p class="qt">テレワークへの町の対応</p><p class="qm"><span>一般質問</span><span>令和2年第9回津和野町議会定例会</span></p><p class="qs">テレワークへの対応として、コロナ給付金の要件に月の半分の勤務とある矛盾、要項へのテレワーク追加と入札参加の可否、国の支援情報の伝え方、支店を置くお試し期間としての活用を質した。</p><div class="tg"><a class="tag" href="../topic_industry.html#topic-06">人手不足と働き方</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="当たる話題なし" hidden>
+<ul class="qlist"><li><p class="qt">クレープリーいとの売上</p><p class="qm"><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">前回の答弁漏れとして、日原の「クレープリーいと」の令和3年1月から12月の月ごとの売上額を尋ね、この水準で営業を続けられるのかを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">職人を育てる町づくり</p><p class="qm"><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">職人を育てることについて、行政事業を都会のコンサルタントに委ねず町の職員と住民に任せる考えと、ＹｏｕＴｕｂｅｒを育てる機材整備や指導への支援を、子ども議会の提案も踏まえて質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">旧日原庁舎跡地の利用</p><p class="qm"><span>一般質問</span><span>令和3年第8回津和野町議会定例会</span></p><p class="qs">旧日原庁舎と周辺の自動車工場跡、板金屋の跡地について、活用や売却の手立てを示すよう質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">青野山の活用計画</p><p class="qm"><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">青野山の活用計画の委託料の委託先と委託内容、土木関係の建設コンサルが活用まで担えるか、民間・コンサル・役場の連携、協力者への手当、土地や木への規制と地元説明会を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">補助金要綱の「等」の表現</p><p class="qm"><span>一般質問</span><span>令和3年第3回津和野町議会定例会</span></p><p class="qs">津和野町町内事業者営業等支援事業補助金交付要綱の「等」の意味を質し、的確な単語を三つ四つ並べること、追って連絡する仕組みの職員間の共有、「町長が認めたとき」の文言の考え方を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">清流会の経営基盤</p><p class="qm"><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">社会福祉法人清流会の損益に触れ、経営基盤の立て直しへの町の指導、補助金を出す立場と経営に指導する立場にないとの整合、今後の補助金の方向性と事務局長の退職を踏まえた体制見直しを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">城山のリフト</p><p class="qm"><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">リフトの安全面、待合室、上のトイレ、ペンキの塗り替え、足元の石の整備など、現場の声を聞いた補修から手がけることを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">議員ドイツ派遣の旅費支出</p><p class="qm"><span>一般質問</span><span>令和元年第8回津和野町議会定例会</span></p><p class="qs">議員のドイツ・バチカン派遣の旅費を商工観光費の普通旅費から支出したことと、派遣後の9月補正での予算の組みかえ・更正、全員協議会での了解の位置づけ、会計管理者の支出命令の適否を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">SL展示の整備と水はけ</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">駅前に展示した蒸気機関車のシャフト部分について、ボランティアの協力を得た整備と、展示場所の水はけの改善を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">駅前広場のイベント設備</p><p class="qm"><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">駅前広場でイベントを行う際に不足する電気とボリューム、洗い場の設置を求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">公金出張のマイレージ</p><p class="qm"><span>一般質問</span><span>令和元年第4回津和野町議会定例会</span></p><p class="qs">公金で出張する職員や町長等の特別職が得た航空マイレージの取り扱いについて、昨年の使用状況、国・県・近隣自治体の扱いを踏まえた規則等の整備と町の財源への活用を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">新観光ルートの構築</p><p class="qm"><span>一般質問</span><span>平成31年第2回津和野町議会定例会</span></p><p class="qs">廿日市市との関わりと、宮島・津和野・萩・長門を結ぶ新観光ルートの構築について、こちらから働きかけて応援する姿勢を示すことや、教育委員会の交流実績と今後の取り組みを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">懲戒処分の基準整備</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">懲戒処分を行う機関と構成メンバー、処分の基準、人事院の指針の職員への周知、訓告と戒告の効果の違い、町独自の懲戒処分の基準の整備を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">津和野までの距離看板</p><p class="qm"><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">国道9号線の徳佐からトンネルを抜けた先の「津和野まで15キロ」の表示について、国交省へ削除を交渉するよう求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">職員の勤務中の規律</p><p class="qm"><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">勤務中の喫煙や休憩時間の扱いを例に、昼休みに歯磨きをしながら町民の前を通る姿も挙げて、庁舎職員の規律と町民の目への配慮を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul>
+</div>
+</div>
+</div>
+<div class="pane" data-switch-pane="第5期">
+<p class="qhead">2022年4月〜2026年4月・一般質問 11回</p>
+<div class="switch" data-switch="区分">
+<div class="chips" role="group" aria-label="区分で絞る"><button type="button" class="chip" data-switch-key="all" aria-pressed="true">すべて</button><button type="button" class="chip" data-switch-key="住民自治と人権" aria-pressed="false">住民自治と人権</button><button type="button" class="chip" data-switch-key="観光・文化・交流" aria-pressed="false">観光・文化・交流</button><button type="button" class="chip" data-switch-key="学校教育" aria-pressed="false">学校教育</button><button type="button" class="chip" data-switch-key="都市基盤と生活環境" aria-pressed="false">都市基盤と生活環境</button><button type="button" class="chip" data-switch-key="産業・雇用" aria-pressed="false">産業・雇用</button><button type="button" class="chip" data-switch-key="人口減少と地域の維持" aria-pressed="false">人口減少と地域の維持</button><button type="button" class="chip" data-switch-key="行財政運営" aria-pressed="false">行財政運営</button><button type="button" class="chip" data-switch-key="当たる話題なし" aria-pressed="false">当たる話題なし</button></div>
+<div class="pane" data-switch-pane="all">
+<div class="mtg"><h3><a href="../topic_community.html">住民自治と人権</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">津和野の新しい魅力</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="qs">津和野の新しい魅力として、町出身で活躍する人材への行政の後押し、日本遺産センターと鴎外記念館の入館者推移、外国人対応の翻訳機の整備、職員の適材配置、コミセン改修への町外の意見の聴取を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">受動喫煙対策</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="qs">受動喫煙対策として、コミセンの駐車場にある灰皿が園児や通行人に与える影響を挙げ、喫煙専用室の設置、設置費用、敷地外への移設場所、幼花園の意見の聴取を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">町民センターのトイレ</p><p class="qm"><span>一般質問</span><span>令和6年第10回津和野町議会定例会</span></p><p class="qs">町民センターの女子トイレや障がい者用トイレの状況を踏まえ、コミセン改修の時期、簡易トイレの設置か所数と扉の開閉に支障が出ない設置方法を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">情報開示と動画配信</p><p class="qm"><span>一般質問</span><span>令和6年第10回津和野町議会定例会</span></p><p class="qs">日本遺産センターの3年間の策、日原中央公民館の国の補助金の名称と内容・年間利用計画・ｅスポーツとの適合・申請書の開示、講演会のユーチューブ公開の承諾手続と配信への考え方、ミュージアムパスポート動画の制作と費用を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_tourism.html#topic-04">スポーツ振興</a></div></li><li><p class="qt">情報公開の運用</p><p class="qm"><span>一般質問</span><span>令和6年第3回津和野町議会定例会</span></p><p class="qs">情報公開条例で非開示となる場合、不服審査会の存在と構成、会議録の開示請求に対する不服申立てで審査会が速やかに開かれなかった状況を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">町民が知ること</p><p class="qm"><span>一般質問</span><span>令和5年第7回津和野町議会定例会</span></p><p class="qs">知る権利と情報公開条例を踏まえ、津和野開発の役員会・株主総会の決定と断念の理由、三保電機の事業計画と従業員の勤務体制、温浴施設、なごみの里向かいの町有地のホテル計画の調査・説明会・財産審議会・非公開の理由、第三セクターの見直しを質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a><a class="tag" href="../topic_administration.html#topic-14">第三セクターと外郭団体</a></div></li><li><p class="qt">なごみの里の外資系ホテル</p><p class="qm"><span>一般質問</span><span>令和5年第3回津和野町議会定例会</span></p><p class="qs">なごみの里の外資系ホテルについて、町長が8合目と述べた根拠と進展状況、交渉相手、情報公開の時期、議会や周辺住民への説明の段階、公約として残り任期で進める自信を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_tourism.html">観光・文化・交流</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">津和野の新しい魅力</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="also">住民自治と人権にも当たる</p></li><li class="line"><p class="qt">情報開示と動画配信</p><p class="qm"><span>一般質問</span><span>令和6年第10回津和野町議会定例会</span></p><p class="also">住民自治と人権にも当たる</p></li><li><p class="qt">消滅可能性自治体への対応</p><p class="qm"><span>一般質問</span><span>令和6年第8回津和野町議会定例会</span></p><p class="qs">消滅可能性自治体とされた原因と脱却策として、若年女性や観光企業への具体的な取組、廃業対策、文化財活用に向けた教育委員会の体制、文化庁との協議、講演会の動画配信と多言語化を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">文化財の観光への活用</p><p class="qm"><span>一般質問</span><span>令和6年第5回津和野町議会定例会</span></p><p class="qs">文化財保護条例の勧告や現状変更の制約の下で文化財を観光に生かすこと、町民が協力しやすい体制、観光課との連携、文化財に関する講演のユーチューブ配信を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">観光協会の旅行業資格</p><p class="qm"><span>一般質問</span><span>令和5年第2回津和野町議会定例会</span></p><p class="qs">提携先のウィンズが旅行業の提携をやめたい意向を示した場合に観光協会が自ら資格を取得する手続きと供託金、発券手数料の収受、旅行業法に抵触するおそれ、旅行業務取扱主任の確保を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">文化観光振興法と文化財</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">文化観光振興法を踏まえた教育長部局と観光課の融合、町内の指定等文化財の数、文化財を子どもや若者に観光としてアピールする方法を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_education.html">学校教育</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">企業誘致と町長の責任</p><p class="qm"><span>一般質問</span><span>令和6年第5回津和野町議会定例会</span></p><p class="qs">ファンディングベースとパスカルが撤退した理由、リニューアルした東京事務所の意気込みと新しい生活スタイル、東京からの津和野高校への呼び込み、町長の発言を挙げて結果責任を取るのかを質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_industry.html#topic-01">企業誘致と工業団地</a></div></li><li><p class="qt">大型公共事業の予算執行体制</p><p class="qm"><span>一般質問</span><span>令和4年第7回津和野町議会定例会</span></p><p class="qs">学校給食センター建設を例に、未契約繰越しと繰越明許費・現年予算の合算執行、仕様変更前の設計書の妥当性、設計費と管理費、工期の算定、繰越しの回数と事故繰越、債務負担行為の活用を質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-05">学校給食</a></div></li><li><p class="qt">鴎外没後100年の記念事業</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">鴎外没後100年記念イベントを一過性に終わらせない町長の考え、文京区の取組に学ぶこと、若い女性との連携や漫画、津和野高校への副読本、小中学生向けの取組、講演会のユーチューブ配信を提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_infrastructure.html">都市基盤と生活環境</a></h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">工事の計画性</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="qs">町道笹ケ谷線の改修工事で仮設橋を橋梁工事の終了前に撤去し、一度造った擁壁を壊した事例について、その原因と起債や補助事業として認められるかを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a></div></li><li><p class="qt">津和野観光復活の二つの道</p><p class="qm"><span>一般質問</span><span>令和4年第9回津和野町議会定例会</span></p><p class="qs">国道9号から見える町の景観と青野山の自然歩道の音という二つの道の再発見を示し、主水畑の位置づけと物語を軸にした開発、教育委員会の関与を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_industry.html">産業・雇用</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">企業誘致と町長の責任</p><p class="qm"><span>一般質問</span><span>令和6年第5回津和野町議会定例会</span></p><p class="also">学校教育にも当たる</p></li><li><p class="qt">空き家・空き店舗対策</p><p class="qm"><span>一般質問</span><span>令和5年第2回津和野町議会定例会</span></p><p class="qs">空き家情報バンクや空き家危険回避、地域商業活性化支援、創業支援、観光サービス高付加価値、伝統的建造物群保存地区の補助の内容、担当課の連携、相談窓口、町外への情報発信、空き店舗対策の町長の思いを質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-04">空き家対策</a><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a><a class="tag" href="../topic_industry.html#topic-03">中心市街地と商店街</a></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_population.html">人口減少と地域の維持</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">空き家・空き店舗対策</p><p class="qm"><span>一般質問</span><span>令和5年第2回津和野町議会定例会</span></p><p class="also">産業・雇用にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3><a href="../topic_administration.html">行財政運営</a></h3>
+<ul class="qlist" data-more="summary"><li class="line"><p class="qt">町民が知ること</p><p class="qm"><span>一般質問</span><span>令和5年第7回津和野町議会定例会</span></p><p class="also">住民自治と人権にも当たる</p></li></ul><button type="button" class="more" hidden></button>
+</div>
+<div class="mtg"><h3>当たる話題なし</h3>
+<ul class="qlist" data-more="summary"><li><p class="qt">なごみの里前のホテル誘致</p><p class="qm"><span>一般質問</span><span>令和6年第8回津和野町議会定例会</span></p><p class="qs">なごみの里前の外資系ホテル誘致について、交渉の経過と地質調査の結果、土地賃貸借契約と基本設計の有無、列福列聖の進捗との関係、なごみの里の赤字改善との関連を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">選挙管理委員会の運営</p><p class="qm"><span>一般質問</span><span>令和6年第3回津和野町議会定例会</span></p><p class="qs">選挙の看板と図面の見直しのその後、選挙文書配布を担う嘱託員への費用弁償、選挙権・被選挙権の調査の端緒と範囲、居住実態の調査と判断の主体、本人への事実確認、県選管への相談、選挙人名簿からの削除の時期を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">道の駅前ホテル計画</p><p class="qm"><span>一般質問</span><span>令和6年第3回津和野町議会定例会</span></p><p class="qs">なごみの里道の駅の前に予定されているホテルの現状と、契約書の精査の内容や進捗の見通しを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">旧石州館の撤去</p><p class="qm"><span>一般質問</span><span>令和5年第3回津和野町議会定例会</span></p><p class="qs">旧石州館の撤去について、登記上の所有者と購入額、任意売却か競売か、不動産鑑定士の鑑定、国・県の補助と負担割合、事前着工となる調査設計委託料、「なるべく安く」の発言、改修ではなく撤去とする理由、駐車場の費用対効果を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">公用車の管理</p><p class="qm"><span>一般質問</span><span>令和5年第3回津和野町議会定例会</span></p><p class="qs">公用車から「津和野町」の文字が消えた理由、公用車の鍵と使用台帳の管理、文字を復活させる考えの有無を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">旧統一教会との関係</p><p class="qm"><span>一般質問</span><span>令和4年第9回津和野町議会定例会</span></p><p class="qs">町長が公表した旧統一教会関連団体との関係の内容と、その後の対応の準備状況を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">選挙ポスター貼りの見直し</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">町議選のポスター貼りで寄せられた、家の少ない場所への掲示や分かりにくい地図などの声を挙げ、枚数や場所の定めを踏まえて直せる点の見直しを求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">東京事務所の役割</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">文京区の森鴎外記念館へ東京事務所がもっと足しげく通い、津和野の記念館や観光課とリンクさせるなど、東京事務所の位置づけについての町長の考えを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul><button type="button" class="more" hidden></button>
+</div>
+</div>
+<div class="pane" data-switch-pane="住民自治と人権" hidden>
+<ul class="qlist"><li><p class="qt">津和野の新しい魅力</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="qs">津和野の新しい魅力として、町出身で活躍する人材への行政の後押し、日本遺産センターと鴎外記念館の入館者推移、外国人対応の翻訳機の整備、職員の適材配置、コミセン改修への町外の意見の聴取を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">受動喫煙対策</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="qs">受動喫煙対策として、コミセンの駐車場にある灰皿が園児や通行人に与える影響を挙げ、喫煙専用室の設置、設置費用、敷地外への移設場所、幼花園の意見の聴取を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">町民センターのトイレ</p><p class="qm"><span>一般質問</span><span>令和6年第10回津和野町議会定例会</span></p><p class="qs">町民センターの女子トイレや障がい者用トイレの状況を踏まえ、コミセン改修の時期、簡易トイレの設置か所数と扉の開閉に支障が出ない設置方法を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">情報開示と動画配信</p><p class="qm"><span>一般質問</span><span>令和6年第10回津和野町議会定例会</span></p><p class="qs">日本遺産センターの3年間の策、日原中央公民館の国の補助金の名称と内容・年間利用計画・ｅスポーツとの適合・申請書の開示、講演会のユーチューブ公開の承諾手続と配信への考え方、ミュージアムパスポート動画の制作と費用を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_tourism.html#topic-04">スポーツ振興</a></div></li><li><p class="qt">情報公開の運用</p><p class="qm"><span>一般質問</span><span>令和6年第3回津和野町議会定例会</span></p><p class="qs">情報公開条例で非開示となる場合、不服審査会の存在と構成、会議録の開示請求に対する不服申立てで審査会が速やかに開かれなかった状況を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">町民が知ること</p><p class="qm"><span>一般質問</span><span>令和5年第7回津和野町議会定例会</span></p><p class="qs">知る権利と情報公開条例を踏まえ、津和野開発の役員会・株主総会の決定と断念の理由、三保電機の事業計画と従業員の勤務体制、温浴施設、なごみの里向かいの町有地のホテル計画の調査・説明会・財産審議会・非公開の理由、第三セクターの見直しを質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a><a class="tag" href="../topic_administration.html#topic-14">第三セクターと外郭団体</a></div></li><li><p class="qt">なごみの里の外資系ホテル</p><p class="qm"><span>一般質問</span><span>令和5年第3回津和野町議会定例会</span></p><p class="qs">なごみの里の外資系ホテルについて、町長が8合目と述べた根拠と進展状況、交渉相手、情報公開の時期、議会や周辺住民への説明の段階、公約として残り任期で進める自信を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="観光・文化・交流" hidden>
+<ul class="qlist"><li><p class="qt">津和野の新しい魅力</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="qs">津和野の新しい魅力として、町出身で活躍する人材への行政の後押し、日本遺産センターと鴎外記念館の入館者推移、外国人対応の翻訳機の整備、職員の適材配置、コミセン改修への町外の意見の聴取を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">情報開示と動画配信</p><p class="qm"><span>一般質問</span><span>令和6年第10回津和野町議会定例会</span></p><p class="qs">日本遺産センターの3年間の策、日原中央公民館の国の補助金の名称と内容・年間利用計画・ｅスポーツとの適合・申請書の開示、講演会のユーチューブ公開の承諾手続と配信への考え方、ミュージアムパスポート動画の制作と費用を質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a><a class="tag" href="../topic_tourism.html#topic-04">スポーツ振興</a></div></li><li><p class="qt">消滅可能性自治体への対応</p><p class="qm"><span>一般質問</span><span>令和6年第8回津和野町議会定例会</span></p><p class="qs">消滅可能性自治体とされた原因と脱却策として、若年女性や観光企業への具体的な取組、廃業対策、文化財活用に向けた教育委員会の体制、文化庁との協議、講演会の動画配信と多言語化を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">文化財の観光への活用</p><p class="qm"><span>一般質問</span><span>令和6年第5回津和野町議会定例会</span></p><p class="qs">文化財保護条例の勧告や現状変更の制約の下で文化財を観光に生かすこと、町民が協力しやすい体制、観光課との連携、文化財に関する講演のユーチューブ配信を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">観光協会の旅行業資格</p><p class="qm"><span>一般質問</span><span>令和5年第2回津和野町議会定例会</span></p><p class="qs">提携先のウィンズが旅行業の提携をやめたい意向を示した場合に観光協会が自ら資格を取得する手続きと供託金、発券手数料の収受、旅行業法に抵触するおそれ、旅行業務取扱主任の確保を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">文化観光振興法と文化財</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">文化観光振興法を踏まえた教育長部局と観光課の融合、町内の指定等文化財の数、文化財を子どもや若者に観光としてアピールする方法を質した。</p><div class="tg"><a class="tag" href="../topic_tourism.html#topic-01">観光振興と交流人口</a><a class="tag" href="../topic_tourism.html#topic-03">文化財と日本遺産</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="学校教育" hidden>
+<ul class="qlist"><li><p class="qt">企業誘致と町長の責任</p><p class="qm"><span>一般質問</span><span>令和6年第5回津和野町議会定例会</span></p><p class="qs">ファンディングベースとパスカルが撤退した理由、リニューアルした東京事務所の意気込みと新しい生活スタイル、東京からの津和野高校への呼び込み、町長の発言を挙げて結果責任を取るのかを質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_industry.html#topic-01">企業誘致と工業団地</a></div></li><li><p class="qt">大型公共事業の予算執行体制</p><p class="qm"><span>一般質問</span><span>令和4年第7回津和野町議会定例会</span></p><p class="qs">学校給食センター建設を例に、未契約繰越しと繰越明許費・現年予算の合算執行、仕様変更前の設計書の妥当性、設計費と管理費、工期の算定、繰越しの回数と事故繰越、債務負担行為の活用を質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-05">学校給食</a></div></li><li><p class="qt">鴎外没後100年の記念事業</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">鴎外没後100年記念イベントを一過性に終わらせない町長の考え、文京区の取組に学ぶこと、若い女性との連携や漫画、津和野高校への副読本、小中学生向けの取組、講演会のユーチューブ配信を提起した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="都市基盤と生活環境" hidden>
+<ul class="qlist"><li><p class="qt">工事の計画性</p><p class="qm"><span>一般質問</span><span>令和7年第7回津和野町議会定例会</span></p><p class="qs">町道笹ケ谷線の改修工事で仮設橋を橋梁工事の終了前に撤去し、一度造った擁壁を壊した事例について、その原因と起債や補助事業として認められるかを質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-02">道路整備と高速道路</a></div></li><li><p class="qt">津和野観光復活の二つの道</p><p class="qm"><span>一般質問</span><span>令和4年第9回津和野町議会定例会</span></p><p class="qs">国道9号から見える町の景観と青野山の自然歩道の音という二つの道の再発見を示し、主水畑の位置づけと物語を軸にした開発、教育委員会の関与を質した。</p><div class="tg"><a class="tag" href="../topic_infrastructure.html#topic-05">都市計画と景観</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="産業・雇用" hidden>
+<ul class="qlist"><li><p class="qt">企業誘致と町長の責任</p><p class="qm"><span>一般質問</span><span>令和6年第5回津和野町議会定例会</span></p><p class="qs">ファンディングベースとパスカルが撤退した理由、リニューアルした東京事務所の意気込みと新しい生活スタイル、東京からの津和野高校への呼び込み、町長の発言を挙げて結果責任を取るのかを質した。</p><div class="tg"><a class="tag" href="../topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="../topic_industry.html#topic-01">企業誘致と工業団地</a></div></li><li><p class="qt">空き家・空き店舗対策</p><p class="qm"><span>一般質問</span><span>令和5年第2回津和野町議会定例会</span></p><p class="qs">空き家情報バンクや空き家危険回避、地域商業活性化支援、創業支援、観光サービス高付加価値、伝統的建造物群保存地区の補助の内容、担当課の連携、相談窓口、町外への情報発信、空き店舗対策の町長の思いを質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-04">空き家対策</a><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a><a class="tag" href="../topic_industry.html#topic-03">中心市街地と商店街</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="人口減少と地域の維持" hidden>
+<ul class="qlist"><li><p class="qt">空き家・空き店舗対策</p><p class="qm"><span>一般質問</span><span>令和5年第2回津和野町議会定例会</span></p><p class="qs">空き家情報バンクや空き家危険回避、地域商業活性化支援、創業支援、観光サービス高付加価値、伝統的建造物群保存地区の補助の内容、担当課の連携、相談窓口、町外への情報発信、空き店舗対策の町長の思いを質した。</p><div class="tg"><a class="tag" href="../topic_population.html#topic-04">空き家対策</a><a class="tag" href="../topic_industry.html#topic-02">中小企業と創業支援</a><a class="tag" href="../topic_industry.html#topic-03">中心市街地と商店街</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="行財政運営" hidden>
+<ul class="qlist"><li><p class="qt">町民が知ること</p><p class="qm"><span>一般質問</span><span>令和5年第7回津和野町議会定例会</span></p><p class="qs">知る権利と情報公開条例を踏まえ、津和野開発の役員会・株主総会の決定と断念の理由、三保電機の事業計画と従業員の勤務体制、温浴施設、なごみの里向かいの町有地のホテル計画の調査・説明会・財産審議会・非公開の理由、第三セクターの見直しを質した。</p><div class="tg"><a class="tag" href="../topic_community.html#topic-02">情報公開とパブリックコメント</a><a class="tag" href="../topic_administration.html#topic-14">第三セクターと外郭団体</a></div></li></ul>
+</div>
+<div class="pane" data-switch-pane="当たる話題なし" hidden>
+<ul class="qlist"><li><p class="qt">なごみの里前のホテル誘致</p><p class="qm"><span>一般質問</span><span>令和6年第8回津和野町議会定例会</span></p><p class="qs">なごみの里前の外資系ホテル誘致について、交渉の経過と地質調査の結果、土地賃貸借契約と基本設計の有無、列福列聖の進捗との関係、なごみの里の赤字改善との関連を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">選挙管理委員会の運営</p><p class="qm"><span>一般質問</span><span>令和6年第3回津和野町議会定例会</span></p><p class="qs">選挙の看板と図面の見直しのその後、選挙文書配布を担う嘱託員への費用弁償、選挙権・被選挙権の調査の端緒と範囲、居住実態の調査と判断の主体、本人への事実確認、県選管への相談、選挙人名簿からの削除の時期を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">道の駅前ホテル計画</p><p class="qm"><span>一般質問</span><span>令和6年第3回津和野町議会定例会</span></p><p class="qs">なごみの里道の駅の前に予定されているホテルの現状と、契約書の精査の内容や進捗の見通しを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">旧石州館の撤去</p><p class="qm"><span>一般質問</span><span>令和5年第3回津和野町議会定例会</span></p><p class="qs">旧石州館の撤去について、登記上の所有者と購入額、任意売却か競売か、不動産鑑定士の鑑定、国・県の補助と負担割合、事前着工となる調査設計委託料、「なるべく安く」の発言、改修ではなく撤去とする理由、駐車場の費用対効果を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">公用車の管理</p><p class="qm"><span>一般質問</span><span>令和5年第3回津和野町議会定例会</span></p><p class="qs">公用車から「津和野町」の文字が消えた理由、公用車の鍵と使用台帳の管理、文字を復活させる考えの有無を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">旧統一教会との関係</p><p class="qm"><span>一般質問</span><span>令和4年第9回津和野町議会定例会</span></p><p class="qs">町長が公表した旧統一教会関連団体との関係の内容と、その後の対応の準備状況を質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">選挙ポスター貼りの見直し</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">町議選のポスター貼りで寄せられた、家の少ない場所への掲示や分かりにくい地図などの声を挙げ、枚数や場所の定めを踏まえて直せる点の見直しを求めた。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li><li><p class="qt">東京事務所の役割</p><p class="qm"><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">文京区の森鴎外記念館へ東京事務所がもっと足しげく通い、津和野の記念館や観光課とリンクさせるなど、東京事務所の位置づけについての町長の考えを質した。</p><div class="tg"><span class="tag rest">当たる話題なし</span></div></li></ul>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+
+<section class="sec count" id="s-count"><h2>このページの数え方</h2><dl><dt>質問の回数</dt><dd>その期に一般質問に立った定例会の回数を数えています。数えているのは質問に立った定例会の回数で、論点の数ではありません。1回の質問で複数の論点を取り上げる事が有り、同じ定例会の質問が議員毎のページの一覧では複数の項目に分かれて見える事が有ります。名簿の同じ期の回数と同じ数です。</dd><dt>取り上げた区分</dt><dd>質問毎に、その質問の論点に割り当てた話題の区分を数えています。1つの質問が2つ以上の区分に当たる時は、それぞれの区分に1つずつ数え、どの区分にも当たらない質問は「当たる話題なし」に数えます。マスの濃さは、この議員の表の中で最も多いマスに対する多さを示します。</dd><dt>質問の題と要約</dt><dd>会議録の実際の発言から、生成AIで論点毎に題と要約を付けています。津和野町議会が公開する一般質問の通告ではない為、通告の項目とは区分や粒度が異なる事が有ります。区分の束は、その期に論点の多い区分から並べ、束の中は新しい会議から並べています。</dd><dt>区分と話題</dt><dd>題と要約に、話題毎に決めた語が含まれるかで話題を割り当て、話題を纏めた区分で数えています。どの話題にも当たらない論点は「当たる話題なし」として灰色の札で示します。</dd><dt>役職・在任の途中の変化</dt><dd>議長・副議長は、その期の内に務めた事を示します。退任は期の途中で議員で無くなった事（その期の任期の中で最後に出席した会議を添えています）、加入は期の途中から議員になった事を示します。</dd><dt>期</dt><dd>期の範囲と定義は「<a href="../about.html#s-ki">このレポートについて › 期の定義</a>」に在ります。</dd></dl></section>
+
+</main>
+<footer class="foot">
+<p>v9.11.0</p>
+<p>津和野町議会レポート — 車座プロジェクト ／ <a href="../about.html">このレポートについて</a></p>
+<p>本レポートは会議録データの分類・集計結果です。分析的な判断は含まれていません。</p>
+<p><a href="https://github.com/yakumo-factory/kurumaza-pages/issues" target="_blank" rel="noopener">ご意見・ご感想はこちら</a></p>
+</footer>
+</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  /* Maps keyed by attribute values have no prototype, so a key such as "constructor"
+     never resolves to an inherited member. */
+  function dict() { return Object.create(null); }
+  var MORE_FIRST = dict();
+  MORE_FIRST.summary = 5;
+  MORE_FIRST.line = 10;
+  var seq = 0;
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function newId(prefix) {
+    var id;
+    do { seq += 1; id = prefix + seq; } while (doc.getElementById(id));
+    return id;
+  }
+  function idOf(el, prefix) { if (!el.id) { el.id = newId(prefix); } return el.id; }
+  /* Operators and panes belong to the nearest enclosing scope only (nesting). */
+  function scopeOf(el) { return el.closest("[data-switch]"); }
+  function own(scope, selector) {
+    return Array.prototype.filter.call(scope.querySelectorAll(selector), function (el) {
+      return scopeOf(el) === scope;
+    });
+  }
+  function keyOf(el) { return el.getAttribute("data-switch-key"); }
+  function isTab(el) { return el.getAttribute("role") === "tab"; }
+  function setOn(op, on) {
+    if (op.hasAttribute("aria-selected")) { op.setAttribute("aria-selected", on ? "true" : "false"); }
+    if (op.hasAttribute("aria-pressed")) { op.setAttribute("aria-pressed", on ? "true" : "false"); }
+    if (isTab(op)) { op.tabIndex = on ? 0 : -1; }
+  }
+  function isOn(op) {
+    return op.getAttribute("aria-selected") === "true" || op.getAttribute("aria-pressed") === "true";
+  }
+  /* Scroll only the operator's own strip sideways, so loading never moves the page (3.9). */
+  function nudge(op) {
+    var strip = op.parentElement;
+    if (!strip || strip.scrollWidth <= strip.clientWidth) { return; }
+    var s = strip.getBoundingClientRect();
+    var r = op.getBoundingClientRect();
+    if (r.left < s.left) { strip.scrollLeft -= s.left - r.left; }
+    else if (r.right > s.right) { strip.scrollLeft += r.right - s.right; }
+  }
+
+  /* ---- switch: pick one operator, show its pane, in its scope (3.6, 3.9) ---- */
+  function pick(op, focus) {
+    var scope = scopeOf(op);
+    if (!scope) { return; }
+    var key = keyOf(op);
+    each(own(scope, "[data-switch-key]"), function (o) { setOn(o, keyOf(o) === key); });
+    each(own(scope, "[data-switch-pane]"), function (p) {
+      p.hidden = p.getAttribute("data-switch-pane") !== key;
+    });
+    if (focus) { op.focus(); }
+    op.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  each(doc.querySelectorAll("[data-switch]"), function (scope) {
+    var panes = dict();
+    each(own(scope, "[data-switch-pane]"), function (p) { panes[p.getAttribute("data-switch-pane")] = p; });
+    each(own(scope, "[data-switch-key]"), function (op) {
+      var pane = panes[keyOf(op)];
+      if (pane) { op.setAttribute("aria-controls", idOf(pane, "v9-pane-")); }
+      if (isTab(op)) {
+        op.tabIndex = isOn(op) ? 0 : -1;
+        if (pane) {
+          pane.setAttribute("role", "tabpanel");
+          pane.setAttribute("aria-labelledby", idOf(op, "v9-tab-"));
+        }
+      }
+      if (isOn(op)) { nudge(op); }
+    });
+  });
+
+  doc.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!(target instanceof Element)) { return; }
+    var op = target.closest("[data-switch-key]");
+    if (op) { pick(op, false); return; }
+    var row = target.closest("[data-pick-row]");
+    if (row && !target.closest("a, button, input, select, textarea, summary, label")) {
+      var rowOp = row.querySelector("[data-switch-key]");
+      if (rowOp) { pick(rowOp, true); }
+    }
+  });
+
+  /* ---- tabs: left / right arrows (Home / End) move the choice and the focus (2.10) ---- */
+  doc.addEventListener("keydown", function (ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) { return; }
+    var tab = ev.target instanceof Element ? ev.target.closest("[role=tab][data-switch-key]") : null;
+    if (!tab) { return; }
+    var list = tab.closest("[role=tablist]");
+    if (!list) { return; }
+    var tabs = Array.prototype.filter.call(list.querySelectorAll("[role=tab][data-switch-key]"), function (t) {
+      return t.closest("[role=tablist]") === list;
+    });
+    var at = tabs.indexOf(tab);
+    var to = -1;
+    if (ev.key === "ArrowRight") { to = (at + 1) % tabs.length; }
+    else if (ev.key === "ArrowLeft") { to = (at - 1 + tabs.length) % tabs.length; }
+    else if (ev.key === "Home") { to = 0; }
+    else if (ev.key === "End") { to = tabs.length - 1; }
+    if (to < 0) { return; }
+    ev.preventDefault();
+    pick(tabs[to], true);
+  });
+
+  /* ---- 「残り○件」: first 5 / 10 items, the button shows all and back (3.10) ---- */
+  each(doc.querySelectorAll("[data-more]"), function (list) {
+    var first = MORE_FIRST[list.getAttribute("data-more")];
+    var button = list.nextElementSibling;
+    if (!first || !button || !button.classList.contains("more")) { return; }
+    var items = Array.prototype.filter.call(list.children, function (el) { return el.tagName === "LI"; });
+    var rest = items.length - first;
+    if (rest <= 0) { return; }
+    var open = false;
+    function apply() {
+      each(items, function (li, i) { li.hidden = !open && i >= first; });
+      button.textContent = open ? "最初の" + first + "件だけにする" : "残り" + rest + "件を表示";
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    button.setAttribute("aria-controls", idOf(list, "v9-more-"));
+    button.addEventListener("click", function () { open = !open; apply(); });
+    apply();
+    button.hidden = false;
+  });
+
+  /* ---- phone menu: .menu toggles .side.open with aria-expanded (2.8). At phone width the
+     closed sidebar is only moved off screen, so it is made inert: out of the tab order and
+     away from assistive tech until opened (2.10). Without JS nothing is inert. ---- */
+  var side = doc.getElementById("side");
+  var menu = doc.querySelector(".crumb .menu");
+  var phone = window.matchMedia ? window.matchMedia("(max-width:640px)") : null;
+  function sync() {
+    if (!side) { return; }
+    side.inert = !!(phone && phone.matches) && !side.classList.contains("open");
+  }
+  /* A sidebar that is the URL's target is shown by CSS (.side:target, the no-JS way in).
+     Closing it drops the target without moving the page, so it never stays shown but inert. */
+  function untarget() {
+    if (!side.matches(":target")) { return; }
+    var x = window.scrollX, y = window.scrollY;
+    location.replace("#");
+    window.scrollTo(x, y);
+  }
+  function setMenu(opened) {
+    if (!side || !menu) { return; }
+    side.classList.toggle("open", opened);
+    menu.setAttribute("aria-expanded", opened ? "true" : "false");
+    if (!opened) { untarget(); }
+    sync();
+  }
+  if (side && menu) {
+    sync();
+    /* The script runs before the target is applied, so read the URL's fragment. */
+    if (location.hash === "#side") { setMenu(true); }
+    if (phone) {
+      if (phone.addEventListener) { phone.addEventListener("change", sync); }
+      else if (phone.addListener) { phone.addListener(sync); }
+    }
+    menu.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var opening = !side.classList.contains("open");
+      setMenu(opening);
+      if (opening) {
+        var first = side.querySelector("a[href]");
+        if (first) { first.focus(); }
+      }
+    });
+    doc.addEventListener("click", function (ev) {
+      if (side.classList.contains("open") && !side.contains(ev.target)) { setMenu(false); }
+    });
+    doc.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && side.classList.contains("open")) { setMenu(false); menu.focus(); }
+    });
+    each(side.querySelectorAll("a[href]"), function (a) {
+      a.addEventListener("click", function () { setMenu(false); });
+    });
+  }
+
+  /* ---- section TOC: mark the section in view, as the legacy shell does ---- */
+  var tocLinks = side ? side.querySelectorAll('.toc a[href^="#"]') : [];
+  var linkById = dict();
+  var sections = [];
+  function mark(link) {
+    each(tocLinks, function (a) { a.removeAttribute("aria-current"); });
+    link.setAttribute("aria-current", "location");
+  }
+  each(tocLinks, function (a) {
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var section = doc.getElementById(id);
+    if (!section) { return; }
+    linkById[id] = a;
+    sections.push(section);
+    a.addEventListener("click", function () { mark(a); });
+  });
+  if ("IntersectionObserver" in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      each(entries, function (en) {
+        if (en.isIntersecting && linkById[en.target.id]) { mark(linkById[en.target.id]); }
+      });
+    }, { rootMargin: "0px 0px -68% 0px", threshold: 0 });
+    each(sections, function (s) { spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

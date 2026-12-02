@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ja" data-shell="v9">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>子育てと少子化 — 津和野町議会レポート</title>
+<style>
+/* spacing-exceptions: 0 1px 2px 3px 5px 6px 7px 9px 10px 26px 34px */
+/* reason: every value above is kept from the mock (docs/mocks/v9/v9.css) so the look does not change. */
+/* v9 style layer of the council report (canonical; the mock is now a record of decisions).
+   Fixed layout: b (tinted page + left-ruled headings, white boxes only for data), body text capped at 45em, white page.
+   Raw colors live only in the :root token definitions below; everything else uses var(--*).
+   A dark scheme would swap the :root values only; no dark color-scheme media block is kept here.
+   Component CSS (tables, switches, question lists, cards, ...) is appended by the component tasks. */
+:root{
+  /* colors */
+  --bg:#ffffff; --surface:#ffffff; --side:#f7f8fa;
+  --ink:#1c1e26; --ink-soft:#4d5263; --ink-faint:#656a7e; --zero:#8a8fa3; --rest:#c3c6cf; --rest-soft:#eceef1;
+  --line:#e2e4ea; --line-soft:#eef0f4;
+  --accent:#3a4a8c; --accent-ink:#2c3a70; --accent-soft:#eceff8;
+  --a2:#6b76b0; --a3:#a9b0d3; --a4:#d5d9ec; --a5:#eceef7;
+  --on-accent:#ffffff; /* text on an --accent fill */
+  /* shadows (the mock's raw rgba() values, moved into tokens) */
+  --shadow-card:0 1px 2px rgba(28,30,38,.04),0 8px 24px -18px rgba(28,30,38,.25);
+  --shadow-hover:0 6px 18px -12px rgba(58,74,140,.5);
+  --shadow-overlay:0 0 40px rgba(0,0,0,.2);
+  /* per-person colors: the --accent hue (228deg, saturation 41%) at HSL lightness 17/28/39/50/61/72%,
+     dark to light; --person-3 is --accent itself. CIE L* steps are about 9-13 apart. */
+  --person-1:#19203d; --person-2:#2a3564; --person-3:#3a4a8c; --person-4:#4a5fb4; --person-5:#7282c4; --person-6:#99a5d5;
+  /* spacing steps */
+  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:40px; --sp7:64px;
+  --radius:8px;
+  --cap:45em; /* body text cap (45 characters) */
+  --fs:15px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{ background:var(--bg); color:var(--ink); font-size:var(--fs); line-height:1.75;
+  font-family:"Yu Gothic UI","Yu Gothic","游ゴシック","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  font-feature-settings:"palt"; -webkit-text-size-adjust:100%; }
+a{ color:var(--accent); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.scroll:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.ic{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+/* ---- shell: sidebar ---- */
+.shell{ display:flex; min-height:100vh; }
+.side{ width:252px; flex:none; background:var(--side); border-right:1px solid var(--line); padding:var(--sp4) var(--sp3);
+  position:sticky; top:0; height:100vh; overflow-y:auto; font-size:14px; }
+.side .back{ display:flex; gap:var(--sp2); align-items:center; color:var(--ink-faint); text-decoration:none; font-size:12.5px; padding:var(--sp1) var(--sp2); }
+.side .rep{ margin:var(--sp2) 0 var(--sp4); padding:var(--sp2) var(--sp3); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); font-weight:700; display:flex; gap:var(--sp2); align-items:center; }
+.side .grp{ margin-top:var(--sp4); }
+.side .gh{ font-size:11.5px; color:var(--ink-faint); letter-spacing:.06em; padding:0 var(--sp2) var(--sp1); }
+.side a.it{ display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); border-radius:6px; color:var(--ink-soft); text-decoration:none; }
+.side a.it:hover{ background:var(--accent-soft); color:var(--accent-ink); }
+.side a.it[aria-current]{ background:var(--accent-soft); color:var(--accent-ink); font-weight:700; }
+.side details > summary{ list-style:none; cursor:pointer; display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); color:var(--ink-soft); border-radius:6px; }
+.side details > summary::-webkit-details-marker{ display:none; }
+.side details > summary::after{ content:""; margin-left:auto; border:4px solid transparent; border-left-color:var(--ink-faint); transform:translateX(2px); transition:transform .15s; }
+.side details[open] > summary::after{ transform:rotate(90deg) translateX(2px); }
+.side .sub{ padding-left:26px; }
+.side .sub a.it{ padding:var(--sp1) var(--sp2); font-size:13.5px; }
+.side .toc{ margin:2px 0 var(--sp2) 34px; border-left:1px solid var(--line); }
+.side .toc a{ display:block; padding:3px var(--sp3); font-size:12.5px; color:var(--ink-faint); text-decoration:none; }
+.side .toc a:hover{ color:var(--accent-ink); }
+/* the section in view, marked by the shell script (not in the mock) */
+.side .toc a[aria-current]{ color:var(--accent-ink); font-weight:700; box-shadow:inset 2px 0 0 var(--accent); }
+/* report switch: the legacy cross-nav block sits in .rep under the report name */
+.side .rep{ flex-wrap:wrap; }
+.side .rep a.rep-link{ display:flex; gap:var(--sp2); align-items:center; flex:1 1 auto; color:inherit; text-decoration:none; }
+.side .rep a.rep-link:hover,.side .rep a.rep-link[aria-current]{ color:var(--accent-ink); }
+.side .rep .cross-nav{ flex-basis:100%; font-weight:400; font-size:12.5px; }
+.side .cross-nav-inner{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp2); }
+.side .cross-nav a{ color:var(--accent); text-decoration:none; }
+.side .cross-nav-sep{ color:var(--line); }
+
+/* ---- shell: breadcrumb and page frame ---- */
+.main{ flex:1; min-width:0; }
+.crumb{ font-size:12.5px; color:var(--ink-faint); padding:var(--sp3) var(--sp6); border-bottom:1px solid var(--line-soft); background:var(--bg); }
+.crumb b{ color:var(--ink); font-weight:600; }
+.page{ max-width:1080px; padding:var(--sp6) var(--sp6) var(--sp7); }
+.menu{ display:none; }
+
+/* ---- page head: kicker, title, lead (the how-to box is a component) ---- */
+.kicker{ display:inline-block; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; margin-bottom:var(--sp2); }
+h1{ font-size:28px; line-height:1.35; margin:0 0 var(--sp3); letter-spacing:.02em; }
+.lead{ max-width:var(--cap); color:var(--ink-soft); margin:0 0 var(--sp5); }
+
+/* ---- sections: layout b (tinted page + left-ruled heading; white box only for data) ---- */
+/* --measure is the wrap width of body text in a section: the cap by default;
+   .sec.fit follows the section (= table) width and still stops at the cap. */
+.sec{ --measure:var(--cap); margin:0 0 var(--sp7); }
+.sec.fit{ --measure:min(var(--cap), 100%); }
+.sec > h2{ font-size:20px; line-height:1.4; margin:0 0 var(--sp3); border-left:4px solid var(--accent); padding-left:var(--sp3); }
+.sec h3{ font-size:17px; margin:var(--sp6) 0 var(--sp2); }
+.sec h4.sub{ font-size:14px; margin:var(--sp4) 0 var(--sp2); color:var(--ink-soft); }
+.prose{ max-width:var(--measure, var(--cap)); margin:0 0 var(--sp4); color:var(--ink-soft); }
+.meta{ max-width:var(--measure, var(--cap)); font-size:13px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.terms{ max-width:var(--measure, var(--cap)); font-size:12.5px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.data{ margin:0 0 var(--sp4); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp4);
+  box-shadow:var(--shadow-card); }
+
+/* ---- footer (tinted) ---- */
+.foot{ border-top:1px solid var(--line); padding:var(--sp5) var(--sp6); font-size:12.5px; color:var(--ink-faint); background:var(--side); }
+.foot a{ color:var(--accent); }
+.foot p{ margin:0; }
+.foot p + p{ margin-top:var(--sp1); }
+/* the one <noscript> note of the shell (requirement 3.8) */
+.noscript{ margin:0; padding:var(--sp2) var(--sp6); font-size:12.5px; background:var(--accent-soft); color:var(--accent-ink); }
+
+/* ---- mobile: sidebar becomes an overlay menu, body is one column ---- */
+@media (max-width:640px){
+  .side{ position:fixed; left:0; top:0; z-index:40; transform:translateX(-100%); transition:transform .2s; box-shadow:var(--shadow-overlay); }
+  .side.open{ transform:none; }
+  .side:target{ transform:none; }
+  .menu{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; margin-right:var(--sp2); border:1px solid var(--line); border-radius:8px; background:var(--surface); vertical-align:middle; }
+  .crumb{ padding:var(--sp2) var(--sp4); position:sticky; top:0; z-index:30; }
+  .page{ padding:var(--sp5) var(--sp4) var(--sp6); }
+  h1{ font-size:23px; }
+  .data{ padding:var(--sp3); }
+  .foot{ padding:var(--sp4); }
+  .noscript{ padding:var(--sp2) var(--sp4); }
+}
+
+/* ---- components (4.1): how-to box, counting section, tag, link rows, stacked band, policy marks ---- */
+/* how-to box: the mock's list indent of 1.2em is put on the --sp4 step (16px at 14px text vs 16.8px). */
+.howto{ max-width:var(--cap); border-left:3px solid var(--a3); background:var(--accent-soft); padding:var(--sp3) var(--sp4); border-radius:0 var(--radius) var(--radius) 0; margin:0 0 var(--sp6); font-size:14px; }
+.howto h2{ all:unset; display:block; font-weight:700; font-size:13px; color:var(--accent-ink); margin-bottom:var(--sp1); }
+.howto ul{ margin:0; padding-left:var(--sp4); }
+.howto li{ margin:2px 0; }
+.count{ font-size:14px; }
+.count dl{ margin:0; max-width:var(--cap); }
+.count dt{ font-weight:700; margin-top:var(--sp3); }
+.count dd{ margin:var(--sp1) 0 0; color:var(--ink-soft); }
+/* small tag: one part, four variants (legacy tag / ab / sk / rtag) */
+.tag{ display:inline-block; font-size:12px; line-height:1.6; padding:0 9px; border-radius:999px; border:1px solid var(--a4); background:var(--accent-soft); color:var(--accent-ink); }
+.tag.rest{ border-color:var(--line); background:var(--line-soft); color:var(--ink-faint); }
+.tag.role{ background:var(--surface); }
+.tag.out{ border-color:var(--line); background:var(--line-soft); color:var(--ink-soft); }
+/* link rows: page name + one-line description + arrow, ruled rows (not cards) */
+.llist{ list-style:none; margin:var(--sp2) 0 0; padding:0; max-width:var(--cap); border-top:1px solid var(--line); }
+.llist li{ border-bottom:1px solid var(--line); }
+.lrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--sp3); padding:var(--sp3) var(--sp2); text-decoration:none; color:var(--ink); }
+.lrow:hover{ background:var(--accent-soft); }
+.lrow .lt{ display:flex; gap:var(--sp2); align-items:center; font-weight:700; color:var(--accent-ink); }
+.lrow:hover .lt{ text-decoration:underline; text-underline-offset:3px; }
+.lrow .lt .ic{ color:var(--accent); }
+.lrow .ld{ grid-column:1; font-size:13px; color:var(--ink-soft); }
+.lrow .ar{ grid-column:2; grid-row:1 / span 2; align-self:center; color:var(--accent); }
+/* stacked band: tones 1-5 run dark to light; a legend may reuse the same tone classes */
+.stack{ display:flex; height:16px; border-radius:2px; overflow:hidden; }
+.stack .seg{ width:var(--w); }
+.stack .t1, .stacklegend .t1{ background:var(--accent-ink); }
+.stack .t2, .stacklegend .t2{ background:var(--accent); }
+.stack .t3, .stacklegend .t3{ background:var(--a2); }
+.stack .t4, .stacklegend .t4{ background:var(--a3); }
+.stack .t5, .stacklegend .t5{ background:var(--a4); }
+.stacklegend{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp4); font-size:12.5px; color:var(--ink-soft); margin:var(--sp3) 0 0; }
+.stacklegend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+/* policy marks: fixed-width columns so the marks line up across items */
+.pmarks{ display:inline-grid; grid-template-columns:8.6em 8.2em; column-gap:var(--sp3); align-items:baseline; }
+.pmark{ font-size:11.5px; padding:0 var(--sp2); border-radius:999px; line-height:1.7; white-space:nowrap; text-align:center; }
+.pmark.council{ background:var(--accent); color:var(--on-accent); }
+.pmark.executive{ background:var(--a3); color:var(--ink); }
+.pmark.after{ border:1px solid var(--a2); color:var(--accent-ink); }
+.pmark.none{ border:1px dashed var(--a3); color:var(--ink-faint); }
+
+/* ---- components (4.2): table + scale bar, heat cells, number cells ---- */
+/* a table wider than the page scrolls inside this wrapper, never the page (2.8; the mock's .scroll) */
+.scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.tbl{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.tbl th,.tbl td{ padding:7px 10px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:middle; }
+.tbl thead th{ font-size:12px; color:var(--ink-faint); font-weight:600; border-bottom:1px solid var(--line); white-space:nowrap; }
+.tbl tbody th{ font-weight:600; }
+.tbl tbody tr:last-child > *{ border-bottom:0; }
+.tbl .num{ text-align:right; white-space:nowrap; }
+.tbl a{ text-decoration:none; }
+.tbl a:hover{ text-decoration:underline; }
+.tbl tr.total > *{ border-top:1px solid var(--line); font-weight:700; }
+/* the caption names the table for assistive tech only; the visible title is the heading above the box */
+.tbl > caption{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* unified columns: name, scale bar (takes the rest), numbers */
+.cols{ table-layout:fixed; }
+.cols .c-name{ width:15em; }
+.cols .c-num{ width:5.5em; }
+.barcell{ padding-right:var(--sp4)!important; }
+/* the bar element is left out for 0, so no width rule hides it */
+.hbar{ display:block; height:10px; width:var(--w); min-width:2px; background:var(--accent); border-radius:2px; }
+/* catch-all rows (その他・当たる話題なし) are grey */
+.hbar.rest{ background:var(--rest); }
+.tbl tr.rest th{ font-weight:400; color:var(--ink-soft); }
+/* minor row: a sub-item indented under its parent (scale_table row key "minor"). */
+.tbl tr.minor th{ padding-left:var(--sp5); font-weight:400; color:var(--ink-soft); }
+/* heat steps (light type), both families always on: table.heat fills the cell (td.l3-l0),
+   any table fills the number's pill (td.num .h3-.h1). Steps are chosen by the caller. */
+.heat td.l3, td.num .h3{ background:var(--a4); color:var(--accent-ink); font-weight:700; }
+.heat td.l2, td.num .h2{ background:var(--a5); color:var(--ink-soft); }
+.heat td.l1, td.num .h1{ background:none; color:var(--ink-faint); }
+td.num .hr{ background:var(--rest-soft); color:var(--ink-soft); }
+td.num .h3, td.num .h2, td.num .h1, td.num .hr{ display:inline-block; min-width:2.6em; padding:1px var(--sp1); border-radius:3px; text-align:center; }
+/* a table zero is a faint 0; 「—」 is only for "no data / not applicable" */
+.zero, .heat td.l0{ color:var(--zero); }
+
+/* ---- mobile: the scale bar goes under the numbers at full width ---- */
+@media (max-width:640px){
+  .tbl.cols, .tbl.cols thead, .tbl.cols tbody{ display:block; }
+  .tbl.cols colgroup, .tbl.cols thead th:nth-child(2){ display:none; }
+  /* --n (number columns) is set on the table by the scale_table macro */
+  .tbl.cols tr{ display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--n),auto); column-gap:var(--sp3); align-items:baseline; border-bottom:1px solid var(--line-soft); }
+  .tbl.cols thead tr{ border-bottom-color:var(--line); }
+  .tbl.cols tr > *{ border-bottom:0!important; }
+  .tbl.cols td.barcell{ grid-column:1 / -1; grid-row:2; padding-top:0; padding-bottom:var(--sp2); }
+  /* as on the desktop, the last row has no rule of its own (the box edge or .panes draws it) */
+  .tbl.cols tbody tr:last-child{ border-bottom:0; }
+  /* the total row has no bar: drop its empty bar cell (it made a blank second line) and draw
+     the rule on the row, since per-cell rules break at the grid's column gaps */
+  .tbl.cols tr.total td.barcell{ display:none; }
+  .tbl.cols tr.total{ border-top:1px solid var(--line); }
+  .tbl.cols tr.total > *{ border-top:0; }
+}
+
+/* ---- components (4.3): switches, pick rows, 「残り○件」, question ---- */
+/* hidden always wins, also over a component's display (grid rows, flex lists) */
+[hidden]{ display:none!important; }
+/* period tabs, year buttons, chips: one row that scrolls sideways on a phone (3.9) */
+.tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:0 0 var(--sp3); overflow-x:auto; }
+.tab{ font:inherit; font-size:14px; background:none; border:0; border-bottom:3px solid transparent; padding:var(--sp2) var(--sp4); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.tab[aria-selected="true"]{ color:var(--accent-ink); border-bottom-color:var(--accent); font-weight:700; }
+.ystrip{ display:flex; gap:var(--sp1); overflow-x:auto; padding-bottom:var(--sp2); margin:0 0 var(--sp4); border-bottom:1px solid var(--line); }
+.ybtn{ font:inherit; font-size:12.5px; font-weight:600; line-height:1.35; flex:1 0 40px; padding:5px 0 var(--sp1); border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.ybtn:hover{ border-color:var(--a3); }
+.ybtn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* year buttons, form "count" (council-v9-topics, mock 05): the year over its topic count, 「途中」 under a year in progress */
+.ystrip.count .ybtn{ display:flex; flex-direction:column; align-items:center; gap:0; }
+.ystrip.count .ybtn .yl{ font-size:12.5px; font-weight:600; white-space:nowrap; }
+.ystrip.count .ybtn b{ font-size:10.5px; font-weight:400; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+.ystrip.count .ybtn b::after{ content:"話題"; }
+.ystrip.count .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; font-weight:400; text-align:center; }
+.ystrip.count .ybtn[aria-pressed="true"] b{ color:var(--on-accent); opacity:.85; }
+/* year buttons, form "bars" (council-v9-topics, mock 06): a bar per year, faded when it cannot be pressed,
+   a dot at the bar's root for a year with policy items only, a faint ground when pressed */
+.ystrip.bars .ybtn{ display:flex; flex-direction:column; align-items:center; gap:2px; flex:1 0 34px; padding:var(--sp1) 0; border:0; background:none; font-weight:400; }
+.ystrip.bars .ybtn .yv{ display:block; width:12px; height:56px; background:linear-gradient(to top,var(--a3) var(--h),transparent var(--h)); border-radius:2px; }
+.ystrip.bars .ybtn .yl{ font-size:10.5px; color:var(--ink-faint); white-space:nowrap; }
+.ystrip.bars .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; text-align:center; }
+.ystrip.bars .ybtn:hover:not([disabled]){ background:var(--line-soft); }
+.ystrip.bars .ybtn[disabled]{ cursor:default; opacity:.45; }
+.ystrip.bars .ybtn.pol .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--a3) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn.pol[aria-pressed="true"] .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--accent) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent-ink); }
+.ystrip.bars .ybtn[aria-pressed="true"] .yv{ background:linear-gradient(to top,var(--accent) var(--h),transparent var(--h)); }
+.chips{ display:flex; gap:var(--sp2); flex-wrap:nowrap; overflow-x:auto; margin:0 0 var(--sp3); padding-bottom:2px; }
+.chip{ font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px var(--sp3); cursor:pointer; white-space:nowrap; }
+.chip[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* rows-pick table: the whole row is pressable; the chosen row is tinted with a left rule */
+.pickbtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:600; color:var(--ink); width:100%; }
+tr.pick{ cursor:pointer; }
+tr.pick:hover > *{ background:var(--line-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) > *{ background:var(--accent-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) .pickbtn{ color:var(--accent-ink); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) th{ box-shadow:inset 3px 0 0 var(--accent); }
+.panes{ margin-top:var(--sp4); padding-top:var(--sp2); border-top:1px solid var(--line); }
+.panes h4.sub{ margin-top:var(--sp2); }
+/* one question: title -> meta line (member, kind, meeting) -> summary -> tags; li.line is the one-line form */
+.qlist{ list-style:none; margin:0; padding:0; }
+.qlist li{ padding:var(--sp3) 0; border-top:1px dashed var(--line); }
+.qlist li:first-child{ border-top:0; }
+.qt{ margin:0; font-weight:700; }
+.qm{ margin:2px 0 var(--sp1); font-size:12.5px; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:0 var(--sp3); }
+.qm a{ font-weight:600; }
+.qs{ margin:0; max-width:var(--cap); color:var(--ink-soft); font-size:14px; }
+.qlist .tg{ display:flex; flex-wrap:wrap; gap:var(--sp1); margin:var(--sp1) 0 0; }
+.qlist .tg a.tag{ text-decoration:none; }
+.qlist li.line{ padding:var(--sp1) 0; border-top:1px solid var(--line-soft); }
+.qlist li.line .qt{ font-weight:600; font-size:13.5px; }
+.qlist li.line .qm{ margin:0; }
+/* 「残り○件を表示」: drawn hidden; the behaviour script shows it and sets its text */
+.more{ font:inherit; font-size:13.5px; margin:var(--sp3) 0 0; padding:var(--sp2) var(--sp4); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--accent); cursor:pointer; }
+.more:hover{ border-color:var(--a3); }
+/* member pages (council-v9-members): 「…にも当たる」 under a question; a lone key button in a table
+   cell (the period name, mock 08's plink); a period row with no term (「在任していない」) */
+.qlist .also{ margin:var(--sp1) 0 0; font-size:12px; color:var(--ink-faint); }
+.keybtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:700; color:var(--accent); }
+.keybtn:hover{ text-decoration:underline; }
+.keybtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+.tbl tr.off > *{ color:var(--ink-faint); }
+.tbl tr.off th{ font-weight:400; }
+
+/* ---- mobile: a picked row of a unified-column table is tinted as one band ---- */
+@media (max-width:640px){
+  .tbl.cols tr.pick:has([aria-pressed="true"]){ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }
+  .tbl.cols tr.pick > *{ background:none!important; box-shadow:none!important; }
+}
+
+</style>
+<style>
+.heat{ min-width:900px; }
+.heat thead th.yr{ text-align:center; padding:6px 2px; line-height:1.2; }
+.heat .yr .era{ display:block; font-size:10.5px; font-weight:400; }
+.heat .yr .era.dim{ visibility:hidden; }
+.heat .yr .yn{ display:block; font-size:13px; color:var(--ink-soft); }
+.heat .yr .part{ display:block; font-size:10px; font-weight:400; color:var(--ink-faint); }
+.heat tbody tr:not(.grp) > *{ padding-top:3px; padding-bottom:3px; }
+.heat td.num{ text-align:center; padding-left:0; padding-right:0; font-size:12px; }
+.heat tbody th{ position:sticky; left:0; background:var(--surface); width:13em; font-size:13px; white-space:nowrap; z-index:1; font-weight:400; padding-left:var(--sp4); }
+.heat .corner{ position:sticky; left:0; background:var(--surface); z-index:2; }
+.heat tr.grp th{ position:sticky; left:0; padding:var(--sp3) var(--sp2) var(--sp1); font-size:12.5px; font-weight:700; color:var(--accent-ink); background:var(--surface); border-bottom:1px solid var(--line); text-align:left; }
+.heat tr.grp th a{ position:sticky; left:var(--sp2); }
+.yh2{ font-size:15px; margin:0 0 var(--sp2); padding-bottom:var(--sp1); border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:var(--sp3); color:var(--accent-ink); }
+.yh2 .den{ margin-left:auto; font-size:12.5px; font-weight:400; color:var(--ink-faint); }
+.yh2 .part, .yh .part{ font-size:11.5px; font-weight:400; color:var(--ink-faint); border:1px solid var(--line); border-radius:999px; padding:0 var(--sp2); }
+.yh{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp1) var(--sp3); margin:0 0 var(--sp2); font-size:13px; color:var(--ink-soft); }
+.yh b{ font-size:15px; color:var(--accent-ink); }
+.empty{ color:var(--ink-faint); font-size:13.5px; margin:var(--sp2) 0; }
+.ylist{ list-style:none; margin:0; padding:0; }
+.ylist li a{ display:grid; grid-template-columns:10.5em minmax(8em,15em) minmax(0,1fr) 7em; gap:var(--sp3); align-items:center; padding:5px var(--sp1); text-decoration:none; color:var(--ink); border-radius:6px; }
+.ylist li a:hover{ background:var(--accent-soft); }
+.ylist .dv{ font-size:12px; color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ylist .nm{ font-weight:600; font-size:14px; }
+.ylist li a:hover .nm{ color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
+.ylist .nv{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ylist .nv b{ font-size:14px; }
+.ylist .nv .of{ margin-left:var(--sp2); font-size:12px; color:var(--ink-faint); }
+@media (max-width:640px){
+  .ylist li a{ grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"dv dv" "nm nv" "br br"; gap:0 var(--sp2); padding:var(--sp2) 0; border-bottom:1px solid var(--line-soft); border-radius:0; }
+  .ylist .dv{ grid-area:dv; }
+  .ylist .nm{ grid-area:nm; }
+  .ylist .nv{ grid-area:nv; }
+  .ylist .br{ grid-area:br; margin-top:var(--sp1); }
+  .yh2{ flex-wrap:wrap; }
+  .yh2 .den{ margin-left:0; width:100%; }
+  .heat tbody th{ width:9em; max-width:9em; white-space:normal; font-size:12px; line-height:1.4; padding-left:var(--sp2); }
+}
+.topic{ margin:0 0 var(--sp7); scroll-margin-top:var(--sp4); }
+.topic > h3{ margin-top:0; padding-bottom:var(--sp2); border-bottom:2px solid var(--a4); }
+.pol-y{ margin-top:var(--sp4); padding:var(--sp3) var(--sp4); background:var(--accent-soft); border-radius:var(--radius); }
+.pol-y h4{ margin:0 0 var(--sp2); font-size:13px; color:var(--accent-ink); }
+.pol-y .pol-go{ margin-left:var(--sp3); font-weight:400; font-size:12.5px; }
+.ilist{ list-style:none; margin:0; padding:0; }
+.ilist li{ padding:var(--sp2) 0; border-top:1px solid var(--a4); }
+.ilist li:first-child{ border-top:0; padding-top:0; }
+.it-t{ margin:0; font-weight:600; font-size:14px; }
+.it-c{ margin-left:var(--sp3); font-weight:400; display:inline-flex; vertical-align:1px; white-space:nowrap; }
+.it-x{ margin:2px 0 0; font-size:13px; color:var(--ink-soft); max-width:var(--cap); }
+@media (max-width:640px){
+  .it-c{ display:block; margin:var(--sp1) 0 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="ic-hall" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></symbol>
+  <symbol id="ic-topics" viewBox="0 0 24 24"><path d="M4 6h10v7H8l-4 3z"/><path d="M14 9h6v7l-3-2h-5v-1"/></symbol>
+  <symbol id="ic-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24"><path d="M6 21V4h12v17M3 21h18M9.5 8h1M13.5 8h1M9.5 12h1M13.5 12h1M10.5 21v-4h3v4"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="ic-about" viewBox="0 0 24 24"><path d="M5 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5V19a1.3 1.3 0 0 0-1.3-1.3H5z"/><path d="M5 5.5A1.3 1.3 0 0 0 3.7 6.8v11.9A1.3 1.3 0 0 1 5 17.7"/></symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="12" x2="12" y2="4"/><line x1="12" y1="12" x2="18.9" y2="15.6"/></symbol>
+  <symbol id="ic-speech" viewBox="0 0 24 24"><path d="M4.5 7a1.5 1.5 0 0 1 1.5-1.5h12A1.5 1.5 0 0 1 19.5 7v6.5a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.4V15H6a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+  <symbol id="ic-topic" viewBox="0 0 24 24"><path d="M5 6.5h9.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H9.5L6.5 17v-2.5H5A1.5 1.5 0 0 1 3.5 13V8A1.5 1.5 0 0 1 5 6.5z"/><path d="M18 9.5h.5A1.5 1.5 0 0 1 20 11v4.5a1.5 1.5 0 0 1-1.5 1.5H18v2l-2.6-2h-2.9"/></symbol>
+</svg>
+<div class="shell">
+<nav class="side sidebar" id="side" aria-label="レポートの目次">
+<a class="back" href="../../index.html"><svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>津和野町／車座プロジェクト</a>
+<div class="rep"><a class="rep-link" href="index.html"><svg class="ic" aria-hidden="true"><use href="#ic-hall"/></svg>議会レポート</a>
+    <nav class="cross-nav" aria-label="レポート間ナビゲーション">
+        <div class="cross-nav-inner">
+            <a href="../../index.html" class="cross-nav-portal">ポータル</a>
+        </div>
+    </nav>
+</div>
+<a class="it" href="about.html"><svg class="ic" aria-hidden="true"><use href="#ic-book"/></svg>このレポートについて</a>
+<div class="grp"><div class="gh">話題</div>
+<a class="it" href="topics.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>議会で語られてきた話題</a>
+<details open><summary><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>区分</summary><div class="sub">
+<a class="it" href="topic_childcare.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>子育てと少子化</a>
+<div class="toc"><a href="#topic-01">待機児童と保育所整備</a><a href="#topic-02">放課後児童クラブ</a><a href="#topic-03">少子化対策と出生率</a><a href="#topic-04">子育ての経済的支援</a><a href="#topic-05">子育て世代の相談支援</a><a href="#topic-06">子どもの貧困とヤングケアラー</a></div>
+</div></details>
+</div>
+<div class="grp"><div class="gh">議員の活動</div>
+<a class="it" href="members.html"><svg class="ic" aria-hidden="true"><use href="#ic-person"/></svg>議員の名簿</a>
+</div>
+<div class="grp"><div class="gh">首長と執行部</div>
+<a class="it" href="policy_speech.html"><svg class="ic" aria-hidden="true"><use href="#ic-speech"/></svg>施政方針と議会の動き</a>
+<a class="it" href="executives.html"><svg class="ic" aria-hidden="true"><use href="#ic-building"/></svg>首長と執行部の答弁</a>
+</div>
+<div class="grp"><div class="gh">議会の活動</div>
+<a class="it" href="bill_breakdown.html"><svg class="ic" aria-hidden="true"><use href="#ic-pie"/></svg>議案</a>
+</div>
+</nav>
+<div class="main">
+<div class="crumb"><button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="目次をひらく"><svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg></button>津和野町・議会レポート / <a href="topics.html">議会で語られてきた話題</a> / <b>子育てと少子化</b></div>
+<noscript><p class="noscript">期・年度などの切替には JavaScript を使います。JavaScript が無効の時は、それぞれ最初に選ばれている内容だけを表示しています。<a href="#side">目次をひらく</a></p></noscript>
+<main class="page">
+<span class="kicker">話題</span>
+<h1 class="page-title">子育てと少子化</h1>
+<p class="lead">津和野町議会の一般質問について、区分「子育てと少子化」の話題毎に、年度毎に何人の議員が触れたか、実際にどんな質問が有ったか、施政方針のどの事業とつながるかを並べています。</p>
+<aside class="howto"><h2>このページの読み方</h2><ul><li>割合は、その年度に質問に立った議員の内、その話題に触れた議員の割合です。議員全員に対する割合ではありません。</li><li>1つの年度だけを取り出して議会の性格を読まず、複数の年度を並べて見て下さい。</li></ul></aside>
+
+<section class="sec" id="s-trend"><h2>この区分の話題</h2>
+<p class="prose">話題毎に、年度毎の割合を並べています。他の区分と並べた全体の推移は<a href="topics.html">話題の入口</a>に有ります。</p>
+<div class="data"><p class="meta">数は、その年度に質問に立った議員の内、その話題に触れた議員の割合（%）です。濃い色は25%以上、薄い色は10%以上です。「—」は、その年度の質問のデータが無い事を示します。</p><div class="scroll"><table class="tbl heat"><caption>この区分の話題</caption><thead><tr><th scope="col" class="corner">話題 ＼ 年度</th><th scope="col" class="yr"><span class="era">平成</span><span class="yn">18</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">19</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">20</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">21</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">22</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">23</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">24</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">25</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">26</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">27</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">28</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">29</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">30</span></th><th scope="col" class="yr"><span class="era">令和</span><span class="yn">元</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">2</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">3</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">4</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">5</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">6</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">7</span><span class="part">途中</span></th></tr></thead><tbody><tr><th scope="row"><a href="#topic-01">待機児童と保育所整備</a></th><td class="num l2"><span class="h2">19</span></td><td class="num l1"><span class="h1">6</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l3"><span class="h3">27</span></td><td class="num l3"><span class="h3">27</span></td><td class="num l2"><span class="h2">20</span></td><td class="num l3"><span class="h3">43</span></td><td class="num l3"><span class="h3">55</span></td><td class="num l3"><span class="h3">36</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l3"><span class="h3">36</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l3"><span class="h3">45</span></td><td class="num l3"><span class="h3">36</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l2"><span class="h2">10</span></td><td class="num l2"><span class="h2">11</span></td><td class="num l2"><span class="h2">10</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-02">放課後児童クラブ</a></th><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">6</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">7</span></td><td class="num l1"><span class="h1">7</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l3"><span class="h3">27</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l3"><span class="h3">27</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l2"><span class="h2">10</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-03">少子化対策と出生率</a></th><td class="num l2"><span class="h2">19</span></td><td class="num l1"><span class="h1">6</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l1"><span class="h1">6</span></td><td class="num l2"><span class="h2">13</span></td><td class="num l1"><span class="h1">7</span></td><td class="num l1"><span class="h1">7</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l2"><span class="h2">10</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">10</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-04">子育ての経済的支援</a></th><td class="num l2"><span class="h2">12</span></td><td class="num l1"><span class="h1">6</span></td><td class="num l2"><span class="h2">19</span></td><td class="num l2"><span class="h2">24</span></td><td class="num l1"><span class="h1">7</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">7</span></td><td class="num l1"><span class="h1">7</span></td><td class="num l3"><span class="h3">27</span></td><td class="num l3"><span class="h3">45</span></td><td class="num l3"><span class="h3">27</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-05">子育て世代の相談支援</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l1"><span class="h1">9</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">10</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-06">子どもの貧困とヤングケアラー</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">18</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr></tbody></table></div></div>
+</section>
+
+<section class="sec" id="s-topics"><h2>話題ごとに見る</h2>
+<section class="topic" id="topic-01"><h3>待機児童と保育所整備</h3>
+<p class="terms">語: 待機児童と保育所整備、待機児童、保育所、保育園、認定こども園、保育施設、幼稚園、こども誰でも通園制度、幼児園</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="待機児童と保育所整備"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H18" aria-pressed="false" aria-label="H18 平成18年度 19%"><span class="yv" style="--h:34.5%"></span><span class="yl">H18</span></button><button type="button" class="ybtn" data-switch-key="H19" aria-pressed="false" aria-label="H19 平成19年度 6%"><span class="yv" style="--h:10.9%"></span><span class="yl">H19</span></button><button type="button" class="ybtn pol" data-switch-key="H20" aria-pressed="false" aria-label="H20 平成20年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H20</span></button><button type="button" class="ybtn" data-switch-key="H21" aria-pressed="false" aria-label="H21 平成21年度 18%"><span class="yv" style="--h:32.7%"></span><span class="yl">H21</span></button><button type="button" class="ybtn" data-switch-key="H22" aria-pressed="false" aria-label="H22 平成22年度 27%"><span class="yv" style="--h:49.1%"></span><span class="yl">H22</span></button><button type="button" class="ybtn" data-switch-key="H23" aria-pressed="false" aria-label="H23 平成23年度 27%"><span class="yv" style="--h:49.1%"></span><span class="yl">H23</span></button><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 20%"><span class="yv" style="--h:36.4%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 43%"><span class="yv" style="--h:78.2%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 55%"><span class="yv" style="--h:100.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 36%"><span class="yv" style="--h:65.5%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 9%"><span class="yv" style="--h:16.4%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 36%"><span class="yv" style="--h:65.5%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 18%"><span class="yv" style="--h:32.7%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 45%"><span class="yv" style="--h:81.8%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 36%"><span class="yv" style="--h:65.5%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 9%"><span class="yv" style="--h:16.4%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 10%"><span class="yv" style="--h:18.2%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 11%"><span class="yv" style="--h:20.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="true" aria-label="R6 令和6年度 10%"><span class="yv" style="--h:18.2%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H18" hidden>
+<p class="yh"><b>平成18年度</b><span>19%</span><span>触れた議員 3人／質問に立った議員 16人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">少子化対策</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">子育て支援センターの正規職員配置と臨時職員の待遇改善、保育園給食への地元食材の使用と木部地区のモデル事業、日原周辺地域での夏休みからの学童保育の実施と要員確保を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li><li><p class="qt">保育所の充実</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">児童が激減する中で子育て家族を町外から呼び込むため、早朝・延長・一時・土日保育や病院との連携など保育サービスの充実と職員の待遇改善を予算に盛り込めないかを質した。</p></li><li><p class="qt">行財政改革の内容の見直し</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">行財政改革大綱等実施計画の小中学校の統廃合、学校給食調理場の統合と給食業務の民営化、保育園の統廃合と民営化、住民負担の公平性を理由とした使用料等の負担増について、慎重に考え計画を変更すべきではないかを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_education.html#topic-05">学校給食</a><a class="tag" href="topic_administration.html#topic-02">行財政改革と定員管理</a></div></li><li><p class="qt">町ホームページの地域格差</p><p class="qm"><a href="members/p0017.html#s-qs">藤井貴久男</a><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">町のホームページについて、作成と更新の体制を問い、歴史・文化や施設案内、公民館・保育園などの掲載で日原地域が津和野地域より少ない格差を指摘して、新年度までの早急な改善を求めた。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-07">生活保護と生活困窮</a><a class="tag" href="topic_community.html#topic-05">地域の拠点施設</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H19" hidden>
+<p class="yh"><b>平成19年度</b><span>6%</span><span>触れた議員 1人／質問に立った議員 16人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">乳幼児期の教育</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成19年第8回津和野町議会定例会</span></p><p class="qs">乳幼児期の教育の重要性を自らの見聞から説き、教育の町として保育園や幼稚園を見直し、乳幼児の教育を尊重する町の方向性を改めて考えるよう提起した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H19#s-year">平成19年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">保育園における学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、昨年度から津和野地区同様日原地区でも開始した保育園での学童保育を本年度も継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H20" hidden>
+<p class="yh"><b>平成20年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H20#s-year">平成20年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">左鐙保育園の休園<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">園児数の減少により、平成20年度から園児2名となる左鐙保育園をやむを得ず休園する。</p></li><li><p class="it-t">津和野子育てサポートセンターの移転と機能強化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">津和野幼花園の改築等に伴い津和野子育てサポートセンターを直地児童館に移し、青原保育園と同様に機能を強化して子育て相談業務等を充実する。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園での学童保育を今年度も継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H21" hidden>
+<p class="yh"><b>平成21年度</b><span>18%</span><span>触れた議員 3人／質問に立った議員 17人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">新型インフルエンザ対策</p><p class="qm"><a href="members/p0001.html#s-qs">村上義一</a><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">新型インフルエンザを例に感染症全般について、学校・保育所・観光施設など人が集まる施設への行政の指導、町内で陽性患者が出た場合に速やかに対処する体制、町としてのガイドラインの必要性を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a><a class="tag" href="topic_tourism.html#topic-01">観光振興と交流人口</a></div></li><li><p class="qt">体育施設の整備</p><p class="qm"><a href="members/p0011.html#s-qs">滝元三郎</a><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">保育園や児童館を含む校庭の芝生化の検討結果と管理方法、傷みの激しい津和野運動公園のテニスコートの人工芝への改修と日原カントリーパークの管理、なごみの里の空き地を芝生のグラウンドゴルフ場に整備することを質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-06">公園と遊具の整備</a></div></li><li><p class="qt">保育園のプール事故</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成22年第2回津和野町議会定例会</span></p><p class="qs">日原保育園のプール事故について、調査委員会の報告を保護者と町民へ行うこと、今夏に安心して水浴びができるよう町内すべての保育園での安全対策を早急に講じることを求めた。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H21#s-year">平成21年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">保育園における学童保育<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童を対象に、保育園での学童保育を本年度も継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H22" hidden>
+<p class="yh"><b>平成22年度</b><span>27%</span><span>触れた議員 4人／質問に立った議員 15人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">保育の質向上への取り組み</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成22年第5回津和野町議会定例会</span></p><p class="qs">昨年のプール事故の調査報告書の提言への具体的な取り組み、臨時やパートの職員を含めた保育方針の共有、近隣の保育研究会での研修、町立保育所の組織体制のあり方と教育ビジョンとの連携を質した。</p></li><li><p class="qt">保育園プール死亡事故の対応</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">日原保育園プール死亡事故について、関係者への行政処分をしない理由、遺族との窓口と補償、事故後の危機管理と臨時職員を含む情報共有、遊具や施設の点検、卒園した保護者を含む信頼回復の取り組みを質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-06">公園と遊具の整備</a><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li><li><p class="qt">子育て支援と保育園のあり方</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">保育士が保育と子育て支援を兼ねる現状を改め、別の建物に正規職員を配置した子育て支援センターを設けることや、広場型支援センターとの違い、保育園のあり方の検討内容と統廃合の有無、保護者の要望調査を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li><li><p class="qt">通級教室の就学前への拡充</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">通級教室について、保育園や幼稚園の時期からの早期の指導、小学校の通級指導教室の教員を1名から2名へ増員する努力、3歳児健診では見落としがちな発達の課題をとらえる5歳児健診の導入を求めた。</p><div class="tg"><a class="tag" href="topic_education.html#topic-10">特別支援教育</a></div></li><li><p class="qt">定住・健康・地産地消</p><p class="qm"><a href="members/p0004.html#s-qs">青木克弥</a><span>一般質問</span><span>平成23年第2回津和野町議会定例会</span></p><p class="qs">予算編成の重点として、農業以外の定住対策の具体策と町立保育園の充実の中身や新規就農者への基盤の提供、地域包括支援センターをどう充実させるか、地産地消での町内商店との連携と消費や流通の手だてを質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_agriculture.html#topic-01">農業の担い手と新規就農</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H22#s-year">平成22年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブと学童保育<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野・日原小学校の放課後児童クラブ2クラブ体制を維持し、休日等の受け入れは開設時間の変更を検討する。周辺の小規模小学校の児童については保育園における学童保育を継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H23" hidden>
+<p class="yh"><b>平成23年度</b><span>27%</span><span>触れた議員 4人／質問に立った議員 15人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">避難所開設の対応</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">町内115カ所の避難所について、開設の手順、自主避難の場合の開け方、小学校や保育園の鍵の預け先など開設への対応、昨年7月の災害対策本部の立ち上がりの遅さと判断の基準を質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-03">避難所と要支援者の避難</a></div></li><li><p class="qt">プール事故後の減給</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">日原保育園のプール事故について、町長・副町長の自主的減給が今になった理由、約330万円の使途、処分と自主的返納の違いを質した。</p></li><li><p class="qt">保育所の民営化</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成23年第8回津和野町議会定例会</span></p><p class="qs">保育所のあり方検討委員会の方向性とコンサルタント委託の目的、方針が出る時期、臨時やパートに頼る職員体制の不安を踏まえ、統廃合とともに民営化を視野に入れる考えを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li><li><p class="qt">遊具の設置と安全確保</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成23年第8回津和野町議会定例会</span></p><p class="qs">保育園・小学校の遊具の事故防止の安全対策、文部科学省や厚生労働省の通知の時期と点検状況、補修や撤去の予定、撤去後の新たな遊具の設置計画と学校間の差を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-06">公園と遊具の整備</a></div></li><li><p class="qt">保育園統廃合と遺児手当</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成24年第2回津和野町議会定例会</span></p><p class="qs">児童福祉として、保育園の統廃合が遠方への預け入れを招く問題と民間委託の考え、施政方針で遺児手当に「財政の厳しい折ですが」と付け加えた真意を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a><a class="tag" href="topic_administration.html#topic-13">総合計画と施政方針</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H23#s-year">平成23年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">新たな保育サービスのあり方と保育環境の整備<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">保育所あり方検討委員会の答申を踏まえ、新たな保育サービスのあり方と保育の質の向上を図り、安全・安心な保育環境の整備を進める。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園における学童保育を本年度も継続し、開設時間は放課後児童クラブとあわせて検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>20%</span><span>触れた議員 3人／質問に立った議員 15人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">里山を生かす子育てと教育</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成24年第4回津和野町議会定例会</span></p><p class="qs">山村の町ならではの子育て・教育資源を生かす方策として、教育ビジョンに基づく教育長の理念、学校再編計画による交付税と県費負担教員の減少と計画の見直し、保育園や放課後児童クラブでの教育と福祉の一元化、周辺部の教育環境を生かすまちづくりへの町長の考えを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li><li><p class="qt">第二次行財政改革の進捗</p><p class="qm"><a href="members/p0015.html#s-qs">板垣敬司</a><span>一般質問</span><span>平成24年第8回津和野町議会定例会</span></p><p class="qs">第二次行財政改革大綱実施計画について、青空駐車の公用車の維持管理費と修繕費、リースとの差や車庫の整備、組織機構の見直し、保育園の統廃合、公民館体制と社会教育委員の会の答申、町税等の収納対策と差押え物品の入札を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="topic_administration.html#topic-02">行財政改革と定員管理</a></div></li><li><p class="qt">PM2.5への対応</p><p class="qm"><a href="members/p0024.html#s-qs">小松洋司</a><span>一般質問</span><span>平成25年第3回津和野町議会定例会</span></p><p class="qs">PM2.5など大気汚染の担当課と注意喚起情報の町民・学校・保育園への連絡と対応、情報の有効時間、黄砂に関する気象情報の入手、課長の島根防災メールへの登録状況を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H24#s-year">平成24年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">保育園の危機管理要領の実用化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成23年度に専門業者へ委託した「保育園における危機管理対応能力向上支援業務」の答申を受け、職員みずから課題を定めて万一の危機を想定した研修等を行い、危機管理要領の実用化を図る。</p></li><li><p class="it-t">新たな保育サービスと保育園統廃合の検討<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">新たな保育サービスの実施や保育の質の向上を考え、あわせて今後の保育園のあり方に沿った統廃合の検討に入る。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園での学童保育を本年度も継続し、開設時間は放課後児童クラブとあわせて検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>43%</span><span>触れた議員 6人／質問に立った議員 14人</span><span>論点 8件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子ども・子育て支援新制度</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">子ども・子育て支援新制度に向け、認定こども園への移行や民間委託を含む統廃合の検討、福祉事務所と教育委員会の連携、森のようちえん的な保育と地域型小規模保育の認可基準、民営と町営の運営費の差を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">児童福祉</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">児童福祉について、園長を1人とした人事と保育園統廃合の準備、公立と民営のメリット・デメリットと民営化の狙い、第三者委員会の検討事項と保護者への周知、認定こども園へのサポート体制、子育て向け予算の割合を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li><li><p class="qt">学童保育</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">周辺部の保育園で行う学童保育について、各園の状況と保育士の加配、地域の実態に合わせた施設の整備計画、夏休み前の対応を質した。</p></li><li><p class="qt">豪雨災害時の避難対応</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成25年第7回津和野町議会定例会</span></p><p class="qs">指定避難所に鍵がかかっていた際の対応と一時避難所の保育園の扱い、災害翌日に保育園を休園した理由と平日の対応、自主防災組織の組織率と意義、まちづくり委員会での防災の取り組みを質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="topic_safety.html#topic-03">避難所と要支援者の避難</a><a class="tag" href="topic_safety.html#topic-04">自主防災組織と消防団</a></div></li><li><p class="qt">木部・直地保育園の廃園案</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">木部・直地保育園の廃園案について、若者定住住宅の建設との矛盾と入居募集要項への廃園予定の明記、保育士確保の努力と有資格者の把握、正規職員化の優先順位、あり方検討委員会の構成と保護者アンケートの内容、借地の賃借料、施設が古いとする基準と耐震診断の有無、説明会での住民の反応、私立1園に絞る場合の宗教上の問題を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">子育て環境と住環境</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">子育て環境として、高校や町立学校・保育所が地域にある役割、保育園統廃合を打ち出した時期と子育て関連三法の地域型保育給付や民営化を含む選択肢の議論、老朽化した町営住宅の整備と藩庁住宅の移転先、空き家対策の現状と課題を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a><a class="tag" href="topic_population.html#topic-04">空き家対策</a><a class="tag" href="topic_administration.html#topic-04">公共施設マネジメント</a></div></li><li><p class="qt">保育園の統合と学童保育</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">保育園の統合計画について、町立保育所あり方検討委員会の時期と構成メンバーの決め方、保護者アンケートの結果、保護者の声を受けた計画の見直し、木部保育園が統合された場合の放課後児童クラブの新設、各小学校の放課後児童クラブの施設や指導員の課題を質した。</p></li><li><p class="qt">保育園の統廃合</p><p class="qm"><a href="members/p0016.html#s-qs">村上英喜</a><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">保育園の統廃合について、畑迫保育園に統合する根拠と過去の協議経過の調査、地元説明会と保護者説明会の反響、若者定住住宅の計画が進む中で平成27年度に統廃合を急ぐ理由、保育士不足に対する国の新事業と小規模保育の内容、木部保育園を残す方向での検討を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">保育園の統廃合の検討<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">平成24年度に作成した「津和野町立保育所、児童館整備ガイドライン」に基づき、本年から保育園のあり方に沿った統廃合の検討に入る。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園における学童保育を本年も継続する。開設時間・対象学年は放課後児童クラブとあわせて検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>55%</span><span>触れた議員 6人／質問に立った議員 11人</span><span>論点 8件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">定住施策の推進</p><p class="qm"><a href="members/p0028.html#s-qs">御手洗剛</a><span>一般質問</span><span>平成26年第4回津和野町議会定例会</span></p><p class="qs">定住施策として、定住奨励金制度の見直しの理由と新たな観点、つわの暮らし推進住宅に伴う環境整備とＵ・Ｉターン者の受け入れ、木部保育園と直地児童館の統合の再考、空き家情報の充実、町長自ら移住の受け入れキャンペーンに参画する考えを質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_population.html#topic-04">空き家対策</a></div></li><li><p class="qt">子育て支援と保育園統合</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成26年第4回津和野町議会定例会</span></p><p class="qs">子育て支援として、子ども・子育て新システムの受け止めと保育基準の緩和への懸念、直地児童館を含む保育園統合の方針、不足する保育士の確保策と募集の改善、保護者や地域の思いを生かした統合計画の見直しを質した。</p></li><li><p class="qt">保育園と学校のあり方</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成26年第4回津和野町議会定例会</span></p><p class="qs">保育園や学校のあり方として、高校への支援と比べ町立学校や保育園に地域外や遠隔地からの視点が欠けている点、地域の努力に対する町の支援の姿勢、青原小学校の新校舎の進捗を質した。</p></li><li><p class="qt">障がい者福祉の構想</p><p class="qm"><a href="members/p0019.html#s-qs">岡田克也</a><span>一般質問</span><span>平成26年第4回津和野町議会定例会</span></p><p class="qs">高津川清流館に開設された障がい児施設がほとんど使われていない経緯と現状、障がい児の保育や教育、家族が集える場や相談体制、地域活動支援センター事業、日原保育園での重度心身障がい児の受入体制を質した。</p></li><li><p class="qt">保育園の統廃合</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成26年第7回津和野町議会定例会</span></p><p class="qs">保育園の統廃合として、定員管理計画を策定しながら職員定数条例を改正していない理由、存続に0歳児保育の中止を条件とした理由、統廃合の保護者への説明が最近になった理由、地元や保護者との話し合いの進捗、保育士確保の懸念に長年どう対応してきたかを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_administration.html#topic-02">行財政改革と定員管理</a></div></li><li><p class="qt">子ども・子育て支援新制度</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成26年第10回津和野町議会定例会</span></p><p class="qs">新制度による来年度の町内の保育園体制、保育料・徴収方法・保育時間の変更、保護者への説明の時期、地域型保育へ移る保育園とそのメリット、保育の質の論議、保育士不足、民営化を含む保育園全体の計画を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">保育園の統廃合と法人化</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成27年第3回津和野町議会定例会</span></p><p class="qs">保育園について、町主導の社会福祉法人設立の進捗状況、ガイドラインのおおむね15名以下で統廃合する基準の根拠とその存廃、木部と直地から民営化する理由と見直しの審議会の予定、町外との通園児数と補助金の流れを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li><li><p class="qt">子育て世代の支援</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成27年第3回津和野町議会定例会</span></p><p class="qs">子育て支援として、産後の母親への精神的支援の充実と病後児保育、臨床心理士の相談機会の拡充、保育園の日曜開放によるしゃべり場、母親の声を吸い上げる仕組み、おむつ替えや授乳の場所とそのマップづくり、男性職員の育児休暇の取得状況を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">乳児健診での読み聞かせと保育所への絵本貸出<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成25年度から乳児健診などの機会に絵本の読み聞かせを実施しており、保育所への絵本の貸出事業とあわせて引き続き実施する。</p></li><li><p class="it-t">保育料の軽減<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">これまで保育園などに同時入所している場合に限っていた第2子半額・第3子無料を、平成26年度から第1子が18歳までの場合に拡充する。</p></li><li><p class="it-t">青原小学校敷地内の放課後児童クラブ<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">青原保育園で行っている学童保育の入所申し込み増に対応し、青原小学校の改築に合わせて敷地内に独立した放課後児童クラブを建設し、竣工と同時に運営を始める。</p></li><li><p class="it-t">保育園の統廃合と畑迫保育園の改修<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 6</span></span></span></p><p class="it-x">保育園の統廃合計画を立て、畑迫保育園の改修と子育て支援センターの増築を計画している。統廃合は保護者や地元と十分に話し合い、理解を得た上で慎重に進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>36%</span><span>触れた議員 4人／質問に立った議員 11人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">木部・直地両園の民営化</p><p class="qm"><a href="members/p0028.html#s-qs">御手洗剛</a><span>一般質問</span><span>平成27年第5回津和野町議会定例会</span></p><p class="qs">木部保育園と直地児童館の民営化に向けた社会福祉法人設立準備会の進捗状況と法人運営の課題、子育て支援員制度の活用の協議、老朽化した施設の移設や統合後の旧木部中学校の活用の検討を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-04">公共施設マネジメント</a></div></li><li><p class="qt">病院とせせらぎの運営</p><p class="qm"><a href="members/p0019.html#s-qs">岡田克也</a><span>一般質問</span><span>平成27年第8回津和野町議会定例会</span></p><p class="qs">病院とせせらぎの運営について、稼働病床数への変更に伴う交付税の試算と減額対策、3階病床の活用、せせらぎの在宅強化型老健の運営困難の要因と影響額、退院後の受け入れ体制、看護師確保のための院内保育所設置を質した。</p></li><li><p class="qt">つわの清流会への移管</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成27年第10回津和野町議会定例会</span></p><p class="qs">社会福祉法人つわの清流会の設立に向けた木部保育園と直地児童館の移管準備について、名称と保護者・地域の理解、見込み児童数と職員体制、公営と民営のサービスの違い、町の一般財源負担、町保育士の派遣、ほかの統廃合計画への影響、民営化への全庁的な考えを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li><li><p class="qt">保育園等の民営化協議</p><p class="qm"><a href="members/p0028.html#s-qs">御手洗剛</a><span>一般質問</span><span>平成27年第10回津和野町議会定例会</span></p><p class="qs">社会福祉法人つわの清流会への木部保育園と直地児童館の移管について、定員と園児確保の見込み、収支不足と一般財源負担の軽減額、職員の処遇改善と採用状況や身分、設立認可の時期と周知、学童保育の小学校への移行、町の財政支援の期間、非常勤理事体制での管理を質した。</p></li><li><p class="qt">行政と民間の役割分担</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成28年第3回津和野町議会定例会</span></p><p class="qs">新設の福祉法人つわの清流会が運営する保育園2園への町職員派遣の理由と期間、子育て支援センターを直地保育園内に、放課後児童クラブを木部里山保育園内に開設する理由を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">図書館事業（読書会・公民館での貸し出し・乳幼児への読み聞かせ）<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">読み聞かせを中心とした読書会活動を展開し、公民館と協力して公民館での貸し出し事業を充実させる。乳児健診等での絵本の読み聞かせや保育所への絵本の貸し出しを継続する。</p></li><li><p class="it-t">畑迫保育園の改修とファミリーサポートセンター<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">老朽化した畑迫保育園の改修と、登録会員の相互協力で子育てを支援するファミリーサポートセンターの施設等により、ハード・ソフト両面で子育て支援策を充実させる。</p></li><li><p class="it-t">保育所の完全給食の実施<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成27年度から町内の全保育所で3歳以上の子供にも主食を提供する完全給食を実施し、地産地消・食育の推進と保護者の負担軽減を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">つわの清流会の運営</p><p class="qm"><a href="members/p0015.html#s-qs">板垣敬司</a><span>一般質問</span><span>平成29年第2回津和野町議会定例会</span></p><p class="qs">社会福祉法人つわの清流会について、保育園の1年間の運営状況、町派遣の保育士引き上げ後の入園者数と職員体制、保育士の処遇の町との差、超過負担の実態、保育園の統廃合計画、民営化による施設改築の補助制度、はなみずきの職員体制と事業収支を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">芸術士派遣事業<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成28年度から地域おこし協力隊の制度を活用し、若手アーティストを保育園や小学校等に派遣する。芸術活動を通じて子供たちの発想力や創造力の発達を促し、物事への関心や集中力を高める効果を期待する。</p></li><li><p class="it-t">幼・小・中・高一貫のキャリア教育・ふるさと教育<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">学びの目的意識を高めるキャリア教育やふるさと教育を基調に、保育園や津和野高等学校との連携を深め、幼・小・中から高校につながる一貫したキャリア教育・ふるさと教育の推進に取り組む。</p></li><li><p class="it-t">図書館事業と読書推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">学校図書館とも連携し、読書好きな子供たちを育てる取り組みを進める。乳児健診等での絵本の読み聞かせ事業や保育所への絵本の貸出事業も引き続き実施する。</p></li><li><p class="it-t">保育園・児童館の法人移管と保育料の軽減<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">町運営の木部保育園・直地児童館の2園を、町支援で設立された社会福祉法人による運営に移管する。移管後も保育の質が確保できるよう支援する。国・県の保育料軽減措置に沿ってさらなる負担軽減にも取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>36%</span><span>触れた議員 4人／質問に立った議員 11人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">保育園の民営化と統合</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成29年第3回津和野町議会定例会</span></p><p class="qs">民営化した木部保育園と直地児童館の1年の状況、今後の保育園統合計画、民営化が行財政改革に寄与するかと推進への考えを質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-02">行財政改革と定員管理</a></div></li><li><p class="qt">子育て支援策と財源確保</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成29年第3回津和野町議会定例会</span></p><p class="qs">一時預かり保育の負担の見直し、ファミリーサポートセンターの利用状況と補償、公立と民営の補助の違い、日原保育所の改修補助、保育園の民営化、大学進学の給付制度の新設を質した。</p></li><li><p class="qt">病児・病後児保育の実現</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成30年第2回津和野町議会定例会</span></p><p class="qs">病児・病後児保育施設の必要性の検討状況、津和野共存病院への設置の検討、ファミリーサポートセンターの運営状況、開設の目標時期と平成30年度中の開始について質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">児童福祉と児童クラブ</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成30年第2回津和野町議会定例会</span></p><p class="qs">放課後児童クラブの長期休み中の対応、保育園での支援職員の加配の現状、支援を要するグレーゾーンの子の判断と学校との連携、保育士の待遇や嘱託職員の労災保険について質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li><li><p class="qt">保育行政の課題</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成30年第2回津和野町議会定例会</span></p><p class="qs">保育園保護者会の要望書への回答が約半年遅れた理由と園児への危険の所見、児童クラブの民間委託後の保育士と施設の確保、一日でも利用すれば月額4,500円が生じる仕組みの弾力化、預かり時間の延長、保護者への説明会の時期、病児・病後児保育の環境整備と益田市の「ぞうさんのせなか」との連携を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">芸術活動による感性・想像力の育成<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">芸術活動を通した子供たちの感性と想像力を育成する事業の活動範囲を、町内全ての小学校及び保育所へ広げる。</p></li><li><p class="it-t">キャリア教育・ふるさと教育の一貫推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">算数・数学の授業づくりに力を入れるほか、キャリア教育やふるさと教育を基調に、保育園や津和野高等学校との連携を深めて幼・小・中から高校につながる一貫した推進に取り組む。津和野中学校区で指定を受けた「みんなのまちづくりプロジェクト」にも引き続き取り組む。</p></li><li><p class="it-t">図書館事業と町中図書館づくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">学校図書館と連携して読書好きな子供を育てる取り組みを進め、乳児健診等での絵本の読み聞かせ事業や保育所への絵本貸出事業を実施する。各公民館への本の貸出事業等も行い、町中図書館づくりを推進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>18%</span><span>触れた議員 2人／質問に立った議員 11人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町財政の健全化対策</p><p class="qm"><a href="members/p0019.html#s-qs">岡田克也</a><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">合併特例の算定替え終了などで財政が逼迫する見通しのもと、持続可能な適正標準財政規模と適正職員数、補助金や負担金の見直し、直地・木部保育園の民営化による財政負担の削減効果と今後の検討を質した。</p></li><li><p class="qt">保育無償化と子育て支援</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="qs">3歳以上の保育無償化による入園児数と町の財政負担の変化、給食費の実費徴収化に伴う保護者負担、待機児童と一時預かり、保育士確保策、子育て包括支援センターの利用状況を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">幼・少・中・高一貫のキャリア教育・ふるさと教育<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">学びの目的意識を高めるキャリア教育やふるさと教育を基調に、保育園や津和野高等学校との連携を一層深め、幼・少・中から高校につながる一貫したキャリア教育・ふるさと教育の推進に取り組む。</p></li><li><p class="it-t">読書推進の図書館事業<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">学校図書館と連携しながら読書が好きな子供たちを育てる取り組みを進め、乳児健診等での絵本の読み聞かせ事業や保育所への絵本の貸し出し事業を引き続き実施して、乳幼児期から本に親しむ機会を提供する。</p></li><li><p class="it-t">津和野子育て支援センターの保育園運営法人への委託<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">直地保育園内で運営している津和野子育て支援センターを保育園運営法人に委託し、保育園と子育て支援センターが一体となった事業展開を行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>45%</span><span>触れた議員 5人／質問に立った議員 11人</span><span>論点 7件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">日原山村開発センターの今後</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>令和元年第4回津和野町議会定例会</span></p><p class="qs">日原山村開発センターの今後として、全棟機能移転の時期、周辺施設による機能の補完状況、解体して保育園を建てる話の有無、大ホール的な多目的施設の必要性と議場の設計を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">緑茶の活用の検討</p><p class="qm"><a href="members/p0019.html#s-qs">岡田克也</a><span>一般質問</span><span>令和元年第4回津和野町議会定例会</span></p><p class="qs">町の特産である緑茶を、役場・公民館・病院への設置や婚姻届を出した人・高齢者のお祝いへ活用すること、学校や保育園でのインフルエンザ予防や給食での提供を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-05">地域の拠点施設</a></div></li><li><p class="qt">保育料無償化と副食費</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>令和元年第6回津和野町議会定例会</span></p><p class="qs">幼児教育・保育の無償化で新たに負担となる副食材料費について、免除対象外の園児への町の補助の決定、保育所の事務負担への支援、町の財政負担の現状を質した。</p></li><li><p class="qt">補助金の公平性と見直し</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>令和元年第8回津和野町議会定例会</span></p><p class="qs">青少年育成連絡協議会補助金と津和野幼花園運営費補助金について、町全体の青少協の設立や他の保育園への運営費補助を含む補助金のあり方の見直しを質した。</p></li><li><p class="qt">保育園の移転新築と民営化</p><p class="qm"><a href="members/p0028.html#s-qs">御手洗剛</a><span>一般質問</span><span>令和元年第8回津和野町議会定例会</span></p><p class="qs">日原保育園と木部さとやま保育園の移転新築について、移転先と規模の結論の時期、民営化の狙いと受け入れ先との交渉、民営化の財政効果、食事の供給体制、町職員の配置、旧木部中のプールの扱いを質した。</p></li><li><p class="qt">保育園の民営化</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">民営化の進捗と見通し、日原保育園を民営化する理由、0歳からのひとづくり事業との兼ね合い、青原・畑迫保育園の今後、更新時の公募の範囲、町が育てる人材像を踏まえた保育園計画を質した。</p></li><li><p class="qt">給食センターと保育園給食</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">給食センターの場所・規模・運営方法、保育園への提供条件、旧町単位2カ所の調理場の維持、民間委託、木部さとやま保育園に給食室を設けないことや自園調理の重要性を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-05">学校給食</a><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">0歳児からの人づくりプログラムと一貫したキャリア教育・ふるさと教育<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">「0歳児からの人づくりプログラム」に基づき、教育委員会と健康福祉課が連携して「18歳までに育ってほしい姿」に取り組む。保育園や津和野高校との連携を深め、幼・小・中から高校まで一貫したキャリア教育・ふるさと教育を推進する。</p></li><li><p class="it-t">芸術士派遣事業と教育魅力化コーディネーター<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">芸術士派遣事業などを通して津和野町の教育の魅力化を推進し、定住施策にもつなげる。教育魅力化コーディネーターを充実し、保育園から高校までの学校間と学校・地域の連携強化に努める。</p></li><li><p class="it-t">児童福祉と子ども・子育て支援事業計画の策定<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成30年度から日原保育園内に病後児保育室を開設するなど子育て環境を整備している。平成32年度が子ども・子育て支援事業計画の改定年となるため、平成31年度は計画策定年として保護者アンケート等でニーズ把握に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>36%</span><span>触れた議員 4人／質問に立った議員 11人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">家庭教育支援条例</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">家庭教育支援法に関して、感染症対策下の保育園・小中学校と児童生徒の状況、始業式や休校中の家庭訪問、ネット利用の弊害への備え、家庭教育支援条例の必要性と横断的な取組を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li><li><p class="qt">木部保育園の自園調理</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>令和2年第4回津和野町議会定例会</span></p><p class="qs">木部さとやま保育園の改築移転に際し、自園調理を廃止して外部搬入に切り替える理由、連携施設と連携契約の内容・予算措置、外部搬入の距離や時間の基準、町の判断の考え方を質した。</p></li><li><p class="qt">木部保育園の自園調理室</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>令和2年第7回津和野町議会定例会</span></p><p class="qs">木部保育園に自園調理室をつくる際の財源、園児20人以上とする判定時点と清流会の経営好転の基準、基準の文書化、日原保育園の調理品を運ぶ2時間の問題と園児を増やすための町の指導を質した。</p></li><li><p class="qt">津和野町の財政運営</p><p class="qm"><a href="members/p0019.html#s-qs">岡田克也</a><span>一般質問</span><span>令和2年第7回津和野町議会定例会</span></p><p class="qs">来年度の予算編成、実質公債費比率・経常収支比率の見通し、事業規模の縮小や延期などの歳出削減と歳入増加、税の分割納付、減収補填債、人口減少と交付税、新規就農者支援、病院経営、補助金の精査、保育園民営化の効果を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-01">人口減少</a><a class="tag" href="topic_agriculture.html#topic-01">農業の担い手と新規就農</a><a class="tag" href="topic_administration.html#topic-01">財政健全化と基金</a></div></li><li><p class="qt">高津川周辺の整備</p><p class="qm"><a href="members/p0025.html#s-qs">草田吉丸</a><span>一般質問</span><span>令和2年第9回津和野町議会定例会</span></p><p class="qs">高津川周辺の整備として、開発センター跡地と保育園解体後の空き地の活用、日原大橋上流の自然を残した整備、バイオマスガス化発電所の進捗と周辺の伐採整備、進出企業への優遇措置を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-10">ごみの減量と資源循環</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">学校教育：0歳児からの人づくりプログラムと教育魅力化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">「0歳児からの人づくりプログラム」に基づき、教育委員会、健康福祉課、つわの暮らし推進課が連携して取り組みを進め、保育園や津和野高等学校との連携を深めて一貫したキャリア教育・ふるさと教育を推進する。芸術士派遣事業などで教育の魅力化を推進し、教育魅力化コーディネーターの体制を確立する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">コロナによる町内への影響</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">ワクチン接種の状況、エッセンシャルワーカーの接種、圏域の病床確保、学校・保育園・放課後児童クラブの対応、町内経済の状況、町独自の支援策、感染情報の伝達と風評被害を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">児童福祉と子育て家庭への支援（医療費無償化・幼児教育コーディネーター）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子ども家庭総合支援拠点、要保護児童対策地域協議会、子育て世代包括支援センター等が連携し、妊娠期から子どもの社会的自立に至るまでの包括的・継続的な支援を進める。令和2年度から幼児教育コーディネーターを各保育園に派遣し、満18歳に達した年度末までの子どもの医療費無償化で子育て家庭への支援と定住促進につなげる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>10%</span><span>触れた議員 1人／質問に立った議員 10人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">放課後児童クラブの時間延長</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">放課後児童クラブの利用時間を保育園の時間に合わせるなど延長の検討を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">3歳未満児保育料の無料化と日原保育園の新園舎<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和2年度配置の幼児教育コーディネーターを各保育園に派遣して保育の質の向上を支援する。新たに令和4年度から3歳未満児の保育料を無料にして子育て世帯を応援する。日原保育園は令和4年5月に建築工事が完了し、6月以降に新園舎での保育を開始する予定。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>11%</span><span>触れた議員 1人／質問に立った議員 9人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">補助金のあり様</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>令和5年第3回津和野町議会定例会</span></p><p class="qs">補助金のあり様として、幼花園への運営費補助金と他の保育園との違い、各園の裁量で使える補助金創設、日原地区の青少年育成組織化の現状、子ども会連絡協議会補助金の半減の現状を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">0歳児からの人づくり事業とＩＣＴを活用した学校教育の充実<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">保育園・学校と地域・家庭・行政が連携し、保・小・中・高につながる一貫したキャリア教育、ふるさと教育を推進する。ＩＣＴ機器の利活用やアクティブ・ラーニング型の学習を強化し、ＧＩＧＡスクール構想の端末環境を活かして個別最適化学習の実現に努める。</p></li><li><p class="it-t">幼児教育コーディネーターの採用と発音の相談事業<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和5年度から新たな幼児教育コーディネーターを採用し、保育所等における保育の質の向上や総合的な支援を継続する。発音等が心配な幼児の保護者や保育士を対象に、言語聴覚士による発音の相談事業を実施する。</p></li><li><p class="it-t">教育の魅力化を軸とした移住・定住施策の推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 4</span></span></span></p><p class="it-x">第2期総合戦略に基づき、若い女性が住みたいまちづくりを基本的視点に移住・定住施策を推進する。0歳児からの人づくりを柱に、小中学校・保育所等と地域をつなぐコンソーシアムを構築して教育の魅力化を図り、卒業生との接点創出で教育を起点としたＵターンや教育移住の促進と関係人口の増加に取り組む。空き家情報バンク事業、移住・定住者へのサポート、妊産婦通院サポート事業、出会い創出事業にも取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06">
+<p class="yh"><b>令和6年度</b><span>10%</span><span>触れた議員 1人／質問に立った議員 10人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">学校給食センターの運用</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和6年第5回津和野町議会定例会</span></p><p class="qs">給食センターの目的外使用の許可と条件、現在の供給数と保育園や高校などへの供給拡大の進捗、冷凍パンやタニシ混入の経緯と保護者への周知を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-05">学校給食</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">帯状疱疹・おたふくかぜ予防接種の助成と高齢者の定期接種<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和6年度から帯状疱疹の生ワクチン及び不活化ワクチンの予防接種助成を行い、保育所などでの集団流行を防ぐため流行性耳下腺炎（おたふくかぜ）の接種助成を行う。新型コロナワクチンは、高齢者を対象に定期接種として実施する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-02"><h3>放課後児童クラブ</h3>
+<p class="terms">語: 放課後児童クラブ、児童クラブ、学童保育、放課後子ども教室、放課後こども教室</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="放課後児童クラブ"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H18" aria-pressed="false" aria-label="H18 平成18年度 12%"><span class="yv" style="--h:44.4%"></span><span class="yl">H18</span></button><button type="button" class="ybtn pol" data-switch-key="H19" aria-pressed="false" aria-label="H19 平成19年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H19</span></button><button type="button" class="ybtn pol" data-switch-key="H20" aria-pressed="false" aria-label="H20 平成20年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H20</span></button><button type="button" class="ybtn" data-switch-key="H21" aria-pressed="false" aria-label="H21 平成21年度 6%"><span class="yv" style="--h:22.2%"></span><span class="yl">H21</span></button><button type="button" class="ybtn pol" data-switch-key="H22" aria-pressed="false" aria-label="H22 平成22年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H22</span></button><button type="button" class="ybtn pol" data-switch-key="H23" aria-pressed="false" aria-label="H23 平成23年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H23</span></button><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 7%"><span class="yv" style="--h:25.9%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 7%"><span class="yv" style="--h:25.9%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 9%"><span class="yv" style="--h:33.3%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 27%"><span class="yv" style="--h:100.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 9%"><span class="yv" style="--h:33.3%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 27%"><span class="yv" style="--h:100.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 18%"><span class="yv" style="--h:66.7%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 18%"><span class="yv" style="--h:66.7%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 9%"><span class="yv" style="--h:33.3%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="true" aria-label="R4 令和4年度 10%"><span class="yv" style="--h:37.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H18" hidden>
+<p class="yh"><b>平成18年度</b><span>12%</span><span>触れた議員 2人／質問に立った議員 16人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">少子化対策</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">子育て支援センターの正規職員配置と臨時職員の待遇改善、保育園給食への地元食材の使用と木部地区のモデル事業、日原周辺地域での夏休みからの学童保育の実施と要員確保を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li><li><p class="qt">放課後子どもプラン</p><p class="qm"><a href="members/p0015.html#s-qs">板垣敬司</a><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">来年度からの放課後子どもプランについて、国の全額補助が打ち切られ継続が危ぶまれる地域子ども教室つわぶきワクワク広場の芽を延ばす考えと、放課後児童クラブとの一体的な実施への町長の所見を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H19" hidden>
+<p class="yh"><b>平成19年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H19#s-year">平成19年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの運営<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野小学校・日原小学校の2クラブ体制を維持する。休日等の受け入れについては、県下の状況、必要性、利用率とコストなどを踏まえ、本年度は開設時間の変更について検討する。</p></li><li><p class="it-t">保育園における学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、昨年度から津和野地区同様日原地区でも開始した保育園での学童保育を本年度も継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H20" hidden>
+<p class="yh"><b>平成20年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H20#s-year">平成20年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの開設時間の検討<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野・日原両小学校の2クラブ体制を維持しつつ、県下の状況や利用率とコストを踏まえて開設時間の変更を検討する。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園での学童保育を今年度も継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H21" hidden>
+<p class="yh"><b>平成21年度</b><span>6%</span><span>触れた議員 1人／質問に立った議員 17人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">健康で安心なまちづくり</p><p class="qm"><a href="members/p0001.html#s-qs">村上義一</a><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">子育て支援センターと放課後児童クラブの現状と課題、高齢者福祉の今年度と来年度の事業、新型インフルエンザの感染予防の指導と肺炎ワクチン接種への助成、医師・看護師の確保と救急時の医療機関連携、地域医療協議会の構成と議決の要否を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="topic_welfare.html#topic-04">認知症と地域包括ケア</a><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H21#s-year">平成21年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの運営<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野・日原両小学校の2クラブ体制を維持しつつ、必要性・利用率・コストを踏まえて開設時間の変更などを検討する。</p></li><li><p class="it-t">保育園における学童保育<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童を対象に、保育園での学童保育を本年度も継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H22" hidden>
+<p class="yh"><b>平成22年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H22#s-year">平成22年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブと学童保育<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野・日原小学校の放課後児童クラブ2クラブ体制を維持し、休日等の受け入れは開設時間の変更を検討する。周辺の小規模小学校の児童については保育園における学童保育を継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H23" hidden>
+<p class="yh"><b>平成23年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H23#s-year">平成23年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの運営<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野・日原小学校の放課後児童クラブ2クラブ体制を維持し、開所時間は県下の状況、必要性、利用率とコストを踏まえて変更を検討する。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園における学童保育を本年度も継続し、開設時間は放課後児童クラブとあわせて検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>7%</span><span>触れた議員 1人／質問に立った議員 15人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">里山を生かす子育てと教育</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成24年第4回津和野町議会定例会</span></p><p class="qs">山村の町ならではの子育て・教育資源を生かす方策として、教育ビジョンに基づく教育長の理念、学校再編計画による交付税と県費負担教員の減少と計画の見直し、保育園や放課後児童クラブでの教育と福祉の一元化、周辺部の教育環境を生かすまちづくりへの町長の考えを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H24#s-year">平成24年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの2クラブ体制維持と開所時間の検討<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">放課後児童クラブは津和野・日原小学校の2クラブ体制を維持し、開所時間について県内の状況・必要性・利用率とコストを踏まえて検討する。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園での学童保育を本年度も継続し、開設時間は放課後児童クラブとあわせて検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>7%</span><span>触れた議員 1人／質問に立った議員 14人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">学童保育</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">周辺部の保育園で行う学童保育について、各園の状況と保育士の加配、地域の実態に合わせた施設の整備計画、夏休み前の対応を質した。</p></li><li><p class="qt">保育園の統合と学童保育</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成26年第2回津和野町議会定例会</span></p><p class="qs">保育園の統合計画について、町立保育所あり方検討委員会の時期と構成メンバーの決め方、保護者アンケートの結果、保護者の声を受けた計画の見直し、木部保育園が統合された場合の放課後児童クラブの新設、各小学校の放課後児童クラブの施設や指導員の課題を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの運営<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野・日原小学校の放課後児童クラブ2クラブ体制を維持し、開所時間と対象学年は県下の状況、必要性、利用率とコストを踏まえて検討する。</p></li><li><p class="it-t">保育園での学童保育の継続<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">周辺の小規模小学校の児童について、保育園における学童保育を本年も継続する。開設時間・対象学年は放課後児童クラブとあわせて検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">放課後児童クラブ</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成26年第7回津和野町議会定例会</span></p><p class="qs">放課後児童クラブとして、子ども・子育て支援新制度による対象の6年生までの拡大の時期と計画、対象児童の増加への対策、青原小学校の放課後児童クラブの設計と完成時期、指導員や保護者の要望の反映を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">青原小学校敷地内の放課後児童クラブ<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">青原保育園で行っている学童保育の入所申し込み増に対応し、青原小学校の改築に合わせて敷地内に独立した放課後児童クラブを建設し、竣工と同時に運営を始める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>27%</span><span>触れた議員 3人／質問に立った議員 11人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子ども子育て支援事業計画</p><p class="qm"><a href="members/p0015.html#s-qs">板垣敬司</a><span>一般質問</span><span>平成27年第5回津和野町議会定例会</span></p><p class="qs">子ども子育て支援事業計画として、新たな社会福祉法人の設立時期と組織体制・資金・収支計画、民営化と町営のメリットとデメリット、学童保育の今後、子育て支援センターの移設と直地児童館の改修、ファミリーサポートセンター事業を質した。</p></li><li><p class="qt">保育園等の民営化協議</p><p class="qm"><a href="members/p0028.html#s-qs">御手洗剛</a><span>一般質問</span><span>平成27年第10回津和野町議会定例会</span></p><p class="qs">社会福祉法人つわの清流会への木部保育園と直地児童館の移管について、定員と園児確保の見込み、収支不足と一般財源負担の軽減額、職員の処遇改善と採用状況や身分、設立認可の時期と周知、学童保育の小学校への移行、町の財政支援の期間、非常勤理事体制での管理を質した。</p></li><li><p class="qt">行政と民間の役割分担</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成28年第3回津和野町議会定例会</span></p><p class="qs">新設の福祉法人つわの清流会が運営する保育園2園への町職員派遣の理由と期間、子育て支援センターを直地保育園内に、放課後児童クラブを木部里山保育園内に開設する理由を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの受け入れ拡大と青原放課後児童クラブの開設<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">制度改正に伴い、放課後児童クラブと学童保育の受け入れ学年を原則3年生から6年生までに拡大する。青原小学校の竣工に合わせて敷地内の青原放課後児童クラブの運営を始める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">移住と地方創生の具体策</p><p class="qm"><a href="members/p0026.html#s-qs">丁泰仁</a><span>一般質問</span><span>平成29年第2回津和野町議会定例会</span></p><p class="qs">地方創生の総合戦略の具体的施策について、雇用創出、子育て環境、医療・福祉の施策と成果を質し、社会動態の人口目標と実績の数値、雇用政策への自信、保育料の軽減が出産意欲に及ぼす影響を踏まえた児童クラブの負担軽減による自然動態への対応を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_population.html#topic-06">地方創生と総合戦略</a><a class="tag" href="topic_industry.html#topic-01">企業誘致と工業団地</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの全小学校区設置と定員拡大<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 3</span></span></span></p><p class="it-x">学童保育を平成27年度末で廃止することから、放課後児童クラブを全ての小学校区に設置する。畑迫地域には畑迫あじさい児童クラブが設置される。定員オーバーで受け入れが制限されていた日原ひまわりクラブは定員をふやす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>27%</span><span>触れた議員 3人／質問に立った議員 11人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">経済成長と子供の貧困</p><p class="qm"><a href="members/p0026.html#s-qs">丁泰仁</a><span>一般質問</span><span>平成29年第9回津和野町議会定例会</span></p><p class="qs">経済成長と子供の貧困について、就学援助制度の内容、受給児童数と割合を小中学校ごとに、他の生徒と同等に教育を享受できているか、幼児教育無償化での対象児童数と軽減額の児童クラブへの充当を質した。</p></li><li><p class="qt">児童福祉と児童クラブ</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>平成30年第2回津和野町議会定例会</span></p><p class="qs">放課後児童クラブの長期休み中の対応、保育園での支援職員の加配の現状、支援を要するグレーゾーンの子の判断と学校との連携、保育士の待遇や嘱託職員の労災保険について質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li><li><p class="qt">保育行政の課題</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成30年第2回津和野町議会定例会</span></p><p class="qs">保育園保護者会の要望書への回答が約半年遅れた理由と園児への危険の所見、児童クラブの民間委託後の保育士と施設の確保、一日でも利用すれば月額4,500円が生じる仕組みの弾力化、預かり時間の延長、保護者への説明会の時期、病児・病後児保育の環境整備と益田市の「ぞうさんのせなか」との連携を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>18%</span><span>触れた議員 2人／質問に立った議員 11人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">放課後児童クラブの委託</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">民間事業者へ委託された放課後児童クラブについて、畑迫あじさいクラブの委託料と民間見積もりの差、入札やプロポーザルをしなかった理由、利用料収入の帰属、支援員・補助員の配置人数と賃金の増額、研修、支援員不在期間と補助金の扱い、地域住民による運営の可否を質した。</p></li><li><p class="qt">放課後児童クラブの委託</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成30年第4回津和野町議会定例会</span></p><p class="qs">民間企業へ委託された放課後児童クラブについて、支援員や補助員の確保と待遇・研修の改善、5月まで支援員の不在が判明しなかった経緯と再発防止、町と企業の役割分担、町の運営へ戻すことを質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後児童クラブの民間委託<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">この4月より、町が直営で小学校ごとに設置している放課後児童クラブをシダックス株式会社に委託し、全国で展開しているノウハウを生かした民間ならではの充実したサービスを提供する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>18%</span><span>触れた議員 2人／質問に立った議員 11人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">放課後児童クラブの運営</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>令和元年第4回津和野町議会定例会</span></p><p class="qs">民間委託から1年となる放課後児童クラブの改善点と課題、休日の開所時間が保護者の出勤に間に合わない問題と8時前の預かりの責任、地元商店の利用促進、支援員の社会保険加入と研修を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li><li><p class="qt">こども医療費の財源</p><p class="qm"><a href="members/p0026.html#s-qs">丁泰仁</a><span>一般質問</span><span>令和元年第8回津和野町議会定例会</span></p><p class="qs">中学生までの医療費無償化に対する町の助成額、県の助成拡大で浮く財源の使途、高校までの無償化、幼児教育無償化の交付金の使途、放課後児童クラブの保護者負担の軽減を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-10">医療費の抑制</a></div></li><li><p class="qt">新型コロナ感染症対策</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">休校の根拠と決定過程、休校をやめ学校を再開すべきか、休校中の居場所・健康観察、保護者と教職員の現状、校庭開放や運動具の貸し出し、地域への情報提供、給食の職員の不安と納入業者への負担、放課後児童クラブの現状、国保資格証の周知、町内で感染者が出た場合の対策と入院施設、共存病院の医師確保と公的医療機関の役割、町独自の経済対策とイベント自粛の見通しを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-04">教員の確保と人事権</a><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="topic_welfare.html#topic-02">国民健康保険</a><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a><a class="tag" href="topic_industry.html#topic-05">物価高騰と経済対策</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">放課後子ども教室と子どもの居場所づくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">放課後子ども教室を通じて、ふるさとを肌で感じられる体験活動の充実を図るとともに、安全に活動できる居場所づくりや環境づくりに取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">コロナによる町内への影響</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和3年第6回津和野町議会定例会</span></p><p class="qs">ワクチン接種の状況、エッセンシャルワーカーの接種、圏域の病床確保、学校・保育園・放課後児童クラブの対応、町内経済の状況、町独自の支援策、感染情報の伝達と風評被害を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">学びの協働推進事業・放課後子ども教室<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">学校教育と連携・融合した学びの協働推進事業を引き続き行い、学校・家庭・地域の連携を強めて地域ぐるみの子育てと地域の教育力向上を図る。放課後子ども教室で体験活動の充実と安全な居場所づくりに取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04">
+<p class="yh"><b>令和4年度</b><span>10%</span><span>触れた議員 1人／質問に立った議員 10人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">放課後児童クラブの時間延長</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和4年第5回津和野町議会定例会</span></p><p class="qs">放課後児童クラブの利用時間を保育園の時間に合わせるなど延長の検討を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">学びの協働推進事業・放課後子ども教室など生涯学習の推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">0歳児からのひとづくりプログラムの核となる学びの協働推進事業に取り組み、学校・家庭・地域の連携を強めて地域ぐるみの子育てを推進する。放課後子ども教室で体験活動の充実と安全な居場所づくりを行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">学びの協働推進事業と放課後子ども教室・居場所づくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">0歳児からの人づくりプログラムのヨコの連携の核となる学びの協働推進事業に取り組み、地域ぐるみの子育てを推進する。放課後子ども教室や子どもの居場所づくり事業で体験活動の充実と安全な居場所づくりを行う。</p></li><li><p class="it-t">放課後児童クラブの開所時間延長<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和5年度より開所時間を延長し、平日は放課後から18時30分まで、長期休暇や土曜日等は7時半から18時30分までとして、朝夕をそれぞれ30分延長し共働き世帯の支援を充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">学びの協働推進事業と子どもの居場所づくり<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">0歳児からのひとづくりのヨコの連携の核として学びの協働推進事業に取り組み、つわの学びみらいと中学校が連携して総合学習プログラムを設計・実践する。放課後子ども教室や子どもの居場所づくり事業で非認知能力を育む体験活動を充実させる。</p></li><li><p class="it-t">放課後児童クラブの開所時間延長と対象拡充<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和5年度から放課後児童クラブの閉所時間と長期休業日の開所時間を30分延長しており、今後も働く子育て世帯を応援する。令和6年度からは育児休業中の家庭の児童も利用できるよう拡充する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-03"><h3>少子化対策と出生率</h3>
+<p class="terms">語: 少子化対策と出生率、少子化対策、合計特殊出生率、出生率、婚活、不妊治療、出産</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="少子化対策と出生率"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H18" aria-pressed="false" aria-label="H18 平成18年度 19%"><span class="yv" style="--h:100.0%"></span><span class="yl">H18</span></button><button type="button" class="ybtn" data-switch-key="H19" aria-pressed="false" aria-label="H19 平成19年度 6%"><span class="yv" style="--h:31.6%"></span><span class="yl">H19</span></button><button type="button" class="ybtn" data-switch-key="H20" aria-pressed="false" aria-label="H20 平成20年度 12%"><span class="yv" style="--h:63.2%"></span><span class="yl">H20</span></button><button type="button" class="ybtn" data-switch-key="H21" aria-pressed="false" aria-label="H21 平成21年度 6%"><span class="yv" style="--h:31.6%"></span><span class="yl">H21</span></button><button type="button" class="ybtn" data-switch-key="H22" aria-pressed="false" aria-label="H22 平成22年度 13%"><span class="yv" style="--h:68.4%"></span><span class="yl">H22</span></button><button type="button" class="ybtn" data-switch-key="H23" aria-pressed="false" aria-label="H23 平成23年度 7%"><span class="yv" style="--h:36.8%"></span><span class="yl">H23</span></button><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 7%"><span class="yv" style="--h:36.8%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 9%"><span class="yv" style="--h:47.4%"></span><span class="yl">H26</span></button><button type="button" class="ybtn pol" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 9%"><span class="yv" style="--h:47.4%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 18%"><span class="yv" style="--h:94.7%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 9%"><span class="yv" style="--h:47.4%"></span><span class="yl">H30</span></button><button type="button" class="ybtn pol" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 9%"><span class="yv" style="--h:47.4%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 10%"><span class="yv" style="--h:52.6%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="true" aria-label="R6 令和6年度 10%"><span class="yv" style="--h:52.6%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H18" hidden>
+<p class="yh"><b>平成18年度</b><span>19%</span><span>触れた議員 3人／質問に立った議員 16人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">少子化対策</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">子育て支援センターの正規職員配置と臨時職員の待遇改善、保育園給食への地元食材の使用と木部地区のモデル事業、日原周辺地域での夏休みからの学童保育の実施と要員確保を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li><li><p class="qt">出産育児一時金の支給方法</p><p class="qm"><a href="members/p0008.html#s-qs">原秀</a><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">出産貸付制度の利用状況と、出産育児一時金を保険者から医療機関へ直接支払う受取代理の方式に少子化対策として取り組む考えを質した。</p></li><li><p class="qt">少子化対策と医師確保</p><p class="qm"><a href="members/p0016.html#s-qs">村上英喜</a><span>一般質問</span><span>平成19年第2回津和野町議会定例会</span></p><p class="qs">施政方針の少子化対策について、若者が結婚後も町内に住む環境づくりや住宅建設の必要性を問い、少子化にもつながる医師不足について町長の医師獲得の秘策と自信のほどを質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="topic_administration.html#topic-13">総合計画と施政方針</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H19" hidden>
+<p class="yh"><b>平成19年度</b><span>6%</span><span>触れた議員 1人／質問に立った議員 16人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">定住対策の奨励制度</p><p class="qm"><a href="members/p0001.html#s-qs">村上義一</a><span>一般質問</span><span>平成19年第6回津和野町議会定例会</span></p><p class="qs">4月に施行した定住対策の奨励制度について、15歳から40歳の年齢制限の妥当性、女性の転入者を重視する対策、医師への年額50万円の少子化対策推進功労金を産む側の女性に向けること、都市部に窓口を設ける広域連携と総合振興計画での協議、各事業の対象人数を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_administration.html#topic-08">広域連携と圏域</a><a class="tag" href="topic_administration.html#topic-13">総合計画と施政方針</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H19#s-year">平成19年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">母子保健対策の充実<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">少子化へ対応するため、妊産婦・乳幼児の健康の維持増進を目的に、妊娠・出産・乳幼児期を通じて一貫した母子保健対策の充実に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H20" hidden>
+<p class="yh"><b>平成20年度</b><span>12%</span><span>触れた議員 2人／質問に立った議員 16人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">産科医師の確保と里帰り出産</p><p class="qm"><a href="members/p0011.html#s-qs">滝元三郎</a><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">益田赤十字病院の産科医不足による里帰り出産の休止を受け、益田圏域における医師の確保や里帰り出産の復活、分娩手当の創設を含めた今後の展望を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">新年度予算と少子化対策</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">地方交付税1兆円増額のうち町への配分額と使途、病院事業への特別交付税措置と公立病院改革ガイドラインの条件の有無、少子化対策や若者定住対策としての医療費助成や妊婦健診、住宅確保の位置づけを質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-10">医療費の抑制</a><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_administration.html#topic-11">地方交付税と地方分権</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H20#s-year">平成20年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">妊産婦健診の回数増加と母子保健対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">少子化への対応として、妊産婦健診の回数増加や乳幼児の健康の維持増進を目的に、妊娠・出産・乳幼児期を通じた一貫した母子保健対策を充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H21" hidden>
+<p class="yh"><b>平成21年度</b><span>6%</span><span>触れた議員 1人／質問に立った議員 17人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">少子化対策と子育て支援</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">吉賀町の例を挙げた中学校卒業までの子どもの医療費の無料化または段階的な一部助成、受給者の割合が増えている就学援助の年度途中の速やかな認定、制度の保護者への周知、集金の滞りなどがある家庭へ学校が制度を案内する指導を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-10">医療費の抑制</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H21#s-year">平成21年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">妊産婦健診回数の拡充<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">少子化に対応するため、妊産婦健診の回数を年5回から年14回に増やし、妊娠・出産・乳幼児期を通じた安心・安全な医療確保に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H22" hidden>
+<p class="yh"><b>平成22年度</b><span>13%</span><span>触れた議員 2人／質問に立った議員 15人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">出産・育児の環境</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成22年第4回津和野町議会定例会</span></p><p class="qs">次世代育成支援行動計画の策定と実施状況の把握・町民への周知、職員の育児休業等に関する条例案に関連した仕事と子育ての両立、国の3兆4,488億円の子育て関連予算に対応した町の取り組みを質した。</p></li><li><p class="qt">若者の定住対策</p><p class="qm"><a href="members/p0016.html#s-qs">村上英喜</a><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">定住対策として、町営住宅のない木部地区で長野地区の空き職員住宅を若者向けに改修する案、婚活への取り組み、カップルを誕生させた仲人への町独自の奨励金を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H22#s-year">平成22年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">妊産婦検診の回数拡大<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">妊産婦検診の回数を現在の年5回から年14回に増やし、妊娠・出産・乳幼児期を通じた安心・安全な医療確保に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H23" hidden>
+<p class="yh"><b>平成23年度</b><span>7%</span><span>触れた議員 1人／質問に立った議員 15人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">住民サービスの充実</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成23年第4回津和野町議会定例会</span></p><p class="qs">住民サービスとして、本庁舎と津和野庁舎のサービスの違いと津和野庁舎の文化的価値、町の医療対策と助産師などへの奨学金の拡大や山口などでの出産への助成、子供の遊び場、運動できる環境整備を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-05">庁舎の整備</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>7%</span><span>触れた議員 1人／質問に立った議員 15人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">若者定住促進奨励金制度</p><p class="qm"><a href="members/p0024.html#s-qs">小松洋司</a><span>一般質問</span><span>平成25年第3回津和野町議会定例会</span></p><p class="qs">若者定住促進奨励金制度の改革の検討状況を質し、制度を廃止するか、出産祝い金に改めて第1子から支給し保育料軽減も第1子から適用して子育てに優しいまちづくりへ方向転換することを提起した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H24#s-year">平成24年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">官民協働による結婚対策・少子化対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">結婚対策や少子化対策等について、官民協働による事業展開ができるよう取り組みを強化する。</p></li><li><p class="it-t">不妊治療助成制度の創設<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">新たに不妊治療に対する助成制度を設け、経済的な負担の軽減を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">定住奨励金制度の改革<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">より効果を発揮できる定住奨励金制度をめざして制度改革の検討を続ける。結婚対策、少子化対策等とあわせ、官民協働による事業展開の実現に努める。</p></li><li><p class="it-t">妊婦通院助成・一般不妊治療費等助成<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">母子保健対策として、妊婦通院助成と一般不妊治療費等助成事業を引き続き実施し、経済的な負担の軽減を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">定住施策と結婚対策</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>平成26年第4回津和野町議会定例会</span></p><p class="qs">定住施策として、町が主体となった空き家の改修と活用、ＩＴ関連事業者の進出や地域おこし協力隊など仕事の創出、はぴこ会と連携した婚活の広報と支援、高齢者や単身世帯の安否確認と町営住宅のランプ付きインターホンを質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a><a class="tag" href="topic_population.html#topic-04">空き家対策</a><a class="tag" href="topic_population.html#topic-05">地域おこし協力隊</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">母子保健の助成（妊婦通院・不妊治療・風しん予防接種）<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">妊婦通院助成、一般不妊治療費等助成、平成25年度から実施している風しん予防接種費の助成を引き続き行い、経済的な負担を軽減する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">結婚対策事業<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">婚活イベント等の開催への補助を実施する。県のボランティア「島根はっぴぃこーでぃねーたー」と連携し、結婚支援情報の発信など支援体制の充実を図る。</p></li><li><p class="it-t">津和野町まち・ひと・しごと総合戦略の策定<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 8</span></span></span></p><p class="it-x">まち・ひと・しごと創生法の成立を受け、国・県の総合戦略を勘案し、雇用の創出、新しい人の流れ、結婚・出産・子育ての支援、安心して暮らせるまちづくりを目指す「津和野町まち・ひと・しごと総合戦略」を策定する。</p></li><li><p class="it-t">母子保健の助成（妊婦通院・不妊治療・風疹予防接種）<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">妊婦通院助成、一般不妊治療費等助成、風疹予防接種費の助成を引き続き実施し、経済的負担の軽減を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">移住と地方創生の具体策</p><p class="qm"><a href="members/p0026.html#s-qs">丁泰仁</a><span>一般質問</span><span>平成29年第2回津和野町議会定例会</span></p><p class="qs">地方創生の総合戦略の具体的施策について、雇用創出、子育て環境、医療・福祉の施策と成果を質し、社会動態の人口目標と実績の数値、雇用政策への自信、保育料の軽減が出産意欲に及ぼす影響を踏まえた児童クラブの負担軽減による自然動態への対応を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_population.html#topic-06">地方創生と総合戦略</a><a class="tag" href="topic_industry.html#topic-01">企業誘致と工業団地</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">女性会議の設置<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">新年度に「女性会議」を設置し、女性の視点で妊娠・出産・子育て支援について検討いただき、安心して働き続けられる施策の展開につなげる。</p></li><li><p class="it-t">母子保健対策（妊婦通院・不妊治療・風疹予防接種の助成）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">妊婦通院助成、一般不妊治療費等助成及び風疹予防接種費の助成を引き続き実施し、子育て世代等の経済的な負担の軽減を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>18%</span><span>触れた議員 2人／質問に立った議員 11人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">津和野町総合戦略の検証</p><p class="qm"><a href="members/p0025.html#s-qs">草田吉丸</a><span>一般質問</span><span>平成29年第6回津和野町議会定例会</span></p><p class="qs">総合戦略と人口ビジョンの平成28年度の検証状況とスケジュール、社会増減の差の縮小状況と要因、ＵＩターン者の状況と意識調査の有無、若い世代の結婚・出産・子育ての取り組み、出会いの創出事業のカップル数、町女性会議との意見交換会の内容を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_population.html#topic-06">地方創生と総合戦略</a></div></li><li><p class="qt">子育て支援の充実</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成29年第6回津和野町議会定例会</span></p><p class="qs">津和野町の合計特殊出生率の推移、共働き・ひとり親・核家族の割合、町独自の支援策、病児・病後児預かりにファミリーサポートセンターを充てる現状、体調不良による一時預かり、まちづくり委員会の取り組みを質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-09">ひとり親家庭の支援</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">女性会議による子育て支援の検討<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">平成28年11月に設置した「女性会議」で、女性の視点から妊娠・出産・子育て支援について検討してもらい、安心して働き続けられる施策の展開につなげる。</p></li><li><p class="it-t">母子保健対策（医療費等助成）<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">妊婦通院助成、一般不妊治療費等助成及び風疹予防接種費の助成を引き続き実施し、子育て世代等の経済的な負担の軽減を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">津和野高校の生徒確保</p><p class="qm"><a href="members/p0019.html#s-qs">岡田克也</a><span>一般質問</span><span>平成30年第6回津和野町議会定例会</span></p><p class="qs">津和野高校への県外からの入学と居住環境の充実、東京事務所を活用した生徒の確保、町営寮の指定管理による運営、益田圏域3市町合同の婚活イベントなどの対策を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">特定不妊治療助成と産後健診<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">本年1月から実施している特定不妊治療の助成を引き続き行う。妊婦健康診査に加え、出産直後の産婦に対する産後健診を医療機関へ委託実施し、母親の悩みを聞いて心身の状態を把握し、産後鬱の予防に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て世代包括支援センター「来る未」<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">昨年10月に開設した子育て世代包括支援センター「来る未（くるみ）」により、妊娠・出産・子育て期の切れ目のない相談及び支援に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">健康づくりと切れ目のない子育て支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">ＡＩを利用した勧奨通知で各種検診の受診率向上に努める。子育て世帯包括支援センター来る未を中心に妊娠・出産・子育て期の切れ目のない支援を行い、新生児聴覚検査費用助成事業や産後母子デイケア事業に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">県予算と当町の施策</p><p class="qm"><a href="members/p0026.html#s-qs">丁泰仁</a><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">島根県2022年度当初予算を踏まえ、3回目接種の進捗、コロナ経済対策、人口減少対策の柱と結婚・出産・子育ての経済的支援、医療体制、空き家対策の実情を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-01">人口減少</a><a class="tag" href="topic_population.html#topic-04">空き家対策</a><a class="tag" href="topic_industry.html#topic-05">物価高騰と経済対策</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">健康づくりと子育て世代包括支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">AIを活用した勧奨通知で特定健診やがん検診等の受診率向上と健康増進を図り、健康づくり関係機関と連携して健康意識を高める。子育て世代包括支援センター来る未を中心に、産後母子デイケア事業等で妊娠・出産・子育て期の切れ目のない支援を実施する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>10%</span><span>触れた議員 1人／質問に立った議員 10人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">人口減少と少子化対策</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>令和4年第9回津和野町議会定例会</span></p><p class="qs">国勢調査から見える町の現状と予測、出生数と婚姻数の動向、新生活を始める世帯への補助制度の内容と利用数、不妊治療のための通院の旅費助成を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-01">人口減少</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">妊産婦・子どもの健康確保と子ども医療費無償化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">子育て世代包括支援センター来る未を中心に、産後母子デイケア事業等で妊娠・出産・子育て期の切れ目のない支援を実施する。満18歳に達した年度末までの子どもの医療費の無償化により、子育て家庭への支援の充実と定住促進につなげる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06">
+<p class="yh"><b>令和6年度</b><span>10%</span><span>触れた議員 1人／質問に立った議員 10人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">津和野町消滅回避対策</p><p class="qm"><a href="members/p0020.html#s-qs">米澤宕文</a><span>一般質問</span><span>令和6年第8回津和野町議会定例会</span></p><p class="qs">消滅可能性自治体からの脱却について、益田市・吉賀町の脱却要因の調査、合計特殊出生率を上げる対策、奈義町への職員派遣による行政視察、奈義町の対策を踏まえた町独自の策を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-04"><h3>子育ての経済的支援</h3>
+<p class="terms">語: 子育ての経済的支援、子育て支援、子育て支援策、子育て世帯、子ども医療費</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="子育ての経済的支援"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H18" aria-pressed="false" aria-label="H18 平成18年度 12%"><span class="yv" style="--h:26.7%"></span><span class="yl">H18</span></button><button type="button" class="ybtn" data-switch-key="H19" aria-pressed="false" aria-label="H19 平成19年度 6%"><span class="yv" style="--h:13.3%"></span><span class="yl">H19</span></button><button type="button" class="ybtn" data-switch-key="H20" aria-pressed="false" aria-label="H20 平成20年度 19%"><span class="yv" style="--h:42.2%"></span><span class="yl">H20</span></button><button type="button" class="ybtn" data-switch-key="H21" aria-pressed="false" aria-label="H21 平成21年度 24%"><span class="yv" style="--h:53.3%"></span><span class="yl">H21</span></button><button type="button" class="ybtn" data-switch-key="H22" aria-pressed="false" aria-label="H22 平成22年度 7%"><span class="yv" style="--h:15.6%"></span><span class="yl">H22</span></button><button type="button" class="ybtn pol" data-switch-key="H23" aria-pressed="false" aria-label="H23 平成23年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H23</span></button><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 7%"><span class="yv" style="--h:15.6%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 7%"><span class="yv" style="--h:15.6%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 27%"><span class="yv" style="--h:60.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 45%"><span class="yv" style="--h:100.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 27%"><span class="yv" style="--h:60.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 18%"><span class="yv" style="--h:40.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 9%"><span class="yv" style="--h:20.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 18%"><span class="yv" style="--h:40.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 9%"><span class="yv" style="--h:20.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="true" aria-label="R3 令和3年度 9%"><span class="yv" style="--h:20.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn pol" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H18" hidden>
+<p class="yh"><b>平成18年度</b><span>12%</span><span>触れた議員 2人／質問に立った議員 16人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">少子化対策</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成18年第4回津和野町議会定例会</span></p><p class="qs">子育て支援センターの正規職員配置と臨時職員の待遇改善、保育園給食への地元食材の使用と木部地区のモデル事業、日原周辺地域での夏休みからの学童保育の実施と要員確保を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li><li><p class="qt">19年度予算と交付税</p><p class="qm"><a href="members/p0011.html#s-qs">滝元三郎</a><span>一般質問</span><span>平成18年第8回津和野町議会定例会</span></p><p class="qs">19年度予算で重点的に配分する施策として定住対策や子育て支援・医療・福祉を取り上げる考え、新型交付税と地方交付税の見通し、国の予算原案への町長の受けとめ、頑張る地方応援プログラムへの取り組みを質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_administration.html#topic-11">地方交付税と地方分権</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H19" hidden>
+<p class="yh"><b>平成19年度</b><span>6%</span><span>触れた議員 1人／質問に立った議員 16人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て支援センターとこっころ</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成20年第2回津和野町議会定例会</span></p><p class="qs">子育て支援センターの開館時間、利用者の費用、町の予算、職員の人数と身分、今後の運営と、子育て応援パスポート「こっころ」の発行場所、交付状況、協賛店の数、町の予算と今後の取り組みを質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H19#s-year">平成19年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て支援センターの再編と機能強化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野子育てサポートセンターは現状を維持し、日原子育て支援センターは2カ所体制から利用率の高い青原分室に統合して機能を強化し、子育ての相談業務等を充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H20" hidden>
+<p class="yh"><b>平成20年度</b><span>19%</span><span>触れた議員 3人／質問に立った議員 16人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">情報公開と説明責任</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="qs">子育て支援センターの受託辞退が約2カ月知らされなかった事例を挙げ、情報公開と説明責任の線引きの基準、職員への研修と取り組む姿勢、まちづくり出前講座で苦情や要望が出た場合の対処、真に住民サイドに立つとは何かを、ホームページの「例規集」を「町条例」と表記する提案も含めて質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-02">情報公開とパブリックコメント</a></div></li><li><p class="qt">子育て支援センターのその後</p><p class="qm"><a href="members/p0006.html#s-qs">河田隆資</a><span>一般質問</span><span>平成20年第3回津和野町議会定例会</span></p><p class="qs">直地に移設した子育て支援センターについて、直地児童館からの活動報告の内容、旧子育て支援センターの利用者の処遇、自主的なサークル活動への支援の内容と他の団体との公平性を質した。</p></li><li><p class="qt">育児休暇の取得と啓発</p><p class="qm"><a href="members/p0011.html#s-qs">滝元三郎</a><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">子育て支援の観点から、町内及び町職員の育児休暇の取得状況、とりわけ男性の取得と、啓発活動の取り組みを質した。</p></li><li><p class="qt">校庭の芝生化</p><p class="qm"><a href="members/p0011.html#s-qs">滝元三郎</a><span>一般質問</span><span>平成21年第2回津和野町議会定例会</span></p><p class="qs">出雲市の大社小学校や安来市の社日小学校の先進事例と整備・管理の費用を挙げ、子育て支援の観点から校庭の芝生化をモデル的にでも検討するよう求めた。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H21" hidden>
+<p class="yh"><b>平成21年度</b><span>24%</span><span>触れた議員 4人／質問に立った議員 17人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">少子化対策と子育て支援</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">吉賀町の例を挙げた中学校卒業までの子どもの医療費の無料化または段階的な一部助成、受給者の割合が増えている就学援助の年度途中の速やかな認定、制度の保護者への周知、集金の滞りなどがある家庭へ学校が制度を案内する指導を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-10">医療費の抑制</a></div></li><li><p class="qt">子育て支援活動への補助</p><p class="qm"><a href="members/p0012.html#s-qs">道信俊昭</a><span>一般質問</span><span>平成21年第4回津和野町議会定例会</span></p><p class="qs">地域子育て支援拠点事業の活動への補助金の上限3万円の根拠と、子育て中の母親など現場の声を町がどの程度聞いているかを質した。</p></li><li><p class="qt">教育の充実</p><p class="qm"><a href="members/p0019.html#s-qs">岡田克也</a><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">藩校養老館の伝統を引いて教育に対する町長の思いと充実策を問い、ふるさと教育や学習支援ボランティアの推進に加え、農林業を担う若者を育てる教育環境と家庭の子育て支援の充実について質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-06">ふるさと教育</a><a class="tag" href="topic_agriculture.html#topic-04">林業と森林の管理</a></div></li><li><p class="qt">健康で安心なまちづくり</p><p class="qm"><a href="members/p0001.html#s-qs">村上義一</a><span>一般質問</span><span>平成21年第9回津和野町議会定例会</span></p><p class="qs">子育て支援センターと放課後児童クラブの現状と課題、高齢者福祉の今年度と来年度の事業、新型インフルエンザの感染予防の指導と肺炎ワクチン接種への助成、医師・看護師の確保と救急時の医療機関連携、地域医療協議会の構成と議決の要否を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="topic_welfare.html#topic-04">認知症と地域包括ケア</a><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H21#s-year">平成21年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て支援事業（直地児童館）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">昨年度から直地児童館に場所を移した子育て支援事業で、関係者や地域と連携して子育て家庭を支援する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H22" hidden>
+<p class="yh"><b>平成22年度</b><span>7%</span><span>触れた議員 1人／質問に立った議員 15人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て支援と保育園のあり方</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成22年第7回津和野町議会定例会</span></p><p class="qs">保育士が保育と子育て支援を兼ねる現状を改め、別の建物に正規職員を配置した子育て支援センターを設けることや、広場型支援センターとの違い、保育園のあり方の検討内容と統廃合の有無、保護者の要望調査を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H22#s-year">平成22年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て支援センターの機能強化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">津和野子育て支援センターと日原子育て支援センターの2カ所体制で機能を強化し、子育ての相談業務等を充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H23" hidden>
+<p class="yh"><b>平成23年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H23#s-year">平成23年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て支援センターの2カ所体制<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野子育て支援センターと日原子育て支援センターの2カ所体制を継続し、子育ての相談業務等を充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>7%</span><span>触れた議員 1人／質問に立った議員 15人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">生活保護基準の引き下げ</p><p class="qm"><a href="members/p0014.html#s-qs">竹内志津子</a><span>一般質問</span><span>平成25年第3回津和野町議会定例会</span></p><p class="qs">生活扶助費の段階的な引き下げが町民生活や就学援助費・最低賃金などに及ぼす影響と、子育て世帯への就学援助をはじめとする町独自の支援、最後のセーフティーネットを守るよう国への要望を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-07">生活保護と生活困窮</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H24#s-year">平成24年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て支援センター2カ所体制の継続<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野子育て支援センターと日原子育て支援センターの2カ所体制を継続し、子育ての相談業務等を充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>7%</span><span>触れた議員 1人／質問に立った議員 14人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子ども・子育て支援新制度</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成25年第4回津和野町議会定例会</span></p><p class="qs">子ども・子育て支援新制度に向け、認定こども園への移行や民間委託を含む統廃合の検討、福祉事務所と教育委員会の連携、森のようちえん的な保育と地域型小規模保育の認可基準、民営と町営の運営費の差を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-01">小中学校の統廃合と小規模校</a><a class="tag" href="topic_administration.html#topic-06">指定管理者制度と民間委託</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て支援センター2カ所体制の継続<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">津和野子育て支援センターと日原子育て支援センターの2カ所体制を継続し、子育ての相談業務等を充実させる。</p></li><li><p class="it-t">子ども・子育て支援事業計画の作成準備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">国の子ども・子育て支援新制度の施行に向け、平成26年度にかけて市町村の「子供・子育て支援事業計画」を作成することとなっている。国の方針に基づき、子育て家庭のニーズ調査等、計画作成の準備を進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>27%</span><span>触れた議員 3人／質問に立った議員 11人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て支援と保育園統合</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成26年第4回津和野町議会定例会</span></p><p class="qs">子育て支援として、子ども・子育て新システムの受け止めと保育基準の緩和への懸念、直地児童館を含む保育園統合の方針、不足する保育士の確保策と募集の改善、保護者や地域の思いを生かした統合計画の見直しを質した。</p></li><li><p class="qt">放課後児童クラブ</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成26年第7回津和野町議会定例会</span></p><p class="qs">放課後児童クラブとして、子ども・子育て支援新制度による対象の6年生までの拡大の時期と計画、対象児童の増加への対策、青原小学校の放課後児童クラブの設計と完成時期、指導員や保護者の要望の反映を質した。</p></li><li><p class="qt">子ども・子育て支援新制度</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成26年第10回津和野町議会定例会</span></p><p class="qs">新制度による来年度の町内の保育園体制、保育料・徴収方法・保育時間の変更、保護者への説明の時期、地域型保育へ移る保育園とそのメリット、保育の質の論議、保育士不足、民営化を含む保育園全体の計画を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">子育て世帯への特別奨励金</p><p class="qm"><a href="members/p0018.html#s-qs">後山幸次</a><span>一般質問</span><span>平成26年第10回津和野町議会定例会</span></p><p class="qs">町に住み自己資金で家を建てて多くの子供を育てる若い夫婦のため、子供5人以上の世帯に100万から300万円、7人以上の世帯に300万から500万円を支給する子育て特別奨励金制度の制定を提起した。</p></li><li><p class="qt">子育て世代の支援</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成27年第3回津和野町議会定例会</span></p><p class="qs">子育て支援として、産後の母親への精神的支援の充実と病後児保育、臨床心理士の相談機会の拡充、保育園の日曜開放によるしゃべり場、母親の声を吸い上げる仕組み、おむつ替えや授乳の場所とそのマップづくり、男性職員の育児休暇の取得状況を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">定住奨励金制度の廃止<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">子育て支援などに重点を置いた事業展開を進めるため、今年度の保育料の軽減とあわせて、定住奨励金制度を平成25年度をもって廃止する考えである。</p></li><li><p class="it-t">子ども・子育て支援の町独自計画の策定<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成27年4月の「子ども・子育て新制度」発足に向け、「津和野町子ども・子育て支援推進会議」を立ち上げ、子育て家庭のニーズ調査を行い、町独自の計画を平成26年度中に策定する。</p></li><li><p class="it-t">保育園の統廃合と畑迫保育園の改修<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 6</span></span></span></p><p class="it-x">保育園の統廃合計画を立て、畑迫保育園の改修と子育て支援センターの増築を計画している。統廃合は保護者や地元と十分に話し合い、理解を得た上で慎重に進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>45%</span><span>触れた議員 5人／質問に立った議員 11人</span><span>論点 6件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">木部・直地両園の民営化</p><p class="qm"><a href="members/p0028.html#s-qs">御手洗剛</a><span>一般質問</span><span>平成27年第5回津和野町議会定例会</span></p><p class="qs">木部保育園と直地児童館の民営化に向けた社会福祉法人設立準備会の進捗状況と法人運営の課題、子育て支援員制度の活用の協議、老朽化した施設の移設や統合後の旧木部中学校の活用の検討を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-04">公共施設マネジメント</a></div></li><li><p class="qt">子ども子育て支援事業計画</p><p class="qm"><a href="members/p0015.html#s-qs">板垣敬司</a><span>一般質問</span><span>平成27年第5回津和野町議会定例会</span></p><p class="qs">子ども子育て支援事業計画として、新たな社会福祉法人の設立時期と組織体制・資金・収支計画、民営化と町営のメリットとデメリット、学童保育の今後、子育て支援センターの移設と直地児童館の改修、ファミリーサポートセンター事業を質した。</p></li><li><p class="qt">まちづくりと子育て支援策</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成27年第5回津和野町議会定例会</span></p><p class="qs">現行の子育て支援策の効果と課題を踏まえ、家庭で子育てする人への一時預かりの無料化や託児の設置、ファミリーサポートセンター事業の運営体制、給付型奨学金の新設など高校生・大学生への財政支援を質した。</p></li><li><p class="qt">子育て支援の充実</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成28年第3回津和野町議会定例会</span></p><p class="qs">日原ひまわりクラブの定員増に伴う施設と指導員、ファミリー・サポート・センター事業の進捗と病児・病後児保育、子育て支援センターの運営と試食の再開、産後母子デイケア事業の導入を質した。</p></li><li><p class="qt">行政と民間の役割分担</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成28年第3回津和野町議会定例会</span></p><p class="qs">新設の福祉法人つわの清流会が運営する保育園2園への町職員派遣の理由と期間、子育て支援センターを直地保育園内に、放課後児童クラブを木部里山保育園内に開設する理由を質した。</p></li><li><p class="qt">総合戦略の取り組み</p><p class="qm"><a href="members/p0025.html#s-qs">草田吉丸</a><span>一般質問</span><span>平成28年第3回津和野町議会定例会</span></p><p class="qs">人口ビジョン達成へ向けた町長の決意、津和野町らしさ、子育て支援と雇用創出の新規・拡充事業、保育料の軽減、小さな拠点づくりと公民館の役割、財政計画、庁内体制、行政と住民の協働を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-05">地域の拠点施設</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_population.html#topic-06">地方創生と総合戦略</a><a class="tag" href="topic_industry.html#topic-01">企業誘致と工業団地</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て支援タクシー事業<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子育て世代の支援として、町外の産科や小児科を受診するためにタクシーを往復利用した際の運賃の一部を助成する。平成27年度は試験的に導入して需要を把握し、本格実施につなげる。</p></li><li><p class="it-t">子ども・子育て支援事業計画の推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">子ども・子育て新制度の本格施行に当たり、平成27年度から5カ年の「津和野町子ども・子育て支援事業計画」に基づいて各事業を計画的かつ効率的に推進する。</p></li><li><p class="it-t">畑迫保育園の改修とファミリーサポートセンター<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">老朽化した畑迫保育園の改修と、登録会員の相互協力で子育てを支援するファミリーサポートセンターの施設等により、ハード・ソフト両面で子育て支援策を充実させる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>27%</span><span>触れた議員 3人／質問に立った議員 11人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て支援策の充実</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成28年第4回津和野町議会定例会</span></p><p class="qs">まち・ひと・しごと総合戦略の「若い女性が住みたいまちづくり」に関し、ファミリーサポート事業と子育て支援員配置の状況と課題、研修に対する国の予算の枠、核家族への産前産後の人的支援策（益田市の産後デイサービスのような事業）、設置予定の女性会議の規模と内容を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-06">地方創生と総合戦略</a></div></li><li><p class="qt">観光行政の現状と対応</p><p class="qm"><a href="members/p0028.html#s-qs">御手洗剛</a><span>一般質問</span><span>平成28年第7回津和野町議会定例会</span></p><p class="qs">観光行政として、日本遺産センターの入館状況と名所旧跡への誘導、定点ガイド、文化財修復の優先順位、主要地方道萩津和野線の道路改良の要請、中座バイパス竣工に備えた対応、ＳＬ運行日の周遊バスや子育て世帯向けの遊びゾーンの設置を質した。</p><div class="tg"><a class="tag" href="topic_tourism.html#topic-03">文化財と日本遺産</a></div></li><li><p class="qt">就学援助など子育て支援</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成29年第2回津和野町議会定例会</span></p><p class="qs">子育て支援として、入学準備費用の国に倣った増額、入学前の支給、給食費の現物給付、申請の有無を全員が回答する方法の実施、ホームページへの掲載、子供の貧困率の調査、非婚のひとり親家庭への寡婦控除のみなし適用、眼鏡等の就学援助項目への追加を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-09">ひとり親家庭の支援</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">女性会議の設置<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">新年度に「女性会議」を設置し、女性の視点で妊娠・出産・子育て支援について検討いただき、安心して働き続けられる施策の展開につなげる。</p></li><li><p class="it-t">子ども・子育て支援事業計画の推進と地域での子育て支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">児童虐待を含め養育がうまくできない家庭の相談が増えていることを受け、関係機関との連携を強化し、地域で子育てを行うための支援を行う。平成27年度に策定した「津和野町子ども・子育て支援事業計画」に基づき、子供・子育てに関する事業を計画的かつ効率的に推進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>18%</span><span>触れた議員 2人／質問に立った議員 11人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て支援策と財源確保</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成29年第3回津和野町議会定例会</span></p><p class="qs">一時預かり保育の負担の見直し、ファミリーサポートセンターの利用状況と補償、公立と民営の補助の違い、日原保育所の改修補助、保育園の民営化、大学進学の給付制度の新設を質した。</p></li><li><p class="qt">子育て支援の充実</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成29年第6回津和野町議会定例会</span></p><p class="qs">津和野町の合計特殊出生率の推移、共働き・ひとり親・核家族の割合、町独自の支援策、病児・病後児預かりにファミリーサポートセンターを充てる現状、体調不良による一時預かり、まちづくり委員会の取り組みを質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-09">ひとり親家庭の支援</a></div></li><li><p class="qt">子育て世代包括支援センター</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成30年第2回津和野町議会定例会</span></p><p class="qs">子育て世代包括支援センターについて、経済的な支援の有無と、窓口にとどまらず子育て支援センターや病後児保育、産後デイケアを含めて一体的に運用する施設とする考えを質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">女性会議による子育て支援の検討<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">平成28年11月に設置した「女性会議」で、女性の視点から妊娠・出産・子育て支援について検討してもらい、安心して働き続けられる施策の展開につなげる。</p></li><li><p class="it-t">子ども・子育て支援計画の推進と保育施策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成27年度策定の「津和野町子ども・子育て支援計画」が5カ年計画の中間年にあたるため、必要に応じ内容を見直して各事業を推進する。保育の質の確保のため十分に支援し、国が新たに実施する保育料軽減措置に沿ってさらなる負担軽減にも取り組む。</p></li><li><p class="it-t">つわのファミリーサポートセンターの開設<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">子育て支援施策として準備してきたファミリーサポートセンターを、本年4月に「つわのファミリーサポートセンター」として開設し、子育て家庭の仕事と育児の両立を支援する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">保育無償化と子育て支援</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>平成30年第8回津和野町議会定例会</span></p><p class="qs">3歳以上の保育無償化による入園児数と町の財政負担の変化、給食費の実費徴収化に伴う保護者負担、待機児童と一時預かり、保育士確保策、子育て包括支援センターの利用状況を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て世代包括支援センターの設置<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子育て世代包括支援センターを新たに設置し、妊産婦及び乳幼児等が安心して健康な生活ができるよう、利用者目線に立ち、切れ目のない子育て支援に取り組む。</p></li><li><p class="it-t">津和野子育て支援センターの保育園運営法人への委託<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">直地保育園内で運営している津和野子育て支援センターを保育園運営法人に委託し、保育園と子育て支援センターが一体となった事業展開を行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>18%</span><span>触れた議員 2人／質問に立った議員 11人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">消費税増税と商品券</p><p class="qm"><a href="members/p0027.html#s-qs">寺戸昌子</a><span>一般質問</span><span>令和元年第8回津和野町議会定例会</span></p><p class="qs">消費税増税の町内への影響と、プレミアム商品券の購入対象者の割合・購入割合、子育て世帯や低所得者への活用、地域経済の下支え、申請促進の体制を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-07">生活保護と生活困窮</a><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">子育て支援</p><p class="qm"><a href="members/p0018.html#s-qs">後山幸次</a><span>一般質問</span><span>令和2年第2回津和野町議会定例会</span></p><p class="qs">県の子育て支援を踏まえ、津和野町独自の支援策として、子供の多い家庭への特別奨励金の制定と、ふるさと納税の寄附金を財源にすること、検討委員会の立ち上げを質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-12">ふるさと納税</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">児童福祉と子ども・子育て支援事業計画の策定<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成30年度から日原保育園内に病後児保育室を開設するなど子育て環境を整備している。平成32年度が子ども・子育て支援事業計画の改定年となるため、平成31年度は計画策定年として保護者アンケート等でニーズ把握に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">公共施設の総合管理計画</p><p class="qm"><a href="members/p0018.html#s-qs">後山幸次</a><span>一般質問</span><span>令和3年第3回津和野町議会定例会</span></p><p class="qs">公共施設等総合管理計画の約10％縮減目標の現状、維持費の財源、インフラの維持費と町民説明会による情報共有、医療・保健福祉・子育て支援施設の適正な整備と維持管理を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-04">公共施設マネジメント</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">健康づくりと切れ目のない子育て支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">ＡＩを利用した勧奨通知で各種検診の受診率向上に努める。子育て世帯包括支援センター来る未を中心に妊娠・出産・子育て期の切れ目のない支援を行い、新生児聴覚検査費用助成事業や産後母子デイケア事業に取り組む。</p></li><li><p class="it-t">児童福祉と子育て支援の充実（子ども家庭総合支援拠点・医療費無償化）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">令和2年4月に子ども家庭総合支援拠点を設置し、要保護児童対策地域協議会及び子育て世帯包括支援センター等と連携して妊娠期から社会的自立に至るまでの包括的、継続的支援を進める。副食費の補助事業継続と、医療費の無償化を満18歳に達した年度末までの子ども等に拡充し、子育て支援の充実と定住促進につなげる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03">
+<p class="yh"><b>令和3年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">県予算と当町の施策</p><p class="qm"><a href="members/p0026.html#s-qs">丁泰仁</a><span>一般質問</span><span>令和4年第3回津和野町議会定例会</span></p><p class="qs">島根県2022年度当初予算を踏まえ、3回目接種の進捗、コロナ経済対策、人口減少対策の柱と結婚・出産・子育ての経済的支援、医療体制、空き家対策の実情を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-01">人口減少</a><a class="tag" href="topic_population.html#topic-04">空き家対策</a><a class="tag" href="topic_industry.html#topic-05">物価高騰と経済対策</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て短期支援事業と包括的な子育て支援体制<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">令和4年度から子育て短期支援事業を開始し、子育て世帯のレスパイト支援により児童虐待の防止に努める。子ども家庭総合支援拠点、要保護児童対策地域協議会、子育て世代包括支援センター等が連携して、妊娠期から子どもの社会的自立に至るまで包括的・継続的な支援を進める。</p></li><li><p class="it-t">3歳未満児保育料の無料化と日原保育園の新園舎<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和2年度配置の幼児教育コーディネーターを各保育園に派遣して保育の質の向上を支援する。新たに令和4年度から3歳未満児の保育料を無料にして子育て世帯を応援する。日原保育園は令和4年5月に建築工事が完了し、6月以降に新園舎での保育を開始する予定。</p></li><li><p class="it-t">妊産婦・子どもの健康確保と子ども医療費無償化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">子育て世代包括支援センター来る未を中心に、産後母子デイケア事業等で妊娠・出産・子育て期の切れ目のない支援を実施する。満18歳に達した年度末までの子どもの医療費の無償化により、子育て家庭への支援の充実と定住促進につなげる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">こども家庭センターの設置と子育て世帯への訪問支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和5年度から子育て世帯包括支援センターと子ども家庭総合支援拠点を統合してこども家庭センターを設置し、妊娠期から子育て世帯まで一体的な相談支援体制を構築する。産前産後訪問サポート事業及び子育て世帯訪問支援事業を開始し、子育て短期支援事業のレスパイト支援を継続して児童虐待の防止に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">妊産婦への新たな少子化・子育て支援策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和6年度から、母子手帳交付前の産科初診に係る選定療養費の助成、15回目以降の妊婦一般健康診査と超音波検査の全額補助、通院費助成を行う。産後ケア事業では助産師が自宅に赴くアウトリーチ型を始める。産前・産後訪問サポート事業やファミリーサポートセンター事業も充実させる。</p></li><li><p class="it-t">子育て支援センターの新規開設<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和6年度から子育て支援センターを新たに2か所開設し、親子の交流促進や育児相談を実施して、子育ての孤立感・負担感の解消を図る。</p></li><li><p class="it-t">放課後児童クラブの開所時間延長と対象拡充<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和5年度から放課後児童クラブの閉所時間と長期休業日の開所時間を30分延長しており、今後も働く子育て世帯を応援する。令和6年度からは育児休業中の家庭の児童も利用できるよう拡充する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-05"><h3>子育て世代の相談支援</h3>
+<p class="terms">語: 子育て世代の相談支援、子育て世代包括支援センター、こども家庭センター、産後ケア</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="子育て世代の相談支援"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H18" aria-pressed="false" aria-label="H18 平成18年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H18</span></button><button type="button" class="ybtn" data-switch-key="H19" aria-pressed="false" aria-label="H19 平成19年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H19</span></button><button type="button" class="ybtn" data-switch-key="H20" aria-pressed="false" aria-label="H20 平成20年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H20</span></button><button type="button" class="ybtn" data-switch-key="H21" aria-pressed="false" aria-label="H21 平成21年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H21</span></button><button type="button" class="ybtn" data-switch-key="H22" aria-pressed="false" aria-label="H22 平成22年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H22</span></button><button type="button" class="ybtn" data-switch-key="H23" aria-pressed="false" aria-label="H23 平成23年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H23</span></button><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 9%"><span class="yv" style="--h:90.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn pol" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn pol" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="true" aria-label="R4 令和4年度 10%"><span class="yv" style="--h:100.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>9%</span><span>触れた議員 1人／質問に立った議員 11人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て世代包括支援センター</p><p class="qm"><a href="members/p0021.html#s-qs">京村まゆみ</a><span>一般質問</span><span>平成30年第2回津和野町議会定例会</span></p><p class="qs">子育て世代包括支援センターについて、経済的な支援の有無と、窓口にとどまらず子育て支援センターや病後児保育、産後デイケアを含めて一体的に運用する施設とする考えを質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て世代包括支援センターの設置<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子育て世代包括支援センターを新たに設置し、妊産婦及び乳幼児等が安心して健康な生活ができるよう、利用者目線に立ち、切れ目のない子育て支援に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て世代包括支援センター「来る未」<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">昨年10月に開設した子育て世代包括支援センター「来る未（くるみ）」により、妊娠・出産・子育て期の切れ目のない相談及び支援に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">健康づくりと子育て世代包括支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">AIを活用した勧奨通知で特定健診やがん検診等の受診率向上と健康増進を図り、健康づくり関係機関と連携して健康意識を高める。子育て世代包括支援センター来る未を中心に、産後母子デイケア事業等で妊娠・出産・子育て期の切れ目のない支援を実施する。</p></li><li><p class="it-t">児童福祉と子育て家庭への支援（医療費無償化・幼児教育コーディネーター）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子ども家庭総合支援拠点、要保護児童対策地域協議会、子育て世代包括支援センター等が連携し、妊娠期から子どもの社会的自立に至るまでの包括的・継続的な支援を進める。令和2年度から幼児教育コーディネーターを各保育園に派遣し、満18歳に達した年度末までの子どもの医療費無償化で子育て家庭への支援と定住促進につなげる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04">
+<p class="yh"><b>令和4年度</b><span>10%</span><span>触れた議員 1人／質問に立った議員 10人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">助産院開業への町の支援</p><p class="qm"><a href="members/p0030.html#s-qs">横山元志</a><span>一般質問</span><span>令和4年第9回津和野町議会定例会</span></p><p class="qs">吉賀町在住の助産師が町内での開業を断念した経緯を示し、産前産後ケアを担う助産院への協力体制、こども家庭センター設立後の再検討、Uターン希望の助産師への対応を質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">子育て短期支援事業と包括的な子育て支援体制<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">令和4年度から子育て短期支援事業を開始し、子育て世帯のレスパイト支援により児童虐待の防止に努める。子ども家庭総合支援拠点、要保護児童対策地域協議会、子育て世代包括支援センター等が連携して、妊娠期から子どもの社会的自立に至るまで包括的・継続的な支援を進める。</p></li><li><p class="it-t">妊産婦・子どもの健康確保と子ども医療費無償化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">子育て世代包括支援センター来る未を中心に、産後母子デイケア事業等で妊娠・出産・子育て期の切れ目のない支援を実施する。満18歳に達した年度末までの子どもの医療費の無償化により、子育て家庭への支援の充実と定住促進につなげる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">こども家庭センターの設置と子育て世帯への訪問支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和5年度から子育て世帯包括支援センターと子ども家庭総合支援拠点を統合してこども家庭センターを設置し、妊娠期から子育て世帯まで一体的な相談支援体制を構築する。産前産後訪問サポート事業及び子育て世帯訪問支援事業を開始し、子育て短期支援事業のレスパイト支援を継続して児童虐待の防止に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">こども家庭センターによる一体的な相談支援と家庭訪問<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">こども家庭センターで妊娠期から子育て世代まで一体的な相談支援体制を構築する。令和6年度から3歳児を対象に家庭訪問を実施し、集団健診で把握しきれない悩みや不安に対応して必要な支援につなげる。</p></li><li><p class="it-t">妊産婦への新たな少子化・子育て支援策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和6年度から、母子手帳交付前の産科初診に係る選定療養費の助成、15回目以降の妊婦一般健康診査と超音波検査の全額補助、通院費助成を行う。産後ケア事業では助産師が自宅に赴くアウトリーチ型を始める。産前・産後訪問サポート事業やファミリーサポートセンター事業も充実させる。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-06"><h3>子どもの貧困とヤングケアラー</h3>
+<p class="terms">語: 子どもの貧困とヤングケアラー、ヤングケアラー、生理用品、フードバンク</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<div class="switch" data-switch="子どもの貧困とヤングケアラー"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H18" aria-pressed="false" aria-label="H18 平成18年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H18</span></button><button type="button" class="ybtn" data-switch-key="H19" aria-pressed="false" aria-label="H19 平成19年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H19</span></button><button type="button" class="ybtn" data-switch-key="H20" aria-pressed="false" aria-label="H20 平成20年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H20</span></button><button type="button" class="ybtn" data-switch-key="H21" aria-pressed="false" aria-label="H21 平成21年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H21</span></button><button type="button" class="ybtn" data-switch-key="H22" aria-pressed="false" aria-label="H22 平成22年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H22</span></button><button type="button" class="ybtn" data-switch-key="H23" aria-pressed="false" aria-label="H23 平成23年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H23</span></button><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="true" aria-label="R3 令和3年度 18%"><span class="yv" style="--h:100.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="R03">
+<p class="yh"><b>令和3年度</b><span>18%</span><span>触れた議員 2人／質問に立った議員 11人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">コロナ対応と通信環境</p><p class="qm"><a href="members/p0022.html#s-qs">三浦英治</a><span>一般質問</span><span>令和3年第8回津和野町議会定例会</span></p><p class="qs">新型コロナ感染症について、年代別の接種率と12歳以下や津和野高校生以外の高校生への接種、生理の貧困への支援と生理用品の無料配布、病院や福祉施設・斎場の通信状況とオンライン面会を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-13">高校の魅力化と存続</a><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li><li><p class="qt">学校の生理用品と性教育</p><p class="qm"><a href="members/p0023.html#s-qs">川田剛</a><span>一般質問</span><span>令和3年第11回津和野町議会定例会</span></p><p class="qs">学校や役場など公共施設への生理用品の配置と、性教育の充実について、町長と教育長の所見を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-04">公共施設マネジメント</a></div></li></ul><button type="button" class="more" hidden></button>
+</div></div>
+</div>
+</section>
+</section>
+
+<section class="sec count" id="s-count"><h2>このページの数え方</h2><dl><dt>割合と論点の件数</dt><dd>割合は、触れた議員／その年度に質問に立った議員です。同じ議員が同じ年度に何度触れても1人と数えます。論点の件数は、この話題が割り当てられた論点の数で、1人が複数の論点で触れる事が有ります。</dd><dt>色分けの線</dt><dd>触れた議員が質問に立った議員の25%以上の年度を濃い色、10%以上を薄い色にしています。割合は整数に丸めて示し、色の濃さは丸める前の値で決めています。</dd><dt>話題の割り当て</dt><dd>論点の題と要約に、上の「語」が含まれるかどうかで機械的に割り当てています。長い語を先に当てる事等、数え方の全体は話題の入口の「<a href="topics.html#s-count">このページの数え方</a>」に有ります。</dd><dt>施政方針の事業と印</dt><dd>施政方針・所信表明に掲げた事業の内、事業の名前と要約にこの話題の語が含まれる物を、掲げた年度に出しています。「議会が先に問うた」「行政が自ら掲げた」「掲げた後に質問された」の印の数え方は、施政方針と議会の動きの「<a href="policy_speech.html#s-count">このページの数え方</a>」と同じです。前後関係を示す物で、因果を示す物ではありません。</dd><dt>年度の途中</dt><dd>最初の年度は後の年度より、最新の年度はそれまでの年度より、会議の数が少ない物に「途中」の印を付けています。</dd><dt>会議録の範囲</dt><dd>数えているのは、会議録の有る期間の質問です。会議録の対象期間は「<a href="about.html#s-src">このレポートについて › 出典</a>」の表に在ります。範囲の断りを含む限界は、同じページの「限界」に纏めています。</dd><dt>年度</dt><dd>年度は4月から翌年3月までです。</dd><dt>期</dt><dd>期の範囲と定義は「<a href="about.html#s-ki">このレポートについて › 期の定義</a>」に在ります。</dd></dl></section>
+</main>
+<footer class="foot">
+<p>v9.11.0</p>
+<p>津和野町議会レポート — 車座プロジェクト ／ <a href="about.html">このレポートについて</a></p>
+<p>本レポートは会議録データの分類・集計結果です。分析的な判断は含まれていません。</p>
+<p><a href="https://github.com/yakumo-factory/kurumaza-pages/issues" target="_blank" rel="noopener">ご意見・ご感想はこちら</a></p>
+</footer>
+</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  /* Maps keyed by attribute values have no prototype, so a key such as "constructor"
+     never resolves to an inherited member. */
+  function dict() { return Object.create(null); }
+  var MORE_FIRST = dict();
+  MORE_FIRST.summary = 5;
+  MORE_FIRST.line = 10;
+  var seq = 0;
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function newId(prefix) {
+    var id;
+    do { seq += 1; id = prefix + seq; } while (doc.getElementById(id));
+    return id;
+  }
+  function idOf(el, prefix) { if (!el.id) { el.id = newId(prefix); } return el.id; }
+  /* Operators and panes belong to the nearest enclosing scope only (nesting). */
+  function scopeOf(el) { return el.closest("[data-switch]"); }
+  function own(scope, selector) {
+    return Array.prototype.filter.call(scope.querySelectorAll(selector), function (el) {
+      return scopeOf(el) === scope;
+    });
+  }
+  function keyOf(el) { return el.getAttribute("data-switch-key"); }
+  function isTab(el) { return el.getAttribute("role") === "tab"; }
+  function setOn(op, on) {
+    if (op.hasAttribute("aria-selected")) { op.setAttribute("aria-selected", on ? "true" : "false"); }
+    if (op.hasAttribute("aria-pressed")) { op.setAttribute("aria-pressed", on ? "true" : "false"); }
+    if (isTab(op)) { op.tabIndex = on ? 0 : -1; }
+  }
+  function isOn(op) {
+    return op.getAttribute("aria-selected") === "true" || op.getAttribute("aria-pressed") === "true";
+  }
+  /* Scroll only the operator's own strip sideways, so loading never moves the page (3.9). */
+  function nudge(op) {
+    var strip = op.parentElement;
+    if (!strip || strip.scrollWidth <= strip.clientWidth) { return; }
+    var s = strip.getBoundingClientRect();
+    var r = op.getBoundingClientRect();
+    if (r.left < s.left) { strip.scrollLeft -= s.left - r.left; }
+    else if (r.right > s.right) { strip.scrollLeft += r.right - s.right; }
+  }
+
+  /* ---- switch: pick one operator, show its pane, in its scope (3.6, 3.9) ---- */
+  function pick(op, focus) {
+    var scope = scopeOf(op);
+    if (!scope) { return; }
+    var key = keyOf(op);
+    each(own(scope, "[data-switch-key]"), function (o) { setOn(o, keyOf(o) === key); });
+    each(own(scope, "[data-switch-pane]"), function (p) {
+      p.hidden = p.getAttribute("data-switch-pane") !== key;
+    });
+    if (focus) { op.focus(); }
+    op.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  each(doc.querySelectorAll("[data-switch]"), function (scope) {
+    var panes = dict();
+    each(own(scope, "[data-switch-pane]"), function (p) { panes[p.getAttribute("data-switch-pane")] = p; });
+    each(own(scope, "[data-switch-key]"), function (op) {
+      var pane = panes[keyOf(op)];
+      if (pane) { op.setAttribute("aria-controls", idOf(pane, "v9-pane-")); }
+      if (isTab(op)) {
+        op.tabIndex = isOn(op) ? 0 : -1;
+        if (pane) {
+          pane.setAttribute("role", "tabpanel");
+          pane.setAttribute("aria-labelledby", idOf(op, "v9-tab-"));
+        }
+      }
+      if (isOn(op)) { nudge(op); }
+    });
+  });
+
+  doc.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!(target instanceof Element)) { return; }
+    var op = target.closest("[data-switch-key]");
+    if (op) { pick(op, false); return; }
+    var row = target.closest("[data-pick-row]");
+    if (row && !target.closest("a, button, input, select, textarea, summary, label")) {
+      var rowOp = row.querySelector("[data-switch-key]");
+      if (rowOp) { pick(rowOp, true); }
+    }
+  });
+
+  /* ---- tabs: left / right arrows (Home / End) move the choice and the focus (2.10) ---- */
+  doc.addEventListener("keydown", function (ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) { return; }
+    var tab = ev.target instanceof Element ? ev.target.closest("[role=tab][data-switch-key]") : null;
+    if (!tab) { return; }
+    var list = tab.closest("[role=tablist]");
+    if (!list) { return; }
+    var tabs = Array.prototype.filter.call(list.querySelectorAll("[role=tab][data-switch-key]"), function (t) {
+      return t.closest("[role=tablist]") === list;
+    });
+    var at = tabs.indexOf(tab);
+    var to = -1;
+    if (ev.key === "ArrowRight") { to = (at + 1) % tabs.length; }
+    else if (ev.key === "ArrowLeft") { to = (at - 1 + tabs.length) % tabs.length; }
+    else if (ev.key === "Home") { to = 0; }
+    else if (ev.key === "End") { to = tabs.length - 1; }
+    if (to < 0) { return; }
+    ev.preventDefault();
+    pick(tabs[to], true);
+  });
+
+  /* ---- 「残り○件」: first 5 / 10 items, the button shows all and back (3.10) ---- */
+  each(doc.querySelectorAll("[data-more]"), function (list) {
+    var first = MORE_FIRST[list.getAttribute("data-more")];
+    var button = list.nextElementSibling;
+    if (!first || !button || !button.classList.contains("more")) { return; }
+    var items = Array.prototype.filter.call(list.children, function (el) { return el.tagName === "LI"; });
+    var rest = items.length - first;
+    if (rest <= 0) { return; }
+    var open = false;
+    function apply() {
+      each(items, function (li, i) { li.hidden = !open && i >= first; });
+      button.textContent = open ? "最初の" + first + "件だけにする" : "残り" + rest + "件を表示";
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    button.setAttribute("aria-controls", idOf(list, "v9-more-"));
+    button.addEventListener("click", function () { open = !open; apply(); });
+    apply();
+    button.hidden = false;
+  });
+
+  /* ---- phone menu: .menu toggles .side.open with aria-expanded (2.8). At phone width the
+     closed sidebar is only moved off screen, so it is made inert: out of the tab order and
+     away from assistive tech until opened (2.10). Without JS nothing is inert. ---- */
+  var side = doc.getElementById("side");
+  var menu = doc.querySelector(".crumb .menu");
+  var phone = window.matchMedia ? window.matchMedia("(max-width:640px)") : null;
+  function sync() {
+    if (!side) { return; }
+    side.inert = !!(phone && phone.matches) && !side.classList.contains("open");
+  }
+  /* A sidebar that is the URL's target is shown by CSS (.side:target, the no-JS way in).
+     Closing it drops the target without moving the page, so it never stays shown but inert. */
+  function untarget() {
+    if (!side.matches(":target")) { return; }
+    var x = window.scrollX, y = window.scrollY;
+    location.replace("#");
+    window.scrollTo(x, y);
+  }
+  function setMenu(opened) {
+    if (!side || !menu) { return; }
+    side.classList.toggle("open", opened);
+    menu.setAttribute("aria-expanded", opened ? "true" : "false");
+    if (!opened) { untarget(); }
+    sync();
+  }
+  if (side && menu) {
+    sync();
+    /* The script runs before the target is applied, so read the URL's fragment. */
+    if (location.hash === "#side") { setMenu(true); }
+    if (phone) {
+      if (phone.addEventListener) { phone.addEventListener("change", sync); }
+      else if (phone.addListener) { phone.addListener(sync); }
+    }
+    menu.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var opening = !side.classList.contains("open");
+      setMenu(opening);
+      if (opening) {
+        var first = side.querySelector("a[href]");
+        if (first) { first.focus(); }
+      }
+    });
+    doc.addEventListener("click", function (ev) {
+      if (side.classList.contains("open") && !side.contains(ev.target)) { setMenu(false); }
+    });
+    doc.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && side.classList.contains("open")) { setMenu(false); menu.focus(); }
+    });
+    each(side.querySelectorAll("a[href]"), function (a) {
+      a.addEventListener("click", function () { setMenu(false); });
+    });
+  }
+
+  /* ---- section TOC: mark the section in view, as the legacy shell does ---- */
+  var tocLinks = side ? side.querySelectorAll('.toc a[href^="#"]') : [];
+  var linkById = dict();
+  var sections = [];
+  function mark(link) {
+    each(tocLinks, function (a) { a.removeAttribute("aria-current"); });
+    link.setAttribute("aria-current", "location");
+  }
+  each(tocLinks, function (a) {
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var section = doc.getElementById(id);
+    if (!section) { return; }
+    linkById[id] = a;
+    sections.push(section);
+    a.addEventListener("click", function () { mark(a); });
+  });
+  if ("IntersectionObserver" in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      each(entries, function (en) {
+        if (en.isIntersecting && linkById[en.target.id]) { mark(linkById[en.target.id]); }
+      });
+    }, { rootMargin: "0px 0px -68% 0px", threshold: 0 });
+    each(sections, function (s) { spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
