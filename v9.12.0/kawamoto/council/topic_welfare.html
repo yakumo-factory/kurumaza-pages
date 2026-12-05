@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ja" data-shell="v9">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医療・介護・福祉 — 川本町議会レポート</title>
+<style>
+/* spacing-exceptions: 0 1px 2px 3px 5px 6px 7px 9px 10px 26px 34px */
+/* reason: every value above is kept from the mock (docs/mocks/v9/v9.css) so the look does not change. */
+/* v9 style layer of the council report (canonical; the mock is now a record of decisions).
+   Fixed layout: b (tinted page + left-ruled headings, white boxes only for data), body text capped at 45em, white page.
+   Raw colors live only in the :root token definitions below; everything else uses var(--*).
+   A dark scheme would swap the :root values only; no dark color-scheme media block is kept here.
+   Component CSS (tables, switches, question lists, cards, ...) is appended by the component tasks. */
+:root{
+  /* colors */
+  --bg:#ffffff; --surface:#ffffff; --side:#f7f8fa;
+  --ink:#1c1e26; --ink-soft:#4d5263; --ink-faint:#656a7e; --zero:#8a8fa3; --rest:#c3c6cf; --rest-soft:#eceef1;
+  --line:#e2e4ea; --line-soft:#eef0f4;
+  --accent:#3a4a8c; --accent-ink:#2c3a70; --accent-soft:#eceff8;
+  --a2:#6b76b0; --a3:#a9b0d3; --a4:#d5d9ec; --a5:#eceef7;
+  --on-accent:#ffffff; /* text on an --accent fill */
+  /* shadows (the mock's raw rgba() values, moved into tokens) */
+  --shadow-card:0 1px 2px rgba(28,30,38,.04),0 8px 24px -18px rgba(28,30,38,.25);
+  --shadow-hover:0 6px 18px -12px rgba(58,74,140,.5);
+  --shadow-overlay:0 0 40px rgba(0,0,0,.2);
+  /* per-person colors: the --accent hue (228deg, saturation 41%) at HSL lightness 17/28/39/50/61/72%,
+     dark to light; --person-3 is --accent itself. CIE L* steps are about 9-13 apart. */
+  --person-1:#19203d; --person-2:#2a3564; --person-3:#3a4a8c; --person-4:#4a5fb4; --person-5:#7282c4; --person-6:#99a5d5;
+  /* spacing steps */
+  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:40px; --sp7:64px;
+  --radius:8px;
+  --cap:45em; /* body text cap (45 characters) */
+  --fs:15px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{ background:var(--bg); color:var(--ink); font-size:var(--fs); line-height:1.75;
+  font-family:"Yu Gothic UI","Yu Gothic","游ゴシック","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  font-feature-settings:"palt"; -webkit-text-size-adjust:100%; }
+a{ color:var(--accent); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.scroll:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.ic{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+/* ---- shell: sidebar ---- */
+.shell{ display:flex; min-height:100vh; }
+.side{ width:252px; flex:none; background:var(--side); border-right:1px solid var(--line); padding:var(--sp4) var(--sp3);
+  position:sticky; top:0; height:100vh; overflow-y:auto; font-size:14px; }
+.side .back{ display:flex; gap:var(--sp2); align-items:center; color:var(--ink-faint); text-decoration:none; font-size:12.5px; padding:var(--sp1) var(--sp2); }
+.side .rep{ margin:var(--sp2) 0 var(--sp4); padding:var(--sp2) var(--sp3); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); font-weight:700; display:flex; gap:var(--sp2); align-items:center; }
+.side .grp{ margin-top:var(--sp4); }
+.side .gh{ font-size:11.5px; color:var(--ink-faint); letter-spacing:.06em; padding:0 var(--sp2) var(--sp1); }
+.side a.it{ display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); border-radius:6px; color:var(--ink-soft); text-decoration:none; }
+.side a.it:hover{ background:var(--accent-soft); color:var(--accent-ink); }
+.side a.it[aria-current]{ background:var(--accent-soft); color:var(--accent-ink); font-weight:700; }
+.side details > summary{ list-style:none; cursor:pointer; display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); color:var(--ink-soft); border-radius:6px; }
+.side details > summary::-webkit-details-marker{ display:none; }
+.side details > summary::after{ content:""; margin-left:auto; border:4px solid transparent; border-left-color:var(--ink-faint); transform:translateX(2px); transition:transform .15s; }
+.side details[open] > summary::after{ transform:rotate(90deg) translateX(2px); }
+.side .sub{ padding-left:26px; }
+.side .sub a.it{ padding:var(--sp1) var(--sp2); font-size:13.5px; }
+.side .toc{ margin:2px 0 var(--sp2) 34px; border-left:1px solid var(--line); }
+.side .toc a{ display:block; padding:3px var(--sp3); font-size:12.5px; color:var(--ink-faint); text-decoration:none; }
+.side .toc a:hover{ color:var(--accent-ink); }
+/* the section in view, marked by the shell script (not in the mock) */
+.side .toc a[aria-current]{ color:var(--accent-ink); font-weight:700; box-shadow:inset 2px 0 0 var(--accent); }
+/* report switch: the legacy cross-nav block sits in .rep under the report name */
+.side .rep{ flex-wrap:wrap; }
+.side .rep a.rep-link{ display:flex; gap:var(--sp2); align-items:center; flex:1 1 auto; color:inherit; text-decoration:none; }
+.side .rep a.rep-link:hover,.side .rep a.rep-link[aria-current]{ color:var(--accent-ink); }
+.side .rep .cross-nav{ flex-basis:100%; font-weight:400; font-size:12.5px; }
+.side .cross-nav-inner{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp2); }
+.side .cross-nav a{ color:var(--accent); text-decoration:none; }
+.side .cross-nav-sep{ color:var(--line); }
+
+/* ---- shell: breadcrumb and page frame ---- */
+.main{ flex:1; min-width:0; }
+.crumb{ font-size:12.5px; color:var(--ink-faint); padding:var(--sp3) var(--sp6); border-bottom:1px solid var(--line-soft); background:var(--bg); }
+.crumb b{ color:var(--ink); font-weight:600; }
+.page{ max-width:1080px; padding:var(--sp6) var(--sp6) var(--sp7); }
+.menu{ display:none; }
+
+/* ---- page head: kicker, title, lead (the how-to box is a component) ---- */
+.kicker{ display:inline-block; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; margin-bottom:var(--sp2); }
+h1{ font-size:28px; line-height:1.35; margin:0 0 var(--sp3); letter-spacing:.02em; }
+.lead{ max-width:var(--cap); color:var(--ink-soft); margin:0 0 var(--sp5); }
+
+/* ---- sections: layout b (tinted page + left-ruled heading; white box only for data) ---- */
+/* --measure is the wrap width of body text in a section: the cap by default;
+   .sec.fit follows the section (= table) width and still stops at the cap. */
+.sec{ --measure:var(--cap); margin:0 0 var(--sp7); }
+.sec.fit{ --measure:min(var(--cap), 100%); }
+.sec > h2{ font-size:20px; line-height:1.4; margin:0 0 var(--sp3); border-left:4px solid var(--accent); padding-left:var(--sp3); }
+.sec h3{ font-size:17px; margin:var(--sp6) 0 var(--sp2); }
+.sec h4.sub{ font-size:14px; margin:var(--sp4) 0 var(--sp2); color:var(--ink-soft); }
+.prose{ max-width:var(--measure, var(--cap)); margin:0 0 var(--sp4); color:var(--ink-soft); }
+.meta{ max-width:var(--measure, var(--cap)); font-size:13px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.terms{ max-width:var(--measure, var(--cap)); font-size:12.5px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.data{ margin:0 0 var(--sp4); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp4);
+  box-shadow:var(--shadow-card); }
+
+/* ---- footer (tinted) ---- */
+.foot{ border-top:1px solid var(--line); padding:var(--sp5) var(--sp6); font-size:12.5px; color:var(--ink-faint); background:var(--side); }
+.foot a{ color:var(--accent); }
+.foot p{ margin:0; }
+.foot p + p{ margin-top:var(--sp1); }
+/* the one <noscript> note of the shell (requirement 3.8) */
+.noscript{ margin:0; padding:var(--sp2) var(--sp6); font-size:12.5px; background:var(--accent-soft); color:var(--accent-ink); }
+
+/* ---- mobile: sidebar becomes an overlay menu, body is one column ---- */
+@media (max-width:640px){
+  .side{ position:fixed; left:0; top:0; z-index:40; transform:translateX(-100%); transition:transform .2s; box-shadow:var(--shadow-overlay); }
+  .side.open{ transform:none; }
+  .side:target{ transform:none; }
+  .menu{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; margin-right:var(--sp2); border:1px solid var(--line); border-radius:8px; background:var(--surface); vertical-align:middle; }
+  .crumb{ padding:var(--sp2) var(--sp4); position:sticky; top:0; z-index:30; }
+  .page{ padding:var(--sp5) var(--sp4) var(--sp6); }
+  h1{ font-size:23px; }
+  .data{ padding:var(--sp3); }
+  .foot{ padding:var(--sp4); }
+  .noscript{ padding:var(--sp2) var(--sp4); }
+}
+
+/* ---- components (4.1): how-to box, counting section, tag, link rows, stacked band, policy marks ---- */
+/* how-to box: the mock's list indent of 1.2em is put on the --sp4 step (16px at 14px text vs 16.8px). */
+.howto{ max-width:var(--cap); border-left:3px solid var(--a3); background:var(--accent-soft); padding:var(--sp3) var(--sp4); border-radius:0 var(--radius) var(--radius) 0; margin:0 0 var(--sp6); font-size:14px; }
+.howto h2{ all:unset; display:block; font-weight:700; font-size:13px; color:var(--accent-ink); margin-bottom:var(--sp1); }
+.howto ul{ margin:0; padding-left:var(--sp4); }
+.howto li{ margin:2px 0; }
+.count{ font-size:14px; }
+.count dl{ margin:0; max-width:var(--cap); }
+.count dt{ font-weight:700; margin-top:var(--sp3); }
+.count dd{ margin:var(--sp1) 0 0; color:var(--ink-soft); }
+/* small tag: one part, four variants (legacy tag / ab / sk / rtag) */
+.tag{ display:inline-block; font-size:12px; line-height:1.6; padding:0 9px; border-radius:999px; border:1px solid var(--a4); background:var(--accent-soft); color:var(--accent-ink); }
+.tag.rest{ border-color:var(--line); background:var(--line-soft); color:var(--ink-faint); }
+.tag.role{ background:var(--surface); }
+.tag.out{ border-color:var(--line); background:var(--line-soft); color:var(--ink-soft); }
+/* link rows: page name + one-line description + arrow, ruled rows (not cards) */
+.llist{ list-style:none; margin:var(--sp2) 0 0; padding:0; max-width:var(--cap); border-top:1px solid var(--line); }
+.llist li{ border-bottom:1px solid var(--line); }
+.lrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--sp3); padding:var(--sp3) var(--sp2); text-decoration:none; color:var(--ink); }
+.lrow:hover{ background:var(--accent-soft); }
+.lrow .lt{ display:flex; gap:var(--sp2); align-items:center; font-weight:700; color:var(--accent-ink); }
+.lrow:hover .lt{ text-decoration:underline; text-underline-offset:3px; }
+.lrow .lt .ic{ color:var(--accent); }
+.lrow .ld{ grid-column:1; font-size:13px; color:var(--ink-soft); }
+.lrow .ar{ grid-column:2; grid-row:1 / span 2; align-self:center; color:var(--accent); }
+/* stacked band: tones 1-5 run dark to light; a legend may reuse the same tone classes */
+.stack{ display:flex; height:16px; border-radius:2px; overflow:hidden; }
+.stack .seg{ width:var(--w); }
+.stack .t1, .stacklegend .t1{ background:var(--accent-ink); }
+.stack .t2, .stacklegend .t2{ background:var(--accent); }
+.stack .t3, .stacklegend .t3{ background:var(--a2); }
+.stack .t4, .stacklegend .t4{ background:var(--a3); }
+.stack .t5, .stacklegend .t5{ background:var(--a4); }
+.stacklegend{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp4); font-size:12.5px; color:var(--ink-soft); margin:var(--sp3) 0 0; }
+.stacklegend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+/* policy marks: fixed-width columns so the marks line up across items */
+.pmarks{ display:inline-grid; grid-template-columns:8.6em 8.2em; column-gap:var(--sp3); align-items:baseline; }
+.pmark{ font-size:11.5px; padding:0 var(--sp2); border-radius:999px; line-height:1.7; white-space:nowrap; text-align:center; }
+.pmark.council{ background:var(--accent); color:var(--on-accent); }
+.pmark.executive{ background:var(--a3); color:var(--ink); }
+.pmark.after{ border:1px solid var(--a2); color:var(--accent-ink); }
+.pmark.none{ border:1px dashed var(--a3); color:var(--ink-faint); }
+
+/* ---- components (4.2): table + scale bar, heat cells, number cells ---- */
+/* a table wider than the page scrolls inside this wrapper, never the page (2.8; the mock's .scroll) */
+.scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.tbl{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.tbl th,.tbl td{ padding:7px 10px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:middle; }
+.tbl thead th{ font-size:12px; color:var(--ink-faint); font-weight:600; border-bottom:1px solid var(--line); white-space:nowrap; }
+.tbl tbody th{ font-weight:600; }
+.tbl tbody tr:last-child > *{ border-bottom:0; }
+.tbl .num{ text-align:right; white-space:nowrap; }
+.tbl a{ text-decoration:none; }
+.tbl a:hover{ text-decoration:underline; }
+.tbl tr.total > *{ border-top:1px solid var(--line); font-weight:700; }
+/* the caption names the table for assistive tech only; the visible title is the heading above the box */
+.tbl > caption{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* unified columns: name, scale bar (takes the rest), numbers */
+.cols{ table-layout:fixed; }
+.cols .c-name{ width:15em; }
+.cols .c-num{ width:5.5em; }
+.barcell{ padding-right:var(--sp4)!important; }
+/* the bar element is left out for 0, so no width rule hides it */
+.hbar{ display:block; height:10px; width:var(--w); min-width:2px; background:var(--accent); border-radius:2px; }
+/* catch-all rows (その他・当たる話題なし) are grey */
+.hbar.rest{ background:var(--rest); }
+.tbl tr.rest th{ font-weight:400; color:var(--ink-soft); }
+/* minor row: a sub-item indented under its parent (scale_table row key "minor"). */
+.tbl tr.minor th{ padding-left:var(--sp5); font-weight:400; color:var(--ink-soft); }
+/* heat steps (light type), both families always on: table.heat fills the cell (td.l3-l0),
+   any table fills the number's pill (td.num .h3-.h1). Steps are chosen by the caller. */
+.heat td.l3, td.num .h3{ background:var(--a4); color:var(--accent-ink); font-weight:700; }
+.heat td.l2, td.num .h2{ background:var(--a5); color:var(--ink-soft); }
+.heat td.l1, td.num .h1{ background:none; color:var(--ink-faint); }
+td.num .hr{ background:var(--rest-soft); color:var(--ink-soft); }
+td.num .h3, td.num .h2, td.num .h1, td.num .hr{ display:inline-block; min-width:2.6em; padding:1px var(--sp1); border-radius:3px; text-align:center; }
+/* a table zero is a faint 0; 「—」 is only for "no data / not applicable" */
+.zero, .heat td.l0{ color:var(--zero); }
+
+/* ---- mobile: the scale bar goes under the numbers at full width ---- */
+@media (max-width:640px){
+  .tbl.cols, .tbl.cols thead, .tbl.cols tbody{ display:block; }
+  .tbl.cols colgroup, .tbl.cols thead th:nth-child(2){ display:none; }
+  /* --n (number columns) is set on the table by the scale_table macro */
+  .tbl.cols tr{ display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--n),auto); column-gap:var(--sp3); align-items:baseline; border-bottom:1px solid var(--line-soft); }
+  .tbl.cols thead tr{ border-bottom-color:var(--line); }
+  .tbl.cols tr > *{ border-bottom:0!important; }
+  .tbl.cols td.barcell{ grid-column:1 / -1; grid-row:2; padding-top:0; padding-bottom:var(--sp2); }
+  /* as on the desktop, the last row has no rule of its own (the box edge or .panes draws it) */
+  .tbl.cols tbody tr:last-child{ border-bottom:0; }
+  /* the total row has no bar: drop its empty bar cell (it made a blank second line) and draw
+     the rule on the row, since per-cell rules break at the grid's column gaps */
+  .tbl.cols tr.total td.barcell{ display:none; }
+  .tbl.cols tr.total{ border-top:1px solid var(--line); }
+  .tbl.cols tr.total > *{ border-top:0; }
+}
+
+/* ---- components (4.3): switches, pick rows, 「残り○件」, question ---- */
+/* hidden always wins, also over a component's display (grid rows, flex lists) */
+[hidden]{ display:none!important; }
+/* period tabs, year buttons, chips: one row that scrolls sideways on a phone (3.9) */
+.tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:0 0 var(--sp3); overflow-x:auto; }
+.tab{ font:inherit; font-size:14px; background:none; border:0; border-bottom:3px solid transparent; padding:var(--sp2) var(--sp4); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.tab[aria-selected="true"]{ color:var(--accent-ink); border-bottom-color:var(--accent); font-weight:700; }
+.ystrip{ display:flex; gap:var(--sp1); overflow-x:auto; padding-bottom:var(--sp2); margin:0 0 var(--sp4); border-bottom:1px solid var(--line); }
+.ybtn{ font:inherit; font-size:12.5px; font-weight:600; line-height:1.35; flex:1 0 40px; padding:5px 0 var(--sp1); border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.ybtn:hover{ border-color:var(--a3); }
+.ybtn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* year buttons, form "count" (council-v9-topics, mock 05): the year over its topic count, 「途中」 under a year in progress */
+.ystrip.count .ybtn{ display:flex; flex-direction:column; align-items:center; gap:0; }
+.ystrip.count .ybtn .yl{ font-size:12.5px; font-weight:600; white-space:nowrap; }
+.ystrip.count .ybtn b{ font-size:10.5px; font-weight:400; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+.ystrip.count .ybtn b::after{ content:"話題"; }
+.ystrip.count .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; font-weight:400; text-align:center; }
+.ystrip.count .ybtn[aria-pressed="true"] b{ color:var(--on-accent); opacity:.85; }
+/* year buttons, form "bars" (council-v9-topics, mock 06): a bar per year, faded when it cannot be pressed,
+   a dot at the bar's root for a year with policy items only, a faint ground when pressed */
+.ystrip.bars .ybtn{ display:flex; flex-direction:column; align-items:center; gap:2px; flex:1 0 34px; padding:var(--sp1) 0; border:0; background:none; font-weight:400; }
+.ystrip.bars .ybtn .yv{ display:block; width:12px; height:56px; background:linear-gradient(to top,var(--a3) var(--h),transparent var(--h)); border-radius:2px; }
+.ystrip.bars .ybtn .yl{ font-size:10.5px; color:var(--ink-faint); white-space:nowrap; }
+.ystrip.bars .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; text-align:center; }
+.ystrip.bars .ybtn:hover:not([disabled]){ background:var(--line-soft); }
+.ystrip.bars .ybtn[disabled]{ cursor:default; opacity:.45; }
+.ystrip.bars .ybtn.pol .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--a3) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn.pol[aria-pressed="true"] .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--accent) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent-ink); }
+.ystrip.bars .ybtn[aria-pressed="true"] .yv{ background:linear-gradient(to top,var(--accent) var(--h),transparent var(--h)); }
+.chips{ display:flex; gap:var(--sp2); flex-wrap:nowrap; overflow-x:auto; margin:0 0 var(--sp3); padding-bottom:2px; }
+.chip{ font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px var(--sp3); cursor:pointer; white-space:nowrap; }
+.chip[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* rows-pick table: the whole row is pressable; the chosen row is tinted with a left rule */
+.pickbtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:600; color:var(--ink); width:100%; }
+tr.pick{ cursor:pointer; }
+tr.pick:hover > *{ background:var(--line-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) > *{ background:var(--accent-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) .pickbtn{ color:var(--accent-ink); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) th{ box-shadow:inset 3px 0 0 var(--accent); }
+.panes{ margin-top:var(--sp4); padding-top:var(--sp2); border-top:1px solid var(--line); }
+.panes h4.sub{ margin-top:var(--sp2); }
+/* one question: title -> meta line (member, kind, meeting) -> summary -> tags; li.line is the one-line form */
+.qlist{ list-style:none; margin:0; padding:0; }
+.qlist li{ padding:var(--sp3) 0; border-top:1px dashed var(--line); }
+.qlist li:first-child{ border-top:0; }
+.qt{ margin:0; font-weight:700; }
+.qm{ margin:2px 0 var(--sp1); font-size:12.5px; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:0 var(--sp3); }
+.qm a{ font-weight:600; }
+.qs{ margin:0; max-width:var(--cap); color:var(--ink-soft); font-size:14px; }
+.qlist .tg{ display:flex; flex-wrap:wrap; gap:var(--sp1); margin:var(--sp1) 0 0; }
+.qlist .tg a.tag{ text-decoration:none; }
+.qlist li.line{ padding:var(--sp1) 0; border-top:1px solid var(--line-soft); }
+.qlist li.line .qt{ font-weight:600; font-size:13.5px; }
+.qlist li.line .qm{ margin:0; }
+/* 「残り○件を表示」: drawn hidden; the behaviour script shows it and sets its text */
+.more{ font:inherit; font-size:13.5px; margin:var(--sp3) 0 0; padding:var(--sp2) var(--sp4); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--accent); cursor:pointer; }
+.more:hover{ border-color:var(--a3); }
+/* member pages (council-v9-members): 「…にも当たる」 under a question; a lone key button in a table
+   cell (the period name, mock 08's plink); a period row with no term (「在任していない」) */
+.qlist .also{ margin:var(--sp1) 0 0; font-size:12px; color:var(--ink-faint); }
+.keybtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:700; color:var(--accent); }
+.keybtn:hover{ text-decoration:underline; }
+.keybtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+.tbl tr.off > *{ color:var(--ink-faint); }
+.tbl tr.off th{ font-weight:400; }
+
+/* ---- mobile: a picked row of a unified-column table is tinted as one band ---- */
+@media (max-width:640px){
+  .tbl.cols tr.pick:has([aria-pressed="true"]){ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }
+  .tbl.cols tr.pick > *{ background:none!important; box-shadow:none!important; }
+}
+
+</style>
+<style>
+.heat{ min-width:900px; }
+.heat thead th.yr{ text-align:center; padding:6px 2px; line-height:1.2; }
+.heat .yr .era{ display:block; font-size:10.5px; font-weight:400; }
+.heat .yr .era.dim{ visibility:hidden; }
+.heat .yr .yn{ display:block; font-size:13px; color:var(--ink-soft); }
+.heat .yr .part{ display:block; font-size:10px; font-weight:400; color:var(--ink-faint); }
+.heat tbody tr:not(.grp) > *{ padding-top:3px; padding-bottom:3px; }
+.heat td.num{ text-align:center; padding-left:0; padding-right:0; font-size:12px; }
+.heat tbody th{ position:sticky; left:0; background:var(--surface); width:13em; font-size:13px; white-space:nowrap; z-index:1; font-weight:400; padding-left:var(--sp4); }
+.heat .corner{ position:sticky; left:0; background:var(--surface); z-index:2; }
+.heat tr.grp th{ position:sticky; left:0; padding:var(--sp3) var(--sp2) var(--sp1); font-size:12.5px; font-weight:700; color:var(--accent-ink); background:var(--surface); border-bottom:1px solid var(--line); text-align:left; }
+.heat tr.grp th a{ position:sticky; left:var(--sp2); }
+.yh2{ font-size:15px; margin:0 0 var(--sp2); padding-bottom:var(--sp1); border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:var(--sp3); color:var(--accent-ink); }
+.yh2 .den{ margin-left:auto; font-size:12.5px; font-weight:400; color:var(--ink-faint); }
+.yh2 .part, .yh .part{ font-size:11.5px; font-weight:400; color:var(--ink-faint); border:1px solid var(--line); border-radius:999px; padding:0 var(--sp2); }
+.yh{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp1) var(--sp3); margin:0 0 var(--sp2); font-size:13px; color:var(--ink-soft); }
+.yh b{ font-size:15px; color:var(--accent-ink); }
+.empty{ color:var(--ink-faint); font-size:13.5px; margin:var(--sp2) 0; }
+.ylist{ list-style:none; margin:0; padding:0; }
+.ylist li a{ display:grid; grid-template-columns:10.5em minmax(8em,15em) minmax(0,1fr) 7em; gap:var(--sp3); align-items:center; padding:5px var(--sp1); text-decoration:none; color:var(--ink); border-radius:6px; }
+.ylist li a:hover{ background:var(--accent-soft); }
+.ylist .dv{ font-size:12px; color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ylist .nm{ font-weight:600; font-size:14px; }
+.ylist li a:hover .nm{ color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
+.ylist .nv{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ylist .nv b{ font-size:14px; }
+.ylist .nv .of{ margin-left:var(--sp2); font-size:12px; color:var(--ink-faint); }
+@media (max-width:640px){
+  .ylist li a{ grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"dv dv" "nm nv" "br br"; gap:0 var(--sp2); padding:var(--sp2) 0; border-bottom:1px solid var(--line-soft); border-radius:0; }
+  .ylist .dv{ grid-area:dv; }
+  .ylist .nm{ grid-area:nm; }
+  .ylist .nv{ grid-area:nv; }
+  .ylist .br{ grid-area:br; margin-top:var(--sp1); }
+  .yh2{ flex-wrap:wrap; }
+  .yh2 .den{ margin-left:0; width:100%; }
+  .heat tbody th{ width:9em; max-width:9em; white-space:normal; font-size:12px; line-height:1.4; padding-left:var(--sp2); }
+}
+.topic{ margin:0 0 var(--sp7); scroll-margin-top:var(--sp4); }
+.topic > h3{ margin-top:0; padding-bottom:var(--sp2); border-bottom:2px solid var(--a4); }
+.pol-y{ margin-top:var(--sp4); padding:var(--sp3) var(--sp4); background:var(--accent-soft); border-radius:var(--radius); }
+.pol-y h4{ margin:0 0 var(--sp2); font-size:13px; color:var(--accent-ink); }
+.pol-y .pol-go{ margin-left:var(--sp3); font-weight:400; font-size:12.5px; }
+.ilist{ list-style:none; margin:0; padding:0; }
+.ilist li{ padding:var(--sp2) 0; border-top:1px solid var(--a4); }
+.ilist li:first-child{ border-top:0; padding-top:0; }
+.it-t{ margin:0; font-weight:600; font-size:14px; }
+.it-c{ margin-left:var(--sp3); font-weight:400; display:inline-flex; vertical-align:1px; white-space:nowrap; }
+.it-x{ margin:2px 0 0; font-size:13px; color:var(--ink-soft); max-width:var(--cap); }
+@media (max-width:640px){
+  .it-c{ display:block; margin:var(--sp1) 0 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="ic-hall" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></symbol>
+  <symbol id="ic-topics" viewBox="0 0 24 24"><path d="M4 6h10v7H8l-4 3z"/><path d="M14 9h6v7l-3-2h-5v-1"/></symbol>
+  <symbol id="ic-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24"><path d="M6 21V4h12v17M3 21h18M9.5 8h1M13.5 8h1M9.5 12h1M13.5 12h1M10.5 21v-4h3v4"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="ic-about" viewBox="0 0 24 24"><path d="M5 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5V19a1.3 1.3 0 0 0-1.3-1.3H5z"/><path d="M5 5.5A1.3 1.3 0 0 0 3.7 6.8v11.9A1.3 1.3 0 0 1 5 17.7"/></symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="12" x2="12" y2="4"/><line x1="12" y1="12" x2="18.9" y2="15.6"/></symbol>
+  <symbol id="ic-speech" viewBox="0 0 24 24"><path d="M4.5 7a1.5 1.5 0 0 1 1.5-1.5h12A1.5 1.5 0 0 1 19.5 7v6.5a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.4V15H6a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+  <symbol id="ic-topic" viewBox="0 0 24 24"><path d="M5 6.5h9.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H9.5L6.5 17v-2.5H5A1.5 1.5 0 0 1 3.5 13V8A1.5 1.5 0 0 1 5 6.5z"/><path d="M18 9.5h.5A1.5 1.5 0 0 1 20 11v4.5a1.5 1.5 0 0 1-1.5 1.5H18v2l-2.6-2h-2.9"/></symbol>
+</svg>
+<div class="shell">
+<nav class="side sidebar" id="side" aria-label="レポートの目次">
+<a class="back" href="../../index.html"><svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>川本町／車座プロジェクト</a>
+<div class="rep"><a class="rep-link" href="index.html"><svg class="ic" aria-hidden="true"><use href="#ic-hall"/></svg>議会レポート</a>
+    <nav class="cross-nav" aria-label="レポート間ナビゲーション">
+        <div class="cross-nav-inner">
+            <a href="../../index.html" class="cross-nav-portal">ポータル</a>
+        </div>
+    </nav>
+</div>
+<a class="it" href="about.html"><svg class="ic" aria-hidden="true"><use href="#ic-book"/></svg>このレポートについて</a>
+<div class="grp"><div class="gh">話題</div>
+<a class="it" href="topics.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>議会で語られてきた話題</a>
+<details open><summary><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>区分</summary><div class="sub">
+<a class="it" href="topic_welfare.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>医療・介護・福祉</a>
+<div class="toc"><a href="#topic-01">公立病院の経営と地域医療</a><a href="#topic-02">国民健康保険</a><a href="#topic-03">介護保険と介護予防</a><a href="#topic-04">認知症と地域包括ケア</a><a href="#topic-05">健康づくりと検診</a><a href="#topic-06">障害者支援</a><a href="#topic-07">生活保護と生活困窮</a><a href="#topic-08">感染症対策</a><a href="#topic-09">ひとり親家庭の支援</a><a href="#topic-10">医療費の抑制</a><a href="#topic-11">社会福祉協議会と地域福祉</a></div>
+</div></details>
+</div>
+<div class="grp"><div class="gh">議員の活動</div>
+<a class="it" href="members.html"><svg class="ic" aria-hidden="true"><use href="#ic-person"/></svg>議員の名簿</a>
+</div>
+<div class="grp"><div class="gh">首長と執行部</div>
+<a class="it" href="policy_speech.html"><svg class="ic" aria-hidden="true"><use href="#ic-speech"/></svg>施政方針と議会の動き</a>
+<a class="it" href="executives.html"><svg class="ic" aria-hidden="true"><use href="#ic-building"/></svg>首長と執行部の答弁</a>
+</div>
+<div class="grp"><div class="gh">議会の活動</div>
+<a class="it" href="bill_breakdown.html"><svg class="ic" aria-hidden="true"><use href="#ic-pie"/></svg>議案</a>
+</div>
+</nav>
+<div class="main">
+<div class="crumb"><button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="目次をひらく"><svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg></button>川本町・議会レポート / <a href="topics.html">議会で語られてきた話題</a> / <b>医療・介護・福祉</b></div>
+<noscript><p class="noscript">期・年度などの切替には JavaScript を使います。JavaScript が無効の時は、それぞれ最初に選ばれている内容だけを表示しています。<a href="#side">目次をひらく</a></p></noscript>
+<main class="page">
+<span class="kicker">話題</span>
+<h1 class="page-title">医療・介護・福祉</h1>
+<p class="lead">川本町議会の一般質問について、区分「医療・介護・福祉」の話題毎に、年度毎に何人の議員が触れたか、実際にどんな質問が有ったか、施政方針のどの事業とつながるかを並べています。</p>
+<aside class="howto"><h2>このページの読み方</h2><ul><li>割合は、その年度に質問に立った議員の内、その話題に触れた議員の割合です。議員全員に対する割合ではありません。</li><li>1つの年度だけを取り出して議会の性格を読まず、複数の年度を並べて見て下さい。</li></ul></aside>
+
+<section class="sec" id="s-trend"><h2>この区分の話題</h2>
+<p class="prose">話題毎に、年度毎の割合を並べています。他の区分と並べた全体の推移は<a href="topics.html">話題の入口</a>に有ります。</p>
+<div class="data"><p class="meta">数は、その年度に質問に立った議員の内、その話題に触れた議員の割合（%）です。濃い色は25%以上、薄い色は10%以上です。「—」は、その年度の質問のデータが無い事を示します。</p><div class="scroll"><table class="tbl heat"><caption>この区分の話題</caption><thead><tr><th scope="col" class="corner">話題 ＼ 年度</th><th scope="col" class="yr"><span class="era">平成</span><span class="yn">24</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">25</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">26</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">27</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">28</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">29</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">30</span></th><th scope="col" class="yr"><span class="era">令和</span><span class="yn">元</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">2</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">3</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">4</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">5</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">6</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">7</span><span class="part">途中</span></th></tr></thead><tbody><tr><th scope="row"><a href="#topic-01">公立病院の経営と地域医療</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l3"><span class="h3">62</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-02">国民健康保険</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-03">介護保険と介護予防</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">17</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-04">認知症と地域包括ケア</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-05">健康づくりと検診</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-06">障害者支援</a></th><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-07">生活保護と生活困窮</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">33</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-08">感染症対策</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l3"><span class="h3">50</span></td><td class="num l3"><span class="h3">38</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-09">ひとり親家庭の支援</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">17</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-10">医療費の抑制</a></th><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">38</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-11">社会福祉協議会と地域福祉</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr></tbody></table></div></div>
+</section>
+
+<section class="sec" id="s-topics"><h2>話題ごとに見る</h2>
+<section class="topic" id="topic-01"><h3>公立病院の経営と地域医療</h3>
+<p class="terms">語: 公立病院の経営と地域医療、地域医療、医師不足、救急医療、奥出雲病院、町立病院、雲南病院、雲南総合病院、放射線治療、放射線療法、済生会江津総合病院、済生会病院、浜田医療センター、赤十字病院、日赤、ドクターヘリ、医師確保、邑智病院、診療所、オンライン診療、六日市病院、よしか病院、共存病院、石西厚生連、加藤病院</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="公立病院の経営と地域医療"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn pol" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 25%"><span class="yv" style="--h:40.3%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 12%"><span class="yv" style="--h:19.4%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 12%"><span class="yv" style="--h:19.4%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 62%"><span class="yv" style="--h:100.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="true" aria-label="R4 令和4年度 29%"><span class="yv" style="--h:46.8%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域医療を担う仁寿会への公的支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">加藤病院を運営し僻地医療を担う社会医療法人仁寿会は、高齢者世帯の増加が見込まれる中で役割が重要となるため、地域医療の充実に向けて公的支援を行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">特定健診・がん検診の受診勧奨<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">特定健診とがん検診の勧奨を引き続き行い、疾病の早期発見や健康増進、僻地等の地域医療の充実、大規模災害時の初期救急治療等への対応を図る。</p></li><li><p class="it-t">仁寿会への地域医療支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">地域医療の充実に向けて社会医療法人仁寿会への支援を続ける。26年度は常勤医師の在宅訪問診療強化に向けた非常勤医師の確保や、専門スタッフによる介護予防事業の実施などを支援する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">医療と国保行政の対応</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第2回川本町議会定例会</span></p><p class="qs">地域医療構想の病床削減への本町の対応、国保県単位化に伴う県の保険税試算の受け止めと医療費の反映、国保は社会保障制度との認識と町の文書の訂正、一般会計からの繰り入れ、医療費対策、基金を活用した保険税の引き下げを質した。</p></li><li><p class="qt">町の救急体制</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成29年第4回川本町議会定例会</span></p><p class="qs">救急車の適正利用への対応、ドクターヘリの要請手順と住民への周知、要請が多い要因、付き添いの搭乗や費用負担、定期的な救急講習の受講促進、救急統計の閲覧を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て世代包括支援センター</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成30年第3回川本町議会定例会</span></p><p class="qs">子育て世代包括支援センターの役割と取組として、出生数と出産先、加藤病院への産婦人科設置要請、健康診査事業や産後ケア事業、病後児保育の内容、子育て施設の環境整備を質した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-03">少子化対策と出生率</a><a class="tag" href="topic_childcare.html#topic-05">子育て世代の相談支援</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">コロナ禍の地域医療体制</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">感染者が出た場合の対応と人権への配慮や医療体制、病院との訓練や情報交換、住民向けの安心ガイドの作成、加藤病院と邑智病院の将来構想と支援を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>62%</span><span>触れた議員 5人／質問に立った議員 8人</span><span>論点 10件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">地域医療と連携する拠点整備</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第3回川本町議会定例会</span></p><p class="qs">医療・介護・福祉サービス関連の拠点整備について、加藤病院移転に伴い全員協議会で提案した多くの課題への速やかな対応と議会への報告を求めた。</p></li><li><p class="qt">地域医療連携と病院移転</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">地域医療連携として、加藤病院移転に伴う医療・介護・福祉の強化基本プラン、福祉避難所や子育てサポートセンターの確保、病児・病後児保育、財産処分や日照等の住民説明、患者の交通、移転後の建物と弓市の再開発、担い手の確保・育成を質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-03">避難所と要支援者の避難</a></div></li><li><p class="qt">町の情報発信の基本姿勢</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">町の情報発信の基本姿勢として、加藤病院の建替移転の効果や町のビジョン、町の将来像の示し方と地域交通を含めた町民への発信のあり方、あわせて町名の「町」の呼び方についての見解を質した。</p></li><li><p class="qt">新病院建設への支援と助成</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">民間病院である加藤病院の移転に伴う新病院建設への支援や助成のあり方と、町長の姿勢についての考えを質した。</p></li><li><p class="qt">移転後の旧病院建物の対応</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">加藤病院の移転後における旧病院の建物の対応についての町の考えを質した。</p></li><li><p class="qt">新病院建設事業の今後の展開</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">新病院建設事業に向けた今後の展開と、町民の不安を踏まえた情報提供や、地域医療を民間だけに任せない町の受け止めについて質した。</p></li><li><p class="qt">ワクチン接種の時期の差</p><p class="qm"><a href="members/p0003.html#s-qs">植田昌平</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">新型コロナワクチンの2回目接種完了時期に邑南町と差が生じた理由の検証と、基礎疾患のある人などへの配慮、邑智病院での接種に向けた美郷町と共同した働きかけを質した。</p></li><li><p class="qt">邑智病院の建設改良費負担</p><p class="qm"><a href="members/p0003.html#s-qs">植田昌平</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">邑智病院組合への建設改良費の負担割合の積算根拠と上乗せ解消の時期を質し、組合への申し入れによる正式な文書回答の取得と、負担割合の交渉を行うことについての見解を質した。</p></li><li><p class="qt">アフターコロナの町政運営</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">アフターコロナの町政運営として、今後の方向性、コロナ予算の有効活用、行政のデジタル化の進め方と人材確保や情報発信、完成堤防ができるまでの住民・商業ゾーンの対策、加藤病院移転に合わせた地域交通の整備を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-09">行政のデジタル化</a></div></li><li><p class="qt">公共施設の再配置</p><p class="qm"><a href="members/p0012.html#s-qs">香取亜希</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">公共施設の老朽化と再配置について、延床面積縮減目標の進捗と今後の進め方、施設ごとの個別計画や基本ルール、維持管理ソフトの活用、町民への広報、加藤病院移転に伴う建物取得や音戯館プールの方針を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-04">公共施設マネジメント</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">新型コロナワクチンの接種体制整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 3</span></span></span></p><p class="it-x">町民向けのワクチン接種を社会医療法人仁寿会・加藤病院による個別接種とする方向で進める。4月下旬に高齢者から開始できるよう接種券を送付し、円滑な接種に努める。</p></li><li><p class="it-t">感染拡大防止と地域経済回復の取り組み<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">全国の感染状況を注視し、国・県の措置や指導のもと地域医療機関と緊密に連携する。感染拡大の防止と地域経済の回復に全力で取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04">
+<p class="yh"><b>令和4年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">加藤病院移転と地域包括ケア</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第4回川本町議会定例会</span></p><p class="qs">加藤病院の新築移転に伴う地元自治会等への説明会、地域包括ケアシステムの進捗状況、社会福祉協議会の事務所の環境整備、川本モデルの地域包括ケアの条例化について質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li><li><p class="qt">町長公約の進捗と仕上げ</p><p class="qm"><a href="members/p0013.html#s-qs">中平茂明</a><span>一般質問</span><span>令和4年第4回川本町議会定例会</span></p><p class="qs">町長公約の5つのまちづくりの進捗と地域との協奏の実感、残り任期の仕上げについて、治水対策、加藤病院移転後の医療福祉と跡地利用や交通、定住促進住宅、小中学校の教育環境、不祥事対策を質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-02">治水と河川改修</a><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">新型コロナワクチンの接種推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">3回目のワクチン接種を早期に完了するため、2月21日から集団接種を実施し、5歳以上11歳以下の小児には公立邑智病院による集団接種を進める。1・2回目が未完了の方も含め、希望する全ての方が早期に接種できるよう取り組む。</p></li><li><p class="it-t">加藤病院移転新築に向けた町有地の提供<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">仁寿会・加藤病院の新築移転計画に関し、施設面、立地面、設備面の課題の早期解決に向けて、老朽化している「すこやかセンターかわもと」エリアの町有地を提供する。</p></li><li><p class="it-t">コンパクトタウン弓市の魅力向上推進計画の策定<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">主要地方道川本波多線川本工区のルートや加藤病院の移転新築計画を踏まえ、これまでの検討内容をベースに推進計画を策定する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">加藤病院の新施設群整備支援と地域包括ケアシステムの構築<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療・介護・福祉サービス強化の基盤となる地域総合ヘルスケアステーションかわもと新施設群が早期に完成するよう支援する。併せて町ならではの地域包括ケアシステムを構築する。</p></li><li><p class="it-t">公立邑智病院本館棟の建て替え<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和6年10月の竣工を目途に本館棟の建て替えが進められている。これにより慢性期と急性期双方の医療体制が充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">加藤病院の施設群整備支援と地域包括ケアシステム構築<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">社会医療法人仁寿会・加藤病院による「地域総合ヘルスケアステーションかわもと施設群」の新築移転整備が早期に完成するよう支援する。併せて本町ならではの地域包括ケアシステムを構築する。</p></li><li><p class="it-t">地域公共交通の充実<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">地域公共交通計画に基づき、本町に適した交通手段の実現に向けた検討を継続する。加藤病院の新築移転整備に備えて運行事業者等と協議を重ね、利用者の利便性確保に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">加藤病院施設群の新築移転支援と健康づくりの仕組みづくり<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">「地域総合ヘルスケアステーションかわもと施設群」の順調な進捗と新病院の始動を側面的に支援する。町民が主体的に健康づくりや介護予防に取り組む仕組みづくりを進め、ニーズに沿ったサービス提供へ連携する。</p></li><li><p class="it-t">病院移転に伴うバス停留所変更の協議<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">加藤病院の新築移転に伴うバス停留所の変更に向け、運行事業者等と協議を重ね、利便性の確保に努める。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-02"><h3>国民健康保険</h3>
+<p class="terms">語: 国民健康保険、国保料、被保険者、国保</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="国民健康保険"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn pol" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn pol" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 29%"><span class="yv" style="--h:100.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">H30</span></button><button type="button" class="ybtn pol" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="true" aria-label="R3 令和3年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">R3</span></button><button type="button" class="ybtn pol" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険税の改定<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国保医療費の増加で基金の枯渇が見込まれるため、7月の本算定時に保険税の改定を予定する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険税の改定<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">1人当たり費用額が県平均を超える厳しい状況の中、国保の安定運営のため、7月の本算定時に県平均に近づけるよう保険税の改定を予定する。</p></li><li><p class="it-t">国保の県一本化に向けた準備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">29年度に予定される保険者の県一本化に向け、県や国保連合会と連携して準備を進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険税の段階的引き上げ<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">厳しい運営と基金枯渇の見込みから、30年度の県への保険者移行に向け、27年度から4年間かけて保険税を段階的に引き上げる予定である。不足分は一般会計から繰り入れる予定である。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">国保税の負担軽減</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成28年第2回川本町議会定例会</span></p><p class="qs">国保税の負担軽減について、被保険者数や滞納世帯数、短期証・資格証の発行推移、一部負担金減免の実績と周知、滞納者対応、基金残高と国の支援金の額を尋ね、基金や支援金を活用した税の引下げと短期証・資格証の発行中止を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">国保事業の県下一本化</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成28年第3回川本町議会定例会</span></p><p class="qs">国保の県下一本化について、変わる事項と本町のメリット、保険税引き上げ決定との整合性、実情の広報、特定健診の受診率と再検査の徹底、精神疾患の予防、国保制度改正への町長の働き掛けを質した。</p></li><li><p class="qt">国保制度の見直し</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成28年第3回川本町議会定例会</span></p><p class="qs">国保の県への移管について、見直しの概要と町の業務、保険税の水準、保険税率引き上げとの整合性、基金を崩すなどした高すぎる保険税の引き下げ、基金の取り扱い、徴収強化への懸念を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">国保の都道府県化</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成28年第4回川本町議会定例会</span></p><p class="qs">国民健康保険の都道府県化について、その目的やメリット・デメリット、国保税値上げの根拠と今後の負担の行方、所得に対する保険税の比率の引き下げなど負担軽減策を質した。</p></li><li><p class="qt">国保の県単位化と保険税</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第1回川本町議会定例会</span></p><p class="qs">国保の県単位化に伴う行政の見直しについて、保険税が高いとの認識、標準保険税率が示される前に値上げする理由と根拠、一般財源の投入による保険税の引き下げを質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国民健康保険は一人当たり医療費が県内1位の状況が続いている。特定健診の受診率を上げ、予防から早期発見・早期治療につなげて医療費の適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">医療と国保行政の対応</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第2回川本町議会定例会</span></p><p class="qs">地域医療構想の病床削減への本町の対応、国保県単位化に伴う県の保険税試算の受け止めと医療費の反映、国保は社会保障制度との認識と町の文書の訂正、一般会計からの繰り入れ、医療費対策、基金を活用した保険税の引き下げを質した。</p></li><li><p class="qt">国保行政の改善</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第3回川本町議会定例会</span></p><p class="qs">国保の県単位化を前に、社会保障制度としての位置付けと「まちの予算」の文言訂正、医療費適正化の取組と体制強化、滞納状況と短期・資格証の発行や滞納者対応、保険者努力支援制度への懸念、独自の減免制度を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">国保行政の改善</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第4回川本町議会定例会</span></p><p class="qs">来年度からの国保事業の県単位化が本町に及ぼす影響と、高すぎる国保税の負担軽減について、基金の取り崩しや一般財源の繰り入れも含めた引き下げの方策を質した。</p></li><li><p class="qt">国保税の負担軽減</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成30年第1回川本町議会定例会</span></p><p class="qs">国民健康保険の県単位化に伴い、過去5年間の値上げの率と理由、高すぎる国保税の引き下げ、第2子以降の均等割廃止と所得割の引き下げ、保健師の確保など医療費適正化の方策を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療費の高い状況が続いているため、特定健診の受診率を上げ、予防から早期発見・早期治療につなげて医療費適正化に努める。</p></li><li><p class="it-t">国民健康保険の広域化準備<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 4</span></span></span></p><p class="it-x">30年度からの広域化に向け、国保連合会などと連携して準備を進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">国保行政の改善</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成30年第2回川本町議会定例会</span></p><p class="qs">国保行政の改善として、今年度の国保税の内容と引き下げの幅、町の予算の国保の記述変更の趣旨と相互扶助の文言、滞納世帯や短期証・資格証の状況と対応を質し、更なる引き下げを求めた。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費抑制<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">30年度から都道府県が財政運営の責任主体となる中、依然高い医療費の抑制に向け、保健事業などに積極的に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険税率の協議<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">30年度に基金を活用して税率を引き下げた。31年度は7月の本算定に向けて協議を進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">依然として医療費が高い状況にあるため、県や国保連合会などと連携して医療費の適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03">
+<p class="yh"><b>令和3年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">来年度の予算編成</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">令和4年度予算編成の重点施策とその理由を問うとともに、町財政の状況と町債の見通し、国保基金の確保、人口減少対策の担当課の明確化と予算、地域包括ケアシステムの構築、谷地区の治水と地域づくり構想を質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-02">治水と河川改修</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_population.html#topic-01">人口減少</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の生活習慣病対策と健診受診率向上<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">一人当たり医療費が高い状況が続いているため、引き続き生活習慣病対策と健診受診率の向上に取り組む。</p></li><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療機関と連携したハイリスク者の重症化予防、重複多受診者への適切な受診促進、ジェネリック医薬品の普及啓発などで医療費の適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">生活習慣病対策や健診受診率の向上に引き続き取り組み、医療費の適正化に努める。</p></li><li><p class="it-t">国保事務処理標準システムの導入準備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">財政支援の対象となる来年度末の稼働に向けて、邑智郡総合事務組合と共同し、事務処理標準システムの導入準備を進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化と健診受診率向上<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">人間ドック助成や、電子決済普及事業と連動した各種健診へのインセンティブなどにより、疾病の早期発見・生活習慣病対策と健診受診率の向上に取り組む。</p></li><li><p class="it-t">国保の新たな事務処理標準システムによる事務執行<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国の方針に基づき2月27日から運用を開始した事務処理標準システムのもとで、円滑に事務を執行する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の健診受診促進と医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">人間ドック助成や「まげなポイント」付与と連動した動機づけで、疾病の早期発見・生活習慣病対策と健診受診率向上に取り組む。定期通院者からの情報提供も健診数に含まれるため、積極的な情報提供を求める。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-03"><h3>介護保険と介護予防</h3>
+<p class="terms">語: 介護保険と介護予防、介護保険、介護保険料、介護保険制度、介護予防、介護サービス、在宅介護、介護人材、介護職員、介護福祉士、通所介護</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="介護保険と介護予防"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 17%"><span class="yv" style="--h:58.6%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 29%"><span class="yv" style="--h:100.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 25%"><span class="yv" style="--h:86.2%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">R2</span></button><button type="button" class="ybtn pol" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn pol" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="true" aria-label="R5 令和5年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">要支援者向け介護サービス</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>平成25年第3回川本町議会定例会</span></p><p class="qs">要支援1、2の介護保険サービス切り捨てについて、移譲の時期と形、町の対応と対策を質し、介護予防の取り組みの考えや町独自のサービスをいち早く提供することも併せて質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>17%</span><span>触れた議員 1人／質問に立った議員 6人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">第6期介護保険事業計画</p><p class="qm"><a href="members/p0009.html#s-qs">大畑茂久</a><span>一般質問</span><span>平成26年第2回川本町議会定例会</span></p><p class="qs">第6期介護保険事業計画に向け、消費税増税に伴う低所得者の負担軽減の検討、保険料算定の資産割の廃止、所得段階の判定における世帯の扱いの検討を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">第6期邑智郡介護保険事業計画の策定準備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">26年度は、25年度の日常生活圏域ニーズ調査の分析を基に各サービスの見込量を設定し、27年度から3年間の計画策定に備える。</p></li><li><p class="it-t">介護予防給付の地域支援事業移行に向けた基盤整備検討<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">要支援者への訪問・通所の介護予防給付が29年度末までに地域支援事業へ移る予定であるため、既存の介護事業者の活用も含め、受け皿の基盤整備を検討する。</p></li><li><p class="it-t">仁寿会への地域医療支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">地域医療の充実に向けて社会医療法人仁寿会への支援を続ける。26年度は常勤医師の在宅訪問診療強化に向けた非常勤医師の確保や、専門スタッフによる介護予防事業の実施などを支援する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">高齢者が暮らしやすい施策</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成27年第3回川本町議会定例会</span></p><p class="qs">高齢者が暮らしやすい施策として、まげなタクシーの拡充、買い物難民への支援、役場庁舎移転に伴う来庁困難の救済、災害時の避難誘導と避難方法の見直し、介護予防と生きがい対策、平屋建てバリアフリー高齢者住宅の必要性を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-01">地域公共交通の維持</a><a class="tag" href="topic_infrastructure.html#topic-14">買い物弱者と移動販売</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">第6期介護保険事業計画に基づく保険料設定と低所得者対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">27年度から29年度を目途とする第6期邑智郡介護保険事業計画では、保険料の月額基準額が6,760円となり、所得段階は11段階とする。低所得の段階は乗率を国基準より低く設定し、第1段階はさらに5％軽減する。</p></li><li><p class="it-t">介護予防・日常生活支援総合事業の移行準備<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">29年度の市町村移行に向け、生活支援の充実、高齢者の社会参加・支え合い体制づくり、介護予防などのサービス提供の仕組みづくりを進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">介護予防・日常生活支援</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成28年第2回川本町議会定例会</span></p><p class="qs">介護予防・日常生活支援総合事業への移行について、町の取組と進捗状況・課題、要介護認定者や保険料の将来見通し、要支援者のサービス低下の懸念への考え、住民ボランティア組織の事例と展開、協議体発足への執行部全体の取組を質した。</p></li><li><p class="qt">介護保険改定への対応</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成28年第4回川本町議会定例会</span></p><p class="qs">介護保険法改定への町の対応として、要支援者向けサービスの総合事業移行、地域包括支援センターの体制強化、介護人材の確保と待遇改善、町独自の支援策、町民への周知、介護施設整備や別の医療機関の必要性を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">新しい介護予防・日常生活支援総合事業の準備<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">29年度の事業開始に向けて、生活支援コーディネーター（地域支え合い推進員）を配置する。地域資源を活用した生活支援と支え合いの基盤づくりに努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">介護予防と総合事業</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成29年第3回川本町議会定例会</span></p><p class="qs">介護予防・日常生活支援総合事業への移行による従来サービスとの違い、対象者数と町の予算、非該当者らへの支援、サービス水準、介護費用抑制、協議体の役割、認知症対策と待機者、リハビリ専門職の関与、グラウンドゴルフ場整備を質した。</p></li><li><p class="qt">介護保険行政の実態</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第3回川本町議会定例会</span></p><p class="qs">総合事業に移行した要支援者へのサービス実施状況と苦心点、地域包括支援センターの新規業務や専門職確保の現状と課題、県下一高い介護保険料の改善方針を、総合事業の現行通りの継続の要望とあわせて質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">公民館単位の生活支援コーディネーター設置と共生社会づくり<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">4月から始まる介護予防・日常生活支援総合事業で、生活支援コーディネーターを公民館単位に設置する。元気な高齢者が支援を必要とする高齢者を認め合い、共に生きる共生社会の実現を目指す。</p></li><li><p class="it-t">介護予防・日常生活支援総合事業の実施<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">4月からの総合事業で訪問介護と通所介護は現行サービスを継続し、保健師や理学療法士等が訪問して運動・栄養機能の改善を支援する事業を開始する。生活支援コーディネーターを配置し、地域全体で高齢者を支える仕組みづくりを支援する。</p></li><li><p class="it-t">第7期介護保険事業計画の策定<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">日常生活圏域ニーズ調査と在宅介護実態調査を分析し、30年度から3年間の第7期介護保険事業計画を邑智郡総合事務組合と策定する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">介護保険の実態と運用</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>令和元年第4回川本町議会定例会</span></p><p class="qs">介護保険の実態と運用について、要支援者向け総合事業の予算、未利用の要介護者への対応、地域包括支援センターの課題、認定申請の受付方法と制度周知、特養待機者、保険料と滞納を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">住民主体サロン支援と介護予防<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">介護事業や総合事業に取り組むとともに、住民主体のサロンやミニデイサービスを支援し、高齢者の社会参加を通じた介護予防を進める。</p></li><li><p class="it-t">疾病予防による健康寿命の延伸<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">疾病の予防、早期発見・早期治療、重症化予防により健康寿命の延伸に重点的に取り組み、医療費や介護保険費用の適正化も期待する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">介護保険制度の現状と課題</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">介護保険制度の現状と課題、介護の社会化、第8期計画の考え方、高齢者の活動支援、介護人材の確保と処遇改善、介護度改善への報償、認知症を含む支援体制の強化を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">介護予防と地域包括ケアの充実<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">高齢者の自立期間を延ばすため介護予防事業に取り組む。医療・介護の連携強化や生活支援体制の整備等で地域包括ケアシステムを充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">第8期介護保険事業計画・老人福祉計画の施策実施<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">第8期「邑智郡介護保険事業計画」と「川本町老人福祉計画」がスタートする。地域共生社会の創造を基本理念に、地域包括ケアシステムの推進などの施策を実施する。</p></li><li><p class="it-t">通いの場を通じた介護予防の推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">住民主体の通いの場が高齢者の元気づくりにつながるよう、サロンの開設支援などの介護予防事業を推進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">川本モデルの地域包括ケアシステム構築<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">住民主体のたすけあい活動、福祉、健康推進、介護予防事業、子育て支援の4つの機能を集約化・拠点化する。官民の連携と団体自治・住民自治の融合により、本町ならではの地域包括ケアシステムの構築を目指す。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05">
+<p class="yh"><b>令和5年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">健診向上と介護予防の推進</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和5年第3回川本町議会定例会</span></p><p class="qs">各種健診の受診率向上、65歳以上の高齢者カルテ作成、有償ボランティアなど人材育成と予算化、体力測定の活用や同好会活動への支援、介護予防イベントの参加率向上策を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">次期老人福祉計画の策定<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">邑智郡総合事務組合が策定する第9期邑智郡介護保険事業計画に併せ、高齢者福祉サービスの向上を目指した次期老人福祉計画を策定する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">加藤病院施設群の新築移転支援と健康づくりの仕組みづくり<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">「地域総合ヘルスケアステーションかわもと施設群」の順調な進捗と新病院の始動を側面的に支援する。町民が主体的に健康づくりや介護予防に取り組む仕組みづくりを進め、ニーズに沿ったサービス提供へ連携する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-04"><h3>認知症と地域包括ケア</h3>
+<p class="terms">語: 認知症と地域包括ケア、認知症、地域包括ケア、高齢者福祉</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="認知症と地域包括ケア"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">H27</span></button><button type="button" class="ybtn pol" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 25%"><span class="yv" style="--h:86.2%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="true" aria-label="R5 令和5年度 29%"><span class="yv" style="--h:100.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">高齢化に対応する将来設計</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>平成28年第1回川本町議会定例会</span></p><p class="qs">高齢化率の上昇を踏まえ、地域包括ケアシステムの構築、介護用品の補助やUターン介護者への支援など町独自の制度、2025年問題に対応した要介護者の受け皿づくりを質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ヘルスプロモーションカーによる健診と巡回診療<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">ヘルスプロモーションカーを利用して特定健診の受診率向上と無医地区への巡回診療を行い、関係機関と地域包括ケアシステムづくりを進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">在宅医療・介護連携と認知症対応の体制づくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">地域包括支援センターの機能を強化し、医師会などと連携して在宅医療・介護の一体的な提供体制を構築する。認知症の早期診断・早期対応により、地域で暮らし続けられる体制づくりも進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">介護予防と総合事業</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成29年第3回川本町議会定例会</span></p><p class="qs">介護予防・日常生活支援総合事業への移行による従来サービスとの違い、対象者数と町の予算、非該当者らへの支援、サービス水準、介護費用抑制、協議体の役割、認知症対策と待機者、リハビリ専門職の関与、グラウンドゴルフ場整備を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">認知症初期集中支援チームの設置<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">本人の意思が尊重され住み慣れた地域で暮らし続けられるよう、認知症初期集中支援チームを本年度から設置する。認知症サポート医、医療系職員、介護系職員の3名体制で早期診断・早期対応の支援体制を構築する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域包括ケアシステムの推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">2025年までの構築に向け、各公民館単位に生活支援コーディネーター等を配置してサロン活動の活性化などを支援する。住民参加のワークショップを開くなど、助け合いの仕組みづくりに取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">新年度予算の編成方針</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和元年第4回川本町議会定例会</span></p><p class="qs">令和2年度予算編成の基本的な考え方と重点項目として、経常収支比率と実質公債費比率、駅前再開発と公園計画の具体化、橋梁点検の影響、地域包括ケア、町長の思いを質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-06">公園と遊具の整備</a><a class="tag" href="topic_administration.html#topic-01">財政健全化と基金</a></div></li><li><p class="qt">新町長の行政運営方針</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和2年第1回川本町議会定例会</span></p><p class="qs">目指す町と重点施策、農林業の底上げ、地域包括ケアとサロンの拡大、ふるさと教育、地元企業支援と雇用、災害に強い基盤づくり、電気料金過少請求問題への見解を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-06">ふるさと教育</a><a class="tag" href="topic_agriculture.html#topic-04">林業と森林の管理</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域包括ケアシステムの構築<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">2025年までの構築を喫緊の重要課題とし、関係機関と連携して体制整備を進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">地域包括支援センター</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">地域包括支援センターについて、包括的支援事業の内容と成果、人材体制、取り組み体制の強化、行政各部署や医療機関等との連携、専門スタッフの確保と育成、地域の社会資源の活用、地域包括ケア構築への町長の考えを質した。</p></li><li><p class="qt">介護保険制度の現状と課題</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">介護保険制度の現状と課題、介護の社会化、第8期計画の考え方、高齢者の活動支援、介護人材の確保と処遇改善、介護度改善への報償、認知症を含む支援体制の強化を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域包括ケアの充実と在宅医療の支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">医療・介護・生活支援を総合的に提供する地域包括ケアシステムを充実する。地域の医療機関による在宅医療などの取り組みを支援する。</p></li><li><p class="it-t">介護予防と地域包括ケアの充実<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">高齢者の自立期間を延ばすため介護予防事業に取り組む。医療・介護の連携強化や生活支援体制の整備等で地域包括ケアシステムを充実する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">来年度の予算編成</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">令和4年度予算編成の重点施策とその理由を問うとともに、町財政の状況と町債の見通し、国保基金の確保、人口減少対策の担当課の明確化と予算、地域包括ケアシステムの構築、谷地区の治水と地域づくり構想を質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-02">治水と河川改修</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_population.html#topic-01">人口減少</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">第8期介護保険事業計画・老人福祉計画の施策実施<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">第8期「邑智郡介護保険事業計画」と「川本町老人福祉計画」がスタートする。地域共生社会の創造を基本理念に、地域包括ケアシステムの推進などの施策を実施する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">加藤病院移転と地域包括ケア</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第4回川本町議会定例会</span></p><p class="qs">加藤病院の新築移転に伴う地元自治会等への説明会、地域包括ケアシステムの進捗状況、社会福祉協議会の事務所の環境整備、川本モデルの地域包括ケアの条例化について質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">川本モデルの地域包括ケアシステム構築<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">住民主体のたすけあい活動、福祉、健康推進、介護予防事業、子育て支援の4つの機能を集約化・拠点化する。官民の連携と団体自治・住民自治の融合により、本町ならではの地域包括ケアシステムの構築を目指す。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05">
+<p class="yh"><b>令和5年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">老人福祉計画の総括と見直し</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和5年第3回川本町議会定例会</span></p><p class="qs">川本町老人福祉計画の進捗管理と達成状況の評価及び改善策、次期見直し計画の内容、地域包括ケアの現状の取組と成果を質した。</p></li><li><p class="qt">地域包括ケアの現状と課題</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和6年第1回川本町議会定例会</span></p><p class="qs">地域包括ケアについて、町長の基本的考え方、町の特性と取組、5つの構成要素と自助・互助・共助・公助の考え方、関係機関のネットワーク構築、医療人材確保などの課題と進め方、高齢者向け住まいの確保を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">加藤病院の新施設群整備支援と地域包括ケアシステムの構築<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療・介護・福祉サービス強化の基盤となる地域総合ヘルスケアステーションかわもと新施設群が早期に完成するよう支援する。併せて町ならではの地域包括ケアシステムを構築する。</p></li><li><p class="it-t">次期老人福祉計画の策定<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">邑智郡総合事務組合が策定する第9期邑智郡介護保険事業計画に併せ、高齢者福祉サービスの向上を目指した次期老人福祉計画を策定する。</p></li><li><p class="it-t">高齢者の地域包括ケアの推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">サロン運営や生活支援など地域住民が主体的に関わりながら、住み慣れた地域で暮らし続けられるよう、中間支援組織との連携強化も図って推進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">加藤病院の施設群整備支援と地域包括ケアシステム構築<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">社会医療法人仁寿会・加藤病院による「地域総合ヘルスケアステーションかわもと施設群」の新築移転整備が早期に完成するよう支援する。併せて本町ならではの地域包括ケアシステムを構築する。</p></li><li><p class="it-t">高齢者を支える地域包括ケアシステムの深化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">サロンの運営や支え合いの仕組みづくりなど住民が主体的に関わりながら、中間支援組織等との連携を強化し、地域包括ケアシステムを深化させる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域包括ケアシステムの深化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">住み慣れた地域で暮らし続けられるよう、中間支援組織等との連携を強化し、見守りをはじめとする支え合い・助け合いの地域づくりを進める。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-05"><h3>健康づくりと検診</h3>
+<p class="terms">語: 健康づくりと検診、健康づくり、健康増進、健康寿命、がん検診、特定健診</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="健康づくりと検診"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn pol" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 14%"><span class="yv" style="--h:56.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 14%"><span class="yv" style="--h:56.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn pol" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn pol" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 25%"><span class="yv" style="--h:100.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 14%"><span class="yv" style="--h:56.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="true" aria-label="R6 令和6年度 12%"><span class="yv" style="--h:48.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">特定健診・がん検診の受診率向上<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">休日検診の実施、検診項目の追加、ヘルスポイント制度の導入に取り組み、受診を勧奨して疾病の早期発見と健康増進を図る。</p></li><li><p class="it-t">健康づくり事業の検証<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">23年度から取り組む早期発見・早期治療対策などの健康づくり事業は、最終年度の25年度に十分な検証を行い、今後に生かす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">特定健診・がん検診の受診勧奨<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">特定健診とがん検診の勧奨を引き続き行い、疾病の早期発見や健康増進、僻地等の地域医療の充実、大規模災害時の初期救急治療等への対応を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">スイミング利用の一部助成</p><p class="qm"><a href="members/p0006.html#s-qs">青木和昭</a><span>一般質問</span><span>平成28年第1回川本町議会定例会</span></p><p class="qs">音戯館の温水プールの利用増と子どもや高齢者の健康増進、体力向上、定住人口増に向け、会費等の一部助成を質し、ミニデイ等での運動指導の充実を提起した。</p></li><li><p class="qt">スポーツクラブの活動支援</p><p class="qm"><a href="members/p0006.html#s-qs">青木和昭</a><span>一般質問</span><span>平成28年第1回川本町議会定例会</span></p><p class="qs">かわもとスポーツクラブの町の計画上の位置づけと育成支援を問い、事務面の支援やスポーツ推進委員会との連携、町民の健康増進と子どもの体力向上への後押しを質した。</p><div class="tg"><a class="tag" href="topic_tourism.html#topic-04">スポーツ振興</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">3段階の予防による健康づくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">病気にならない1次予防、早期発見・治療の2次予防、重症化を防ぐ3次予防に総合的に取り組む。</p></li><li><p class="it-t">ヘルスプロモーションカーによる健診と巡回診療<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">ヘルスプロモーションカーを利用して特定健診の受診率向上と無医地区への巡回診療を行い、関係機関と地域包括ケアシステムづくりを進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">国保事業の県下一本化</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成28年第3回川本町議会定例会</span></p><p class="qs">国保の県下一本化について、変わる事項と本町のメリット、保険税引き上げ決定との整合性、実情の広報、特定健診の受診率と再検査の徹底、精神疾患の予防、国保制度改正への町長の働き掛けを質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">見守り安心ネットワークと高齢者の生きがいづくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">高齢者が住み慣れた地域で生活できるよう、社会福祉協議会などと連携する。見守り安心ネットワークを充実し、健康づくりや生きがいづくりを支援する。</p></li><li><p class="it-t">健診受診促進と生活習慣病・メンタルヘルス対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">まげなネットを活用した健康づくりや健診受診の意識啓発、未受診者やハイリスク者への個別訪問による受診勧奨、糖尿病対策の充実を行う。新たにピロリ菌検査の導入や、健診に併せたメンタルヘルスチェックも実施する。</p></li><li><p class="it-t">エゴマを使った健康づくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">食事の面からも健康づくりを進める。まげなネットを活用した栄養士によるエゴマレシピの紹介や、エゴマ体操の放映などを行う。</p></li><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国民健康保険は一人当たり医療費が県内1位の状況が続いている。特定健診の受診率を上げ、予防から早期発見・早期治療につなげて医療費の適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療費の高い状況が続いているため、特定健診の受診率を上げ、予防から早期発見・早期治療につなげて医療費適正化に努める。</p></li><li><p class="it-t">特定健診と胸部CT健診の同時開催<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">特定健診と胸部CT健診を同時に開催し、健診を受けやすい環境づくりに努める。</p></li><li><p class="it-t">食事面からの健康づくりと歯科検診勧奨<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">エゴマを使ったレシピの紹介や歯科検診の受診勧奨などを進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">重症化予防と健康づくりの環境整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">疾病の予防と早期発見・治療、重症化予防で健康寿命の延伸に取り組む。糖尿病の重症化予防では医療機関との連携を強化し、ケーブルテレビなどの広報媒体も活用する。</p></li><li><p class="it-t">がん検診の受診促進と個別訪問の強化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">事業所の協力で就業中のがん検診受診を増やす。未受診者への受診勧奨や各種疾病の重症化予防を目的とした個別訪問を強化する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">疾病予防による健康寿命の延伸<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">疾病の予防、早期発見・早期治療、重症化予防により健康寿命の延伸に重点的に取り組み、医療費や介護保険費用の適正化も期待する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">検診と健康づくりの推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">一次から三次までの予防に総合的に取り組む。がん検診の無料クーポン配布や、働き盛り世代を意識した各種運動教室などで健康づくりを進める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">女性特有のがん検診受診率</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和3年第3回川本町議会定例会</span></p><p class="qs">子宮頸がん・乳がん検診の低い受診率の捉え方と原因、現在の取り組みと向上策、受けやすい環境づくりや広報活動、受診でポイントを付与する案などを質した。</p></li><li><p class="qt">健康づくりとスポーツ振興</p><p class="qm"><a href="members/p0013.html#s-qs">中平茂明</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">生涯スポーツの推進として、スポーツ団体への支援や指導者の確保、体育協会とかわもとスポーツクラブの連携、大会の中止や日程変更、ニュースポーツや体力測定、中高の部活動と女子野球タウン登録、グラウンド・ゴルフ場の整備を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-09">部活動</a><a class="tag" href="topic_tourism.html#topic-04">スポーツ振興</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">人口減少社会への対応</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和4年第3回川本町議会定例会</span></p><p class="qs">人口減少社会への対応として、税収減による行政サービス低下、空き家や耕作放棄地等の増加、地域コミュニティの機能低下への対処と、合計特殊出生率、不妊治療助成、特定健診、子育て支援を質した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-03">少子化対策と出生率</a><a class="tag" href="topic_childcare.html#topic-04">子育ての経済的支援</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_population.html#topic-01">人口減少</a><a class="tag" href="topic_population.html#topic-04">空き家対策</a><a class="tag" href="topic_agriculture.html#topic-02">耕作放棄地と農地の利用</a><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ポイント付与対象の健診受診者への拡大<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">ポイント付与の対象を特定健診・がん検診の受診者に拡大するなど、地域社会のデジタル化やデジタルディバイド対策に寄与する取り組みを推進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06">
+<p class="yh"><b>令和6年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">健康寿命の延伸と生涯現役</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和6年第3回川本町議会定例会</span></p><p class="qs">町民の健康寿命延伸の取組として、データヘルス計画等の成果と課題、特定健診の目標設定や受診勧奨、特定保健指導の実施状況と体制、後期高齢者健診への骨粗鬆症検査の追加、医療費適正化、人生会議やエンディングノートの取組を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ライフステージに応じたスポーツ振興<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">活動団体と連携し、心身の健康増進に向けてライフステージに応じた運動機会の提供と環境整備に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">加藤病院施設群の新築移転支援と健康づくりの仕組みづくり<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">「地域総合ヘルスケアステーションかわもと施設群」の順調な進捗と新病院の始動を側面的に支援する。町民が主体的に健康づくりや介護予防に取り組む仕組みづくりを進め、ニーズに沿ったサービス提供へ連携する。</p></li><li><p class="it-t">生活習慣病の保健指導<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">糖尿病、高血圧、肥満の対象者に個別訪問や電話で保健指導を行う。早期の生活習慣改善で合併症や重症化を防ぎ、健康寿命の延伸を目指す。</p></li><li><p class="it-t">ライフステージに応じたスポーツ振興<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">活動団体と連携し、ライフステージに応じた運動機会の提供と環境整備に努め、心身の健康増進を図る。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-06"><h3>障害者支援</h3>
+<p class="terms">語: 障害者支援、障害者、バリアフリー、ユニバーサルデザイン、補聴器、医療的ケア児、手話言語条例</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="障害者支援"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 29%"><span class="yv" style="--h:100.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">H27</span></button><button type="button" class="ybtn pol" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="true" aria-label="R1 令和元年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn pol" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">高齢者に優しい町づくり</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>平成24年第2回川本町議会定例会</span></p><p class="qs">高齢者が安心安全に暮らせる町づくりの具体的な取り組みとして、デマンド交通の実績、広報のカタカナ表記への日本語併記や分かりやすい周知、公営住宅のバリアフリー化と高齢者の住み替えを認める特例を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a></div></li><li><p class="qt">障がい者にやさしい町づくり</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成24年第4回川本町議会定例会</span></p><p class="qs">町施設のスロープ化・バリアフリー化と今後の対応、改正障害者基本法で加わったサービス、窓口対応のマニュアル化と研修、点字表示・点字ブロック・音響式信号機の整備、手話奉仕員等の充実を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">障害者就労施設への業務委託<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">障害者優先調達推進法により、自治会配布物の仕分けや発送業務等を町内の障害者就労施設に委託し、就業の促進に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">高齢者が暮らしやすい施策</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成27年第3回川本町議会定例会</span></p><p class="qs">高齢者が暮らしやすい施策として、まげなタクシーの拡充、買い物難民への支援、役場庁舎移転に伴う来庁困難の救済、災害時の避難誘導と避難方法の見直し、介護予防と生きがい対策、平屋建てバリアフリー高齢者住宅の必要性を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-01">地域公共交通の維持</a><a class="tag" href="topic_infrastructure.html#topic-14">買い物弱者と移動販売</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">障がい者就労施設への業務委託の拡大<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">自治会配布物の仕分け・発送業務に加え、新たに役場庁舎のトイレ清掃を川本ワークスに委託する。障害者優先調達推進法に則り、障がい者の社会参加と経済的自立を促進する。</p></li><li><p class="it-t">障害者差別解消法の周知<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">4月1日に施行される障害者差別解消法の周知を図る。障がいを理由とした不当な差別のないまちづくりを目指す。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">障がい者の社会参加・自立の促進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">障害者優先調達推進法に則り、関係機関と連携して障がい者の社会参加や自立の促進に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01">
+<p class="yh"><b>令和元年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">人権問題への本町の対応</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>令和元年第2回川本町議会定例会</span></p><p class="qs">人権問題の実態、人権研修、障害者差別解消法の対応要領と公表を質し、元嘱託職員が訴える役場内の障害者差別について、事実認識、処分の根拠と指針、第三者委員会での調査、再発防止の周知、町長の責任を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-03">会計年度任用職員と非正規職員</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">小・中学校施設の修繕と避難所機能の改修<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">小・中学校基礎調査の結果を基に必要な修繕を行うほか、避難所機能を果たせるよう体育館への多目的トイレ設置やバリアフリー化などの改修を実施する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">町民球場の改修（長寿命化計画策定と基本設計）<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和12年度の国民スポーツ大会軟式野球会場となる町民球場を、安全を前提にユニバーサルデザインを意識して改修する。令和7年度は都市公園の長寿命化計画を策定し、基本設計を行う。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-07"><h3>生活保護と生活困窮</h3>
+<p class="terms">語: 生活保護と生活困窮、生活保護、生活困窮、低所得者、格差、重層的支援体制</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="生活保護と生活困窮"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 33%"><span class="yv" style="--h:100.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn pol" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn pol" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 12%"><span class="yv" style="--h:36.4%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 12%"><span class="yv" style="--h:36.4%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="true" aria-label="R4 令和4年度 14%"><span class="yv" style="--h:42.4%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">福祉事務所の運営<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">生活保護の保護者の割合が県内で松江市に次いで高い中、県をはじめ関係機関と連携し、福祉事務所の良好な運営に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>33%</span><span>触れた議員 2人／質問に立った議員 6人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">第6期介護保険事業計画</p><p class="qm"><a href="members/p0009.html#s-qs">大畑茂久</a><span>一般質問</span><span>平成26年第2回川本町議会定例会</span></p><p class="qs">第6期介護保険事業計画に向け、消費税増税に伴う低所得者の負担軽減の検討、保険料算定の資産割の廃止、所得段階の判定における世帯の扱いの検討を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">既存商店と企業の支援策</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>平成26年第3回川本町議会定例会</span></p><p class="qs">疲弊する地元商店・企業への支援策と新規参入支援への不満に対する方針、農業と商業の支援予算の格差、国の地方創生の資金を逃さず町の発展に生かすことを質した。</p><div class="tg"><a class="tag" href="topic_population.html#topic-06">地方創生と総合戦略</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活保護受給者の自立支援と生活困窮者支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">受給者の自立支援を続けるとともに、生活保護に至る前の生活困窮者への支援を充実・強化して貧困の連鎖を断ち切る。県をはじめ関係機関と連携し、福祉事務所の良好な運営に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者自立支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">4月開始の生活困窮者自立支援制度により、生活保護に至る前の段階の生活困窮者への支援を充実・強化する。</p></li><li><p class="it-t">第6期介護保険事業計画に基づく保険料設定と低所得者対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">27年度から29年度を目途とする第6期邑智郡介護保険事業計画では、保険料の月額基準額が6,760円となり、所得段階は11段階とする。低所得の段階は乗率を国基準より低く設定し、第1段階はさらに5％軽減する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">情報発信と携帯電話不感など情報格差の是正<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">整備した光ファイバー網を活用し有線テレビなどで情報発信に努める。携帯電話の不感対策など情報格差の是正にも引き続き取り組む。</p></li><li><p class="it-t">生活困窮者自立支援事業の社会福祉協議会への委託<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">町に置いていた相談窓口を含め、4月から社会福祉協議会へ委託して実施する。既存事業と併せ、地域福祉活動の拠点としての役割が強化されるとしている。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域情報発信と情報格差の是正<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">光ファイバー網を活用した有線テレビなどで情報発信に努め、「まげなねっと」の番組充実と携帯電話の不感地域対策などに引き続き取り組む。</p></li><li><p class="it-t">生活困窮者の自立相談支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">生活困窮状態にある方やその恐れのある方への支援を充実させ、相談窓口を置く社会福祉協議会など関係機関との連携を一層強化する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">ギガスクール構想の進捗</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和3年第1回川本町議会定例会</span></p><p class="qs">ギガスクール構想について、町の進捗状況と問題点・課題、自治体間でＩＣＴ活用の格差が生じる懸念、どんな学びを目指し何のためのＩＣＴ教育なのかを質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-08">学校のＩＣＴ化</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に社会福祉協議会などとの連携を強化し、生活困窮者やその懸念のある方へのセーフティネット機能を高める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">地域間の教育格差</p><p class="qm"><a href="members/p0012.html#s-qs">香取亜希</a><span>一般質問</span><span>令和3年第2回川本町議会定例会</span></p><p class="qs">地域間の教育格差という文脈において、本町の教育環境の現状に対する認識と取るべき対策について、教育長の見解を問うた。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の自立支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に、社会福祉協議会などの関係機関と連携して自立支援を行う。生活困窮となった方々に寄り添い、セーフティネットの役割を果たす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04">
+<p class="yh"><b>令和4年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">行政デジタル化の推進計画</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第2回川本町議会定例会</span></p><p class="qs">行政デジタル化の推進計画として、DX推進計画の策定と構想、AI・RPA活用を含むオンライン化や情報システム標準化、マイナンバーカードの普及、官民データ活用、情報格差の解消、人材の確保育成などを質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-09">行政のデジタル化</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の自立支援とセーフティネット<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に、社会福祉協議会などの関係機関と連携し、生活困窮となった方に寄り添いながらセーフティネットの役割を果たす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者への相談支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に社会福祉協議会などの関係機関と連携し、生活困窮となった人に寄り添いながらセーフティネットの役割を果たす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の自立支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に社会福祉協議会などの関係機関と連携し、生活困窮となった人に寄り添いながらセーフティネットの役割を果たす。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-08"><h3>感染症対策</h3>
+<p class="terms">語: 感染症対策、新型コロナウイルス感染症、コロナ禍、ワクチン接種、ＰＣＲ検査、感染拡大、緊急事態宣言、休校、PCR検査、新型コロナ、コロナ感染症、新型インフルエンザ、ワクチン、予防接種、変異株</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="感染症対策"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 14%"><span class="yv" style="--h:28.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 14%"><span class="yv" style="--h:28.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 50%"><span class="yv" style="--h:100.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 38%"><span class="yv" style="--h:76.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 29%"><span class="yv" style="--h:58.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="true" aria-label="R6 令和6年度 12%"><span class="yv" style="--h:24.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町の危機管理体制</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成28年第2回川本町議会定例会</span></p><p class="qs">町の危機管理体制として、防災の基本方針、前年度の自然災害・感染症対策の実施状況、緊急連絡と関係機関との連携、災害対策本部と情報収集設備、防災計画やハザードマップの改訂と公開、避難場所の表示と備蓄、要援護者の避難手段や支援、耐震や防災無線の誤報対応などを質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-03">避難所と要支援者の避難</a><a class="tag" href="topic_safety.html#topic-05">災害情報の伝達</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">肺炎球菌ワクチン接種</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>令和2年第1回川本町議会定例会</span></p><p class="qs">肺炎球菌ワクチン接種の現行の補助制度を質すとともに、接種の促進と周知、定期接種の節目以外の任意接種への補助の考えを質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>50%</span><span>触れた議員 4人／質問に立った議員 8人</span><span>論点 8件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">新型コロナ感染症への対応</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">新型コロナ対策として、第一次経済対策の相談・申請状況、感染が長引く場合の新たな対策、自粛要請と解除の基準を問い、補助金の課税の扱いや丁寧な周知、川本アラートや独自の検査体制も質した。</p><div class="tg"><a class="tag" href="topic_industry.html#topic-05">物価高騰と経済対策</a></div></li><li><p class="qt">新型コロナウイルス対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">新型コロナ対策として、休業等の被害を受けた事業者への支援や広報、国の補正予算を踏まえた町長の考え、児童生徒の学力サポートと塾費用助成、ＩＣＴ環境整備と支援員、通学時のマスク着用を質した。</p></li><li><p class="qt">今後の災害対策</p><p class="qm"><a href="members/p0013.html#s-qs">中平茂明</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">今後の災害対策として、各地区の宅地嵩上げと川本地区の堤防整備の進捗、因原地内の内水排水の能力や指揮命令と連絡の体制、訓練の実施、新型コロナを考慮した避難体制と他市町村との連携を質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-02">治水と河川改修</a></div></li><li><p class="qt">コロナ禍での防災対策</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">コロナ禍での防災対策として、町民の安全をどう守るのかを問うとともに、自治会単位の避難訓練の見直し、強制力のある指示を出せる誘導指導者の必要性、自治会が負う責任の範囲と検証の体制を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li><li><p class="qt">小中学校教育の今後</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">小・中学校教育の今後について、休校を受けた児童生徒の学力回復の対策、新入生など学習の定着が不十分な児童生徒への対応、ふるさと学習での教育委員会による注意点や指導を質した。</p><div class="tg"><a class="tag" href="topic_education.html#topic-06">ふるさと教育</a></div></li><li><p class="qt">コロナ禍の災害対応と治水</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">コロナ禍の7月豪雨の避難状況と防災の改善策、備蓄品、対策予算の執行、治水の要望活動と国県の感触、被災者の不安の原因認識、被災者の意見集約支援と流域治水の事業案検討を質した。</p><div class="tg"><a class="tag" href="topic_safety.html#topic-01">豪雨災害と土砂災害</a><a class="tag" href="topic_safety.html#topic-02">治水と河川改修</a><a class="tag" href="topic_safety.html#topic-03">避難所と要支援者の避難</a></div></li><li><p class="qt">コロナ禍の地域医療体制</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">感染者が出た場合の対応と人権への配慮や医療体制、病院との訓練や情報交換、住民向けの安心ガイドの作成、加藤病院と邑智病院の将来構想と支援を質した。</p></li><li><p class="qt">コロナ下の事業者支援と接種</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和3年第1回川本町議会定例会</span></p><p class="qs">新型コロナ対策として、新年度の事業所支援と行事の進め方、ワクチンを個別接種とした経緯と接種の段取り、接種後の待機への対処、副反応など町民へのリスク説明を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>38%</span><span>触れた議員 3人／質問に立った議員 8人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">コロナ対策と収束後の町づくり</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第2回川本町議会定例会</span></p><p class="qs">コロナ対策と収束後の町づくりとして、ワクチン接種が遅れる要因と全町民への接種の考え方、接種会場の環境、事業所・町民への補償と生活支援、経済活性化を質した。</p></li><li><p class="qt">ワクチン接種の時期の差</p><p class="qm"><a href="members/p0003.html#s-qs">植田昌平</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">新型コロナワクチンの2回目接種完了時期に邑南町と差が生じた理由の検証と、基礎疾患のある人などへの配慮、邑智病院での接種に向けた美郷町と共同した働きかけを質した。</p></li><li><p class="qt">新型コロナ対策と町内経済回復</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">新型コロナ対策と町内経済・町民生活の回復として、危機管理体制、ワクチン接種、無料PCR検査会場、自宅療養者や濃厚接触者の支援、配食サービス、介護施設の面会室整備、学校の感染防止、経済ビジョンを質した。</p></li><li><p class="qt">業務継続計画</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">業務継続計画について、新型コロナに対応した計画の状況、不審者や放火への備え、緊急時の職員招集の見通し、参集できない職員が増えた場合の対処を含む内容の精査を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">新型コロナワクチンの接種体制整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 3</span></span></span></p><p class="it-x">町民向けのワクチン接種を社会医療法人仁寿会・加藤病院による個別接種とする方向で進める。4月下旬に高齢者から開始できるよう接種券を送付し、円滑な接種に努める。</p></li><li><p class="it-t">道の駅の感染症対策と影響事業所への補助<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">第4次となる今年度の補正予算に道の駅の感染症対策費用を計上する。依然として感染症の影響を受けている事業所への補助事業の費用は令和3年度当初予算に計上する。</p></li><li><p class="it-t">感染拡大防止と地域経済回復の取り組み<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">全国の感染状況を注視し、国・県の措置や指導のもと地域医療機関と緊密に連携する。感染拡大の防止と地域経済の回復に全力で取り組む。</p></li><li><p class="it-t">畜産経営の安定化支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">繁殖雌牛の更新助成や予防接種の補助などにより、畜産経営の安定化や強化を進める。</p></li><li><p class="it-t">図書館の感染症対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">図書館内の感染症対策を徹底し、利用者へのサービス向上に努める。</p></li><li><p class="it-t">悠邑ふるさと会館の感染症対策と利用促進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">悠邑ふるさと会館で感染症対策に万全を期して利用環境を整える。今後は音響機能や照明設備等を新たな活用プランの提案とともに広報し、利用を促進する。</p></li><li><p class="it-t">避難訓練と防災・減災対策の推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 3</span></span></span></p><p class="it-x">啓発活動に一層力を入れ、感染症対策も考慮した避難訓練を継続し、消防団や自主防災組織と連携して防災・減災対策を推進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">電子決済の普及事業</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第2回川本町議会定例会</span></p><p class="qs">コロナ禍の町内事業者支援となる電子決済普及事業について、J-Coin Payを選んだ理由と他の決済手段との違いや費用対効果、周知と説明、期間の再延長、みずほ・合銀との協定締結を質した。</p></li><li><p class="qt">放課後の子ども居場所事業</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和4年第4回川本町議会定例会</span></p><p class="qs">子ども子育て支援事業計画の役割と第一期の効果、放課後居場所事業の活動状況やコロナ禍での運営、指導員等の研修、放課後児童健全育成事業の導入、放課後子ども総合プランを質した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-04">子育ての経済的支援</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">新型コロナワクチンの接種推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">3回目のワクチン接種を早期に完了するため、2月21日から集団接種を実施し、5歳以上11歳以下の小児には公立邑智病院による集団接種を進める。1・2回目が未完了の方も含め、希望する全ての方が早期に接種できるよう取り組む。</p></li><li><p class="it-t">感染拡大防止と地域経済の回復対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">町民の命と暮らし、町内事業者を守るため、国や県、医療機関等と連携し、感染拡大防止と地域経済の回復に必要な対策に取り組む。</p></li><li><p class="it-t">ワンストップ窓口「かわもと暮らし」の相談支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">観光・交流機能を担うワンストップ窓口で、オンライン化などコロナ禍での新たなスタイルに対応しつつ、情報発信や相談支援を行う。</p></li><li><p class="it-t">定住促進住宅の建設と空き家活用型住宅事業<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">コロナ禍で見合わせていた定住促進住宅の建設と、新たに民間事業者と連携した空き家活用の定住促進住宅事業に取り組み、住環境を整備する。</p></li><li><p class="it-t">畜産経営の安定化支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">新たに1名の若手新規就農者が畜産に取り組む予定で、繁殖雌牛の更新助成や予防接種の補助などにより経営の安定化と強化を進める。</p></li><li><p class="it-t">コロナ影響事業者の支援と消費喚起<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">コロナ禍で影響を受けている事業者を支援し、落ち込んでいる消費を喚起する。</p></li><li><p class="it-t">文化事業の企画と利用促進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">感染症対策に万全を期し、町民が安全に楽しめる企画や、情報発信と利用促進に努める。</p></li><li><p class="it-t">避難所の環境整備と防災訓練の継続<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">避難所のテレビ受信環境やスロープ等を整備し、感染症対策を考慮して運営や避難訓練を継続する。消防団や自主防災組織と連携して防災・減災対策を強化する。</p></li><li><p class="it-t">広聴活動の推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">町民との意見交換会やパブリックコメントなど様々な機会を捉え、コロナ禍でも声が届きやすい環境づくりに取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">新型コロナウイルス感染症対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">5類への引き下げに伴う医療体制や公費支援の措置の検討状況を注視する。国や県、医療機関等と緊密に連携し、感染拡大防止と地域経済の回復に必要な対策に取り組む。</p></li><li><p class="it-t">畜産の新規就農者の経営支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">若手新規就農者の飼育頭数拡大に向け、繁殖雌牛の更新助成や予防接種の補助などにより経営の安定化と強化を支援する。</p></li><li><p class="it-t">外国語に親しむ活動の充実<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">コロナ禍で中断していたALTによる保育所訪問を再開し、児童生徒の学校外での外国語活動の機会を設けるなど、語学力と異文化理解を高める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06">
+<p class="yh"><b>令和6年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">帯状疱疹ワクチン接種</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和6年第3回川本町議会定例会</span></p><p class="qs">帯状疱疹ワクチン接種について、接種効果に対する町の認識、接種の推奨による将来的な医療費削減への見解、町独自の接種費用助成を行う方向性を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">畜産経営の安定化支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">繁殖雌牛の更新助成や予防接種の補助に加え、新たに飼養牛の購入を支援し、経営安定化を促進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">畜産農家の経営安定助成<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">飼料価格高騰や子牛価格下落の影響を受ける畜産農家に、繁殖雌牛の更新や予防接種の助成に加え、新たに飼料購入を助成する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-09"><h3>ひとり親家庭の支援</h3>
+<p class="terms">語: ひとり親家庭の支援、母子家庭、児童扶養手当、ひとり親</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="ひとり親家庭の支援"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="true" aria-label="H26 平成26年度 17%"><span class="yv" style="--h:100.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H26">
+<p class="yh"><b>平成26年度</b><span>17%</span><span>触れた議員 1人／質問に立った議員 6人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">老老介護と子どもの貧困</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成26年第4回川本町議会定例会</span></p><p class="qs">老老介護、子どもの貧困、ひとり親家庭の本町の実態と、問題点への対応策や支援策、国の方策などを取り入れて暮らしやすい町にする取り組みを質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ひとり親家庭の自立支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">ひとり親家庭の就業促進と経済的自立に向けて、自立支援教育訓練給付金事業などで総合的に支援する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-10"><h3>医療費の抑制</h3>
+<p class="terms">語: 医療費の抑制、医療費</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="医療費の抑制"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 14%"><span class="yv" style="--h:36.8%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn pol" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn pol" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn pol" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 12%"><span class="yv" style="--h:31.6%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 29%"><span class="yv" style="--h:76.3%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn pol" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn pol" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="true" aria-label="R6 令和6年度 38%"><span class="yv" style="--h:100.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">子育て支援の拡充</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成24年第2回川本町議会定例会</span></p><p class="qs">子育て支援として、保育料の全額免除を第2子以降へ広げることと中学校卒業までの医療費無料化について、対象児童数の推移と必要な予算、他自治体の状況を踏まえ、早期の実施を求めた。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-04">子育ての経済的支援</a></div></li><li><p class="qt">来年度の予算編成</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成24年第4回川本町議会定例会</span></p><p class="qs">平成25年度予算編成の力点を問い、近隣と比べた医療費・保育料の水準、小中学校の給食費補助の検討、削減財源を活用した子育て支援・定住対策の実現、雇用創出への町長の決意を質した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-04">子育ての経済的支援</a><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a><a class="tag" href="topic_industry.html#topic-01">企業誘致と工業団地</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">小中学生への医療費助成の拡充<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子育て家庭の負担軽減のため、小学校から中学校卒業までの児童生徒の1カ月の限度額を入院2,000円、通院1,000円とし、薬剤費を無料とする。</p></li><li><p class="it-t">国民健康保険税の改定<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国保医療費の増加で基金の枯渇が見込まれるため、7月の本算定時に保険税の改定を予定する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">福祉医療費助成制度の見直し<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">制度の見直しにより、26年10月1日から病院で支払う自己負担限度額が引き下げられ、対象者が拡大される。</p></li><li><p class="it-t">医療費適正化事業の検証と新対策の検討<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">23年度から3年間取り組んだ川本町医療費適正化事業を26年度に検証し、適正化に向けた新たな対策を検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">医療費適正化の取り組み<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">30年度を目途とする医療費適正化事業により、分析を伴いながら予防から早期発見・早期治療につなげ、医療費を引き下げる努力をする。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国民健康保険は一人当たり医療費が県内1位の状況が続いている。特定健診の受診率を上げ、予防から早期発見・早期治療につなげて医療費の適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">医療と国保行政の対応</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第2回川本町議会定例会</span></p><p class="qs">地域医療構想の病床削減への本町の対応、国保県単位化に伴う県の保険税試算の受け止めと医療費の反映、国保は社会保障制度との認識と町の文書の訂正、一般会計からの繰り入れ、医療費対策、基金を活用した保険税の引き下げを質した。</p></li><li><p class="qt">国保行政の改善</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成29年第3回川本町議会定例会</span></p><p class="qs">国保の県単位化を前に、社会保障制度としての位置付けと「まちの予算」の文言訂正、医療費適正化の取組と体制強化、滞納状況と短期・資格証の発行や滞納者対応、保険者努力支援制度への懸念、独自の減免制度を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-10">税と徴収</a></div></li><li><p class="qt">国保税の負担軽減</p><p class="qm"><a href="members/p0010.html#s-qs">山口節雄</a><span>一般質問</span><span>平成30年第1回川本町議会定例会</span></p><p class="qs">国民健康保険の県単位化に伴い、過去5年間の値上げの率と理由、高すぎる国保税の引き下げ、第2子以降の均等割廃止と所得割の引き下げ、保健師の確保など医療費適正化の方策を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療費の高い状況が続いているため、特定健診の受診率を上げ、予防から早期発見・早期治療につなげて医療費適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費抑制<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">30年度から都道府県が財政運営の責任主体となる中、依然高い医療費の抑制に向け、保健事業などに積極的に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">県の子育て支援と教育見直し</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>令和元年第4回川本町議会定例会</span></p><p class="qs">島根県の少人数学級編成の見直しと子育て支援拡充が町に及ぼす影響として、子育てサポートセンターへの県の支援、医療費助成で浮く財源の使途、健診等での保護者支援を質した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-04">子育ての経済的支援</a></div></li><li><p class="qt">高校支援の医療費無償化</p><p class="qm"><a href="members/p0009.html#s-qs">大畑茂久</a><span>一般質問</span><span>令和2年第1回川本町議会定例会</span></p><p class="qs">島根中央高校の志願者激減を受け、志願者増に向けた18歳までの子ども医療費無償化を、県の無償化で生じる財源の活用も含めて検討するよう提起した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-04">子育ての経済的支援</a><a class="tag" href="topic_education.html#topic-13">高校の魅力化と存続</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">疾病予防による健康寿命の延伸<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">疾病の予防、早期発見・早期治療、重症化予防により健康寿命の延伸に重点的に取り組み、医療費や介護保険費用の適正化も期待する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">保育料・医療費の無償化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">子育て世代の経済的負担を軽減するため、保育料の完全無償化や中学生までの医療費無償化等を継続する。</p></li><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">依然として医療費が高い状況にあるため、県や国保連合会などと連携して医療費の適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の生活習慣病対策と健診受診率向上<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">一人当たり医療費が高い状況が続いているため、引き続き生活習慣病対策と健診受診率の向上に取り組む。</p></li><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療機関と連携したハイリスク者の重症化予防、重複多受診者への適切な受診促進、ジェネリック医薬品の普及啓発などで医療費の適正化に努める。</p></li><li><p class="it-t">子どもの医療費無償化の継続<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">昨年高校生まで拡充した医療費の無償化などにより、子育て世代の経済的負担軽減を継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">生活習慣病対策や健診受診率の向上に引き続き取り組み、医療費の適正化に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の医療費適正化と健診受診率向上<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">人間ドック助成や、電子決済普及事業と連動した各種健診へのインセンティブなどにより、疾病の早期発見・生活習慣病対策と健診受診率の向上に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06">
+<p class="yh"><b>令和6年度</b><span>38%</span><span>触れた議員 3人／質問に立った議員 8人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">健康寿命の延伸と生涯現役</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和6年第3回川本町議会定例会</span></p><p class="qs">町民の健康寿命延伸の取組として、データヘルス計画等の成果と課題、特定健診の目標設定や受診勧奨、特定保健指導の実施状況と体制、後期高齢者健診への骨粗鬆症検査の追加、医療費適正化、人生会議やエンディングノートの取組を質した。</p></li><li><p class="qt">帯状疱疹ワクチン接種</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和6年第3回川本町議会定例会</span></p><p class="qs">帯状疱疹ワクチン接種について、接種効果に対する町の認識、接種の推奨による将来的な医療費削減への見解、町独自の接種費用助成を行う方向性を質した。</p></li><li><p class="qt">身寄りのない高齢者の問題</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>令和6年第4回川本町議会定例会</span></p><p class="qs">身寄りのない高齢者の増加を踏まえ、現在の対応状況と今後の取組の要否、死亡時の医療費や遺体・遺骨の扱いと費用負担、エンディングノートの啓発を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">国民健康保険の健診受診促進と医療費適正化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">人間ドック助成や「まげなポイント」付与と連動した動機づけで、疾病の早期発見・生活習慣病対策と健診受診率向上に取り組む。定期通院者からの情報提供も健診数に含まれるため、積極的な情報提供を求める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">人間ドック受診費用助成と健康診断の充実<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">医療費の適正化に向けて人間ドックの受診費用を助成し、各種健康診断の内容を充実して受診率を向上する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-11"><h3>社会福祉協議会と地域福祉</h3>
+<p class="terms">語: 社会福祉協議会と地域福祉、社会福祉協議会、社協、地域福祉</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="社会福祉協議会と地域福祉"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn pol" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 14%"><span class="yv" style="--h:100.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn pol" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn pol" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn pol" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="true" aria-label="R4 令和4年度 14%"><span class="yv" style="--h:100.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn pol" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">高齢者の助け合いシステムづくりの検討<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">訪問調査の情報を基に、引きこもり防止や生きがいづくりなど、住み慣れた地域で安心して暮らす助け合いシステムづくりを社会福祉協議会等と連携して検討する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">成年後見制度の取り組み</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成29年第1回川本町議会定例会</span></p><p class="qs">本町の成年後見制度の活用が近隣より著しく遅れているとして、町社会福祉協議会への依頼による法人後見の早期実施と予算や人員への認識、関係機関の会議への出席、制度利用支援事業の周知方法を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">見守り安心ネットワークと高齢者の生きがいづくり<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">高齢者が住み慣れた地域で生活できるよう、社会福祉協議会などと連携する。見守り安心ネットワークを充実し、健康づくりや生きがいづくりを支援する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者自立支援事業の社会福祉協議会への委託<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">町に置いていた相談窓口を含め、4月から社会福祉協議会へ委託して実施する。既存事業と併せ、地域福祉活動の拠点としての役割が強化されるとしている。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の自立相談支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">生活困窮状態にある方やその恐れのある方への支援を充実させ、相談窓口を置く社会福祉協議会など関係機関との連携を一層強化する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">関係機関と連携した地域福祉の推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">社会福祉協議会をはじめ関係機関と連携し、住民の福祉向上に取り組む。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に社会福祉協議会などとの連携を強化し、生活困窮者やその懸念のある方へのセーフティネット機能を高める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の自立支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に、社会福祉協議会などの関係機関と連携して自立支援を行う。生活困窮となった方々に寄り添い、セーフティネットの役割を果たす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04">
+<p class="yh"><b>令和4年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">加藤病院移転と地域包括ケア</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第4回川本町議会定例会</span></p><p class="qs">加藤病院の新築移転に伴う地元自治会等への説明会、地域包括ケアシステムの進捗状況、社会福祉協議会の事務所の環境整備、川本モデルの地域包括ケアの条例化について質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">移転新築完了までの福祉拠点の暫定対応<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">令和6年春に予定される移転新築の完了まで、社会福祉協議会の事務所を役場庁舎内に移し、子育てサポートセンター事業は川本小学校集会室で運営するなどして対応する。</p></li><li><p class="it-t">生活困窮者の自立支援とセーフティネット<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に、社会福祉協議会などの関係機関と連携し、生活困窮となった方に寄り添いながらセーフティネットの役割を果たす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域福祉計画の改定<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">他の計画との調整を図りながら、地域福祉の推進に関する事項を一体的に定めた地域福祉計画を改定する。</p></li><li><p class="it-t">生活困窮者への相談支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に社会福祉協議会などの関係機関と連携し、生活困窮となった人に寄り添いながらセーフティネットの役割を果たす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">生活困窮者の自立支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">福祉事務所を中心に社会福祉協議会などの関係機関と連携し、生活困窮となった人に寄り添いながらセーフティネットの役割を果たす。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">民生児童委員の活動環境整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">民生児童委員が3年に1度の改選期を迎えるにあたり、社会福祉協議会と連携して活動しやすい環境整備に努める。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+</section>
+
+<section class="sec count" id="s-count"><h2>このページの数え方</h2><dl><dt>割合と論点の件数</dt><dd>割合は、触れた議員／その年度に質問に立った議員です。同じ議員が同じ年度に何度触れても1人と数えます。論点の件数は、この話題が割り当てられた論点の数で、1人が複数の論点で触れる事が有ります。</dd><dt>色分けの線</dt><dd>触れた議員が質問に立った議員の25%以上の年度を濃い色、10%以上を薄い色にしています。割合は整数に丸めて示し、色の濃さは丸める前の値で決めています。</dd><dt>話題の割り当て</dt><dd>論点の題と要約に、上の「語」が含まれるかどうかで機械的に割り当てています。長い語を先に当てる事等、数え方の全体は話題の入口の「<a href="topics.html#s-count">このページの数え方</a>」に有ります。</dd><dt>施政方針の事業と印</dt><dd>施政方針・所信表明に掲げた事業の内、事業の名前と要約にこの話題の語が含まれる物を、掲げた年度に出しています。「議会が先に問うた」「行政が自ら掲げた」「掲げた後に質問された」の印の数え方は、施政方針と議会の動きの「<a href="policy_speech.html#s-count">このページの数え方</a>」と同じです。前後関係を示す物で、因果を示す物ではありません。</dd><dt>年度の途中</dt><dd>最初の年度は後の年度より、最新の年度はそれまでの年度より、会議の数が少ない物に「途中」の印を付けています。</dd><dt>会議録の範囲</dt><dd>数えているのは、会議録の有る期間の質問です。会議録の対象期間は「<a href="about.html#s-src">このレポートについて › 出典</a>」の表に在ります。範囲の断りを含む限界は、同じページの「限界」に纏めています。</dd><dt>年度</dt><dd>年度は4月から翌年3月までです。</dd><dt>期</dt><dd>期の範囲と定義は「<a href="about.html#s-ki">このレポートについて › 期の定義</a>」に在ります。</dd></dl></section>
+</main>
+<footer class="foot">
+<p>v9.12.0</p>
+<p>川本町議会レポート — 車座プロジェクト ／ <a href="about.html">このレポートについて</a></p>
+<p>本レポートは会議録データの分類・集計結果です。分析的な判断は含まれていません。</p>
+<p><a href="https://github.com/yakumo-factory/kurumaza-pages/issues" target="_blank" rel="noopener">ご意見・ご感想はこちら</a></p>
+</footer>
+</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  /* Maps keyed by attribute values have no prototype, so a key such as "constructor"
+     never resolves to an inherited member. */
+  function dict() { return Object.create(null); }
+  var MORE_FIRST = dict();
+  MORE_FIRST.summary = 5;
+  MORE_FIRST.line = 10;
+  var seq = 0;
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function newId(prefix) {
+    var id;
+    do { seq += 1; id = prefix + seq; } while (doc.getElementById(id));
+    return id;
+  }
+  function idOf(el, prefix) { if (!el.id) { el.id = newId(prefix); } return el.id; }
+  /* Operators and panes belong to the nearest enclosing scope only (nesting). */
+  function scopeOf(el) { return el.closest("[data-switch]"); }
+  function own(scope, selector) {
+    return Array.prototype.filter.call(scope.querySelectorAll(selector), function (el) {
+      return scopeOf(el) === scope;
+    });
+  }
+  function keyOf(el) { return el.getAttribute("data-switch-key"); }
+  function isTab(el) { return el.getAttribute("role") === "tab"; }
+  function setOn(op, on) {
+    if (op.hasAttribute("aria-selected")) { op.setAttribute("aria-selected", on ? "true" : "false"); }
+    if (op.hasAttribute("aria-pressed")) { op.setAttribute("aria-pressed", on ? "true" : "false"); }
+    if (isTab(op)) { op.tabIndex = on ? 0 : -1; }
+  }
+  function isOn(op) {
+    return op.getAttribute("aria-selected") === "true" || op.getAttribute("aria-pressed") === "true";
+  }
+  /* Scroll only the operator's own strip sideways, so loading never moves the page (3.9). */
+  function nudge(op) {
+    var strip = op.parentElement;
+    if (!strip || strip.scrollWidth <= strip.clientWidth) { return; }
+    var s = strip.getBoundingClientRect();
+    var r = op.getBoundingClientRect();
+    if (r.left < s.left) { strip.scrollLeft -= s.left - r.left; }
+    else if (r.right > s.right) { strip.scrollLeft += r.right - s.right; }
+  }
+
+  /* ---- switch: pick one operator, show its pane, in its scope (3.6, 3.9) ---- */
+  function pick(op, focus) {
+    var scope = scopeOf(op);
+    if (!scope) { return; }
+    var key = keyOf(op);
+    each(own(scope, "[data-switch-key]"), function (o) { setOn(o, keyOf(o) === key); });
+    each(own(scope, "[data-switch-pane]"), function (p) {
+      p.hidden = p.getAttribute("data-switch-pane") !== key;
+    });
+    if (focus) { op.focus(); }
+    op.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  each(doc.querySelectorAll("[data-switch]"), function (scope) {
+    var panes = dict();
+    each(own(scope, "[data-switch-pane]"), function (p) { panes[p.getAttribute("data-switch-pane")] = p; });
+    each(own(scope, "[data-switch-key]"), function (op) {
+      var pane = panes[keyOf(op)];
+      if (pane) { op.setAttribute("aria-controls", idOf(pane, "v9-pane-")); }
+      if (isTab(op)) {
+        op.tabIndex = isOn(op) ? 0 : -1;
+        if (pane) {
+          pane.setAttribute("role", "tabpanel");
+          pane.setAttribute("aria-labelledby", idOf(op, "v9-tab-"));
+        }
+      }
+      if (isOn(op)) { nudge(op); }
+    });
+  });
+
+  doc.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!(target instanceof Element)) { return; }
+    var op = target.closest("[data-switch-key]");
+    if (op) { pick(op, false); return; }
+    var row = target.closest("[data-pick-row]");
+    if (row && !target.closest("a, button, input, select, textarea, summary, label")) {
+      var rowOp = row.querySelector("[data-switch-key]");
+      if (rowOp) { pick(rowOp, true); }
+    }
+  });
+
+  /* ---- tabs: left / right arrows (Home / End) move the choice and the focus (2.10) ---- */
+  doc.addEventListener("keydown", function (ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) { return; }
+    var tab = ev.target instanceof Element ? ev.target.closest("[role=tab][data-switch-key]") : null;
+    if (!tab) { return; }
+    var list = tab.closest("[role=tablist]");
+    if (!list) { return; }
+    var tabs = Array.prototype.filter.call(list.querySelectorAll("[role=tab][data-switch-key]"), function (t) {
+      return t.closest("[role=tablist]") === list;
+    });
+    var at = tabs.indexOf(tab);
+    var to = -1;
+    if (ev.key === "ArrowRight") { to = (at + 1) % tabs.length; }
+    else if (ev.key === "ArrowLeft") { to = (at - 1 + tabs.length) % tabs.length; }
+    else if (ev.key === "Home") { to = 0; }
+    else if (ev.key === "End") { to = tabs.length - 1; }
+    if (to < 0) { return; }
+    ev.preventDefault();
+    pick(tabs[to], true);
+  });
+
+  /* ---- 「残り○件」: first 5 / 10 items, the button shows all and back (3.10) ---- */
+  each(doc.querySelectorAll("[data-more]"), function (list) {
+    var first = MORE_FIRST[list.getAttribute("data-more")];
+    var button = list.nextElementSibling;
+    if (!first || !button || !button.classList.contains("more")) { return; }
+    var items = Array.prototype.filter.call(list.children, function (el) { return el.tagName === "LI"; });
+    var rest = items.length - first;
+    if (rest <= 0) { return; }
+    var open = false;
+    function apply() {
+      each(items, function (li, i) { li.hidden = !open && i >= first; });
+      button.textContent = open ? "最初の" + first + "件だけにする" : "残り" + rest + "件を表示";
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    button.setAttribute("aria-controls", idOf(list, "v9-more-"));
+    button.addEventListener("click", function () { open = !open; apply(); });
+    apply();
+    button.hidden = false;
+  });
+
+  /* ---- phone menu: .menu toggles .side.open with aria-expanded (2.8). At phone width the
+     closed sidebar is only moved off screen, so it is made inert: out of the tab order and
+     away from assistive tech until opened (2.10). Without JS nothing is inert. ---- */
+  var side = doc.getElementById("side");
+  var menu = doc.querySelector(".crumb .menu");
+  var phone = window.matchMedia ? window.matchMedia("(max-width:640px)") : null;
+  function sync() {
+    if (!side) { return; }
+    side.inert = !!(phone && phone.matches) && !side.classList.contains("open");
+  }
+  /* A sidebar that is the URL's target is shown by CSS (.side:target, the no-JS way in).
+     Closing it drops the target without moving the page, so it never stays shown but inert. */
+  function untarget() {
+    if (!side.matches(":target")) { return; }
+    var x = window.scrollX, y = window.scrollY;
+    location.replace("#");
+    window.scrollTo(x, y);
+  }
+  function setMenu(opened) {
+    if (!side || !menu) { return; }
+    side.classList.toggle("open", opened);
+    menu.setAttribute("aria-expanded", opened ? "true" : "false");
+    if (!opened) { untarget(); }
+    sync();
+  }
+  if (side && menu) {
+    sync();
+    /* The script runs before the target is applied, so read the URL's fragment. */
+    if (location.hash === "#side") { setMenu(true); }
+    if (phone) {
+      if (phone.addEventListener) { phone.addEventListener("change", sync); }
+      else if (phone.addListener) { phone.addListener(sync); }
+    }
+    menu.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var opening = !side.classList.contains("open");
+      setMenu(opening);
+      if (opening) {
+        var first = side.querySelector("a[href]");
+        if (first) { first.focus(); }
+      }
+    });
+    doc.addEventListener("click", function (ev) {
+      if (side.classList.contains("open") && !side.contains(ev.target)) { setMenu(false); }
+    });
+    doc.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && side.classList.contains("open")) { setMenu(false); menu.focus(); }
+    });
+    each(side.querySelectorAll("a[href]"), function (a) {
+      a.addEventListener("click", function () { setMenu(false); });
+    });
+  }
+
+  /* ---- section TOC: mark the section in view, as the legacy shell does ---- */
+  var tocLinks = side ? side.querySelectorAll('.toc a[href^="#"]') : [];
+  var linkById = dict();
+  var sections = [];
+  function mark(link) {
+    each(tocLinks, function (a) { a.removeAttribute("aria-current"); });
+    link.setAttribute("aria-current", "location");
+  }
+  each(tocLinks, function (a) {
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var section = doc.getElementById(id);
+    if (!section) { return; }
+    linkById[id] = a;
+    sections.push(section);
+    a.addEventListener("click", function () { mark(a); });
+  });
+  if ("IntersectionObserver" in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      each(entries, function (en) {
+        if (en.isIntersecting && linkById[en.target.id]) { mark(linkById[en.target.id]); }
+      });
+    }, { rootMargin: "0px 0px -68% 0px", threshold: 0 });
+    each(sections, function (s) { spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
