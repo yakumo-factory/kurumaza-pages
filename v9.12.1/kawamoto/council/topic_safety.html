@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja" data-shell="v9">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>防災と地域の安全 — 川本町議会レポート</title>
+<style>
+/* spacing-exceptions: 0 1px 2px 3px 5px 6px 7px 9px 10px 26px 34px */
+/* reason: every value above is kept from the mock (docs/mocks/v9/v9.css) so the look does not change. */
+/* v9 style layer of the council report (canonical; the mock is now a record of decisions).
+   Fixed layout: b (tinted page + left-ruled headings, white boxes only for data), body text capped at 45em, white page.
+   Raw colors live only in the :root token definitions below; everything else uses var(--*).
+   A dark scheme would swap the :root values only; no dark color-scheme media block is kept here.
+   Component CSS (tables, switches, question lists, cards, ...) is appended by the component tasks. */
+:root{
+  /* colors */
+  --bg:#ffffff; --surface:#ffffff; --side:#f7f8fa;
+  --ink:#1c1e26; --ink-soft:#4d5263; --ink-faint:#656a7e; --zero:#8a8fa3; --rest:#c3c6cf; --rest-soft:#eceef1;
+  --line:#e2e4ea; --line-soft:#eef0f4;
+  --accent:#3a4a8c; --accent-ink:#2c3a70; --accent-soft:#eceff8;
+  --a2:#6b76b0; --a3:#a9b0d3; --a4:#d5d9ec; --a5:#eceef7;
+  --on-accent:#ffffff; /* text on an --accent fill */
+  /* shadows (the mock's raw rgba() values, moved into tokens) */
+  --shadow-card:0 1px 2px rgba(28,30,38,.04),0 8px 24px -18px rgba(28,30,38,.25);
+  --shadow-hover:0 6px 18px -12px rgba(58,74,140,.5);
+  --shadow-overlay:0 0 40px rgba(0,0,0,.2);
+  /* per-person colors: the --accent hue (228deg, saturation 41%) at HSL lightness 17/28/39/50/61/72%,
+     dark to light; --person-3 is --accent itself. CIE L* steps are about 9-13 apart. */
+  --person-1:#19203d; --person-2:#2a3564; --person-3:#3a4a8c; --person-4:#4a5fb4; --person-5:#7282c4; --person-6:#99a5d5;
+  /* spacing steps */
+  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:40px; --sp7:64px;
+  --radius:8px;
+  --cap:45em; /* body text cap (45 characters) */
+  --fs:15px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{ background:var(--bg); color:var(--ink); font-size:var(--fs); line-height:1.75;
+  font-family:"Yu Gothic UI","Yu Gothic","游ゴシック","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  font-feature-settings:"palt"; -webkit-text-size-adjust:100%; }
+a{ color:var(--accent); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.scroll:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.ic{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+/* ---- shell: sidebar ---- */
+.shell{ display:flex; min-height:100vh; }
+.side{ width:252px; flex:none; background:var(--side); border-right:1px solid var(--line); padding:var(--sp4) var(--sp3);
+  position:sticky; top:0; height:100vh; overflow-y:auto; font-size:14px; }
+.side .back{ display:flex; gap:var(--sp2); align-items:center; color:var(--ink-faint); text-decoration:none; font-size:12.5px; padding:var(--sp1) var(--sp2); }
+.side .rep{ margin:var(--sp2) 0 var(--sp4); padding:var(--sp2) var(--sp3); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); font-weight:700; display:flex; gap:var(--sp2); align-items:center; }
+.side .grp{ margin-top:var(--sp4); }
+.side .gh{ font-size:11.5px; color:var(--ink-faint); letter-spacing:.06em; padding:0 var(--sp2) var(--sp1); }
+.side a.it{ display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); border-radius:6px; color:var(--ink-soft); text-decoration:none; }
+.side a.it:hover{ background:var(--accent-soft); color:var(--accent-ink); }
+.side a.it[aria-current]{ background:var(--accent-soft); color:var(--accent-ink); font-weight:700; }
+.side details > summary{ list-style:none; cursor:pointer; display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); color:var(--ink-soft); border-radius:6px; }
+.side details > summary::-webkit-details-marker{ display:none; }
+.side details > summary::after{ content:""; margin-left:auto; border:4px solid transparent; border-left-color:var(--ink-faint); transform:translateX(2px); transition:transform .15s; }
+.side details[open] > summary::after{ transform:rotate(90deg) translateX(2px); }
+.side .sub{ padding-left:26px; }
+.side .sub a.it{ padding:var(--sp1) var(--sp2); font-size:13.5px; }
+.side .toc{ margin:2px 0 var(--sp2) 34px; border-left:1px solid var(--line); }
+.side .toc a{ display:block; padding:3px var(--sp3); font-size:12.5px; color:var(--ink-faint); text-decoration:none; }
+.side .toc a:hover{ color:var(--accent-ink); }
+/* the section in view, marked by the shell script (not in the mock) */
+.side .toc a[aria-current]{ color:var(--accent-ink); font-weight:700; box-shadow:inset 2px 0 0 var(--accent); }
+/* report switch: the legacy cross-nav block sits in .rep under the report name */
+.side .rep{ flex-wrap:wrap; }
+.side .rep a.rep-link{ display:flex; gap:var(--sp2); align-items:center; flex:1 1 auto; color:inherit; text-decoration:none; }
+.side .rep a.rep-link:hover,.side .rep a.rep-link[aria-current]{ color:var(--accent-ink); }
+.side .rep .cross-nav{ flex-basis:100%; font-weight:400; font-size:12.5px; }
+.side .cross-nav-inner{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp2); }
+.side .cross-nav a{ color:var(--accent); text-decoration:none; }
+.side .cross-nav-sep{ color:var(--line); }
+
+/* ---- shell: breadcrumb and page frame ---- */
+.main{ flex:1; min-width:0; }
+.crumb{ font-size:12.5px; color:var(--ink-faint); padding:var(--sp3) var(--sp6); border-bottom:1px solid var(--line-soft); background:var(--bg); }
+.crumb b{ color:var(--ink); font-weight:600; }
+.page{ max-width:1080px; padding:var(--sp6) var(--sp6) var(--sp7); }
+.menu{ display:none; }
+
+/* ---- page head: kicker, title, lead (the how-to box is a component) ---- */
+.kicker{ display:inline-block; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; margin-bottom:var(--sp2); }
+h1{ font-size:28px; line-height:1.35; margin:0 0 var(--sp3); letter-spacing:.02em; }
+.lead{ max-width:var(--cap); color:var(--ink-soft); margin:0 0 var(--sp5); }
+
+/* ---- sections: layout b (tinted page + left-ruled heading; white box only for data) ---- */
+/* --measure is the wrap width of body text in a section: the cap by default;
+   .sec.fit follows the section (= table) width and still stops at the cap. */
+.sec{ --measure:var(--cap); margin:0 0 var(--sp7); }
+.sec.fit{ --measure:min(var(--cap), 100%); }
+.sec > h2{ font-size:20px; line-height:1.4; margin:0 0 var(--sp3); border-left:4px solid var(--accent); padding-left:var(--sp3); }
+.sec h3{ font-size:17px; margin:var(--sp6) 0 var(--sp2); }
+.sec h4.sub{ font-size:14px; margin:var(--sp4) 0 var(--sp2); color:var(--ink-soft); }
+.prose{ max-width:var(--measure, var(--cap)); margin:0 0 var(--sp4); color:var(--ink-soft); }
+.meta{ max-width:var(--measure, var(--cap)); font-size:13px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.terms{ max-width:var(--measure, var(--cap)); font-size:12.5px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.data{ margin:0 0 var(--sp4); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp4);
+  box-shadow:var(--shadow-card); }
+
+/* ---- footer (tinted) ---- */
+.foot{ border-top:1px solid var(--line); padding:var(--sp5) var(--sp6); font-size:12.5px; color:var(--ink-faint); background:var(--side); }
+.foot a{ color:var(--accent); }
+.foot p{ margin:0; }
+.foot p + p{ margin-top:var(--sp1); }
+/* the one <noscript> note of the shell (requirement 3.8) */
+.noscript{ margin:0; padding:var(--sp2) var(--sp6); font-size:12.5px; background:var(--accent-soft); color:var(--accent-ink); }
+
+/* ---- mobile: sidebar becomes an overlay menu, body is one column ---- */
+@media (max-width:640px){
+  .side{ position:fixed; left:0; top:0; z-index:40; transform:translateX(-100%); transition:transform .2s; box-shadow:var(--shadow-overlay); }
+  .side.open{ transform:none; }
+  .side:target{ transform:none; }
+  .menu{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; margin-right:var(--sp2); border:1px solid var(--line); border-radius:8px; background:var(--surface); vertical-align:middle; }
+  .crumb{ padding:var(--sp2) var(--sp4); position:sticky; top:0; z-index:30; }
+  .page{ padding:var(--sp5) var(--sp4) var(--sp6); }
+  h1{ font-size:23px; }
+  .data{ padding:var(--sp3); }
+  .foot{ padding:var(--sp4); }
+  .noscript{ padding:var(--sp2) var(--sp4); }
+}
+
+/* ---- components (4.1): how-to box, counting section, tag, link rows, stacked band, policy marks ---- */
+/* how-to box: the mock's list indent of 1.2em is put on the --sp4 step (16px at 14px text vs 16.8px). */
+.howto{ max-width:var(--cap); border-left:3px solid var(--a3); background:var(--accent-soft); padding:var(--sp3) var(--sp4); border-radius:0 var(--radius) var(--radius) 0; margin:0 0 var(--sp6); font-size:14px; }
+.howto h2{ all:unset; display:block; font-weight:700; font-size:13px; color:var(--accent-ink); margin-bottom:var(--sp1); }
+.howto ul{ margin:0; padding-left:var(--sp4); }
+.howto li{ margin:2px 0; }
+.count{ font-size:14px; }
+.count dl{ margin:0; max-width:var(--cap); }
+.count dt{ font-weight:700; margin-top:var(--sp3); }
+.count dd{ margin:var(--sp1) 0 0; color:var(--ink-soft); }
+/* small tag: one part, four variants (legacy tag / ab / sk / rtag) */
+.tag{ display:inline-block; font-size:12px; line-height:1.6; padding:0 9px; border-radius:999px; border:1px solid var(--a4); background:var(--accent-soft); color:var(--accent-ink); }
+.tag.rest{ border-color:var(--line); background:var(--line-soft); color:var(--ink-faint); }
+.tag.role{ background:var(--surface); }
+.tag.out{ border-color:var(--line); background:var(--line-soft); color:var(--ink-soft); }
+/* link rows: page name + one-line description + arrow, ruled rows (not cards) */
+.llist{ list-style:none; margin:var(--sp2) 0 0; padding:0; max-width:var(--cap); border-top:1px solid var(--line); }
+.llist li{ border-bottom:1px solid var(--line); }
+.lrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--sp3); padding:var(--sp3) var(--sp2); text-decoration:none; color:var(--ink); }
+.lrow:hover{ background:var(--accent-soft); }
+.lrow .lt{ display:flex; gap:var(--sp2); align-items:center; font-weight:700; color:var(--accent-ink); }
+.lrow:hover .lt{ text-decoration:underline; text-underline-offset:3px; }
+.lrow .lt .ic{ color:var(--accent); }
+.lrow .ld{ grid-column:1; font-size:13px; color:var(--ink-soft); }
+.lrow .ar{ grid-column:2; grid-row:1 / span 2; align-self:center; color:var(--accent); }
+/* stacked band: tones 1-5 run dark to light; a legend may reuse the same tone classes */
+.stack{ display:flex; height:16px; border-radius:2px; overflow:hidden; }
+.stack .seg{ width:var(--w); }
+.stack .t1, .stacklegend .t1{ background:var(--accent-ink); }
+.stack .t2, .stacklegend .t2{ background:var(--accent); }
+.stack .t3, .stacklegend .t3{ background:var(--a2); }
+.stack .t4, .stacklegend .t4{ background:var(--a3); }
+.stack .t5, .stacklegend .t5{ background:var(--a4); }
+.stacklegend{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp4); font-size:12.5px; color:var(--ink-soft); margin:var(--sp3) 0 0; }
+.stacklegend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+/* policy marks: fixed-width columns so the marks line up across items */
+.pmarks{ display:inline-grid; grid-template-columns:8.6em 8.2em; column-gap:var(--sp3); align-items:baseline; }
+.pmark{ font-size:11.5px; padding:0 var(--sp2); border-radius:999px; line-height:1.7; white-space:nowrap; text-align:center; }
+.pmark.council{ background:var(--accent); color:var(--on-accent); }
+.pmark.executive{ background:var(--a3); color:var(--ink); }
+.pmark.after{ border:1px solid var(--a2); color:var(--accent-ink); }
+.pmark.none{ border:1px dashed var(--a3); color:var(--ink-faint); }
+
+/* ---- components (4.2): table + scale bar, heat cells, number cells ---- */
+/* a table wider than the page scrolls inside this wrapper, never the page (2.8; the mock's .scroll) */
+.scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.tbl{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.tbl th,.tbl td{ padding:7px 10px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:middle; }
+.tbl thead th{ font-size:12px; color:var(--ink-faint); font-weight:600; border-bottom:1px solid var(--line); white-space:nowrap; }
+.tbl tbody th{ font-weight:600; }
+.tbl tbody tr:last-child > *{ border-bottom:0; }
+.tbl .num{ text-align:right; white-space:nowrap; }
+.tbl a{ text-decoration:none; }
+.tbl a:hover{ text-decoration:underline; }
+.tbl tr.total > *{ border-top:1px solid var(--line); font-weight:700; }
+/* the caption names the table for assistive tech only; the visible title is the heading above the box */
+.tbl > caption{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* unified columns: name, scale bar (takes the rest), numbers */
+.cols{ table-layout:fixed; }
+.cols .c-name{ width:15em; }
+.cols .c-num{ width:5.5em; }
+.barcell{ padding-right:var(--sp4)!important; }
+/* the bar element is left out for 0, so no width rule hides it */
+.hbar{ display:block; height:10px; width:var(--w); min-width:2px; background:var(--accent); border-radius:2px; }
+/* catch-all rows (その他・当たる話題なし) are grey */
+.hbar.rest{ background:var(--rest); }
+.tbl tr.rest th{ font-weight:400; color:var(--ink-soft); }
+/* minor row: a sub-item indented under its parent (scale_table row key "minor"). */
+.tbl tr.minor th{ padding-left:var(--sp5); font-weight:400; color:var(--ink-soft); }
+/* heat steps (light type), both families always on: table.heat fills the cell (td.l3-l0),
+   any table fills the number's pill (td.num .h3-.h1). Steps are chosen by the caller. */
+.heat td.l3, td.num .h3{ background:var(--a4); color:var(--accent-ink); font-weight:700; }
+.heat td.l2, td.num .h2{ background:var(--a5); color:var(--ink-soft); }
+.heat td.l1, td.num .h1{ background:none; color:var(--ink-faint); }
+td.num .hr{ background:var(--rest-soft); color:var(--ink-soft); }
+td.num .h3, td.num .h2, td.num .h1, td.num .hr{ display:inline-block; min-width:2.6em; padding:1px var(--sp1); border-radius:3px; text-align:center; }
+/* a table zero is a faint 0; 「—」 is only for "no data / not applicable" */
+.zero, .heat td.l0{ color:var(--zero); }
+
+/* ---- mobile: the scale bar goes under the numbers at full width ---- */
+@media (max-width:640px){
+  .tbl.cols, .tbl.cols thead, .tbl.cols tbody{ display:block; }
+  .tbl.cols colgroup, .tbl.cols thead th:nth-child(2){ display:none; }
+  /* --n (number columns) is set on the table by the scale_table macro */
+  .tbl.cols tr{ display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--n),auto); column-gap:var(--sp3); align-items:baseline; border-bottom:1px solid var(--line-soft); }
+  .tbl.cols thead tr{ border-bottom-color:var(--line); }
+  .tbl.cols tr > *{ border-bottom:0!important; }
+  .tbl.cols td.barcell{ grid-column:1 / -1; grid-row:2; padding-top:0; padding-bottom:var(--sp2); }
+  /* as on the desktop, the last row has no rule of its own (the box edge or .panes draws it) */
+  .tbl.cols tbody tr:last-child{ border-bottom:0; }
+  /* the total row has no bar: drop its empty bar cell (it made a blank second line) and draw
+     the rule on the row, since per-cell rules break at the grid's column gaps */
+  .tbl.cols tr.total td.barcell{ display:none; }
+  .tbl.cols tr.total{ border-top:1px solid var(--line); }
+  .tbl.cols tr.total > *{ border-top:0; }
+}
+
+/* ---- components (4.3): switches, pick rows, 「残り○件」, question ---- */
+/* hidden always wins, also over a component's display (grid rows, flex lists) */
+[hidden]{ display:none!important; }
+/* period tabs, year buttons, chips: one row that scrolls sideways on a phone (3.9) */
+.tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:0 0 var(--sp3); overflow-x:auto; }
+.tab{ font:inherit; font-size:14px; background:none; border:0; border-bottom:3px solid transparent; padding:var(--sp2) var(--sp4); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.tab[aria-selected="true"]{ color:var(--accent-ink); border-bottom-color:var(--accent); font-weight:700; }
+.ystrip{ display:flex; gap:var(--sp1); overflow-x:auto; padding-bottom:var(--sp2); margin:0 0 var(--sp4); border-bottom:1px solid var(--line); }
+.ybtn{ font:inherit; font-size:12.5px; font-weight:600; line-height:1.35; flex:1 0 40px; padding:5px 0 var(--sp1); border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.ybtn:hover{ border-color:var(--a3); }
+.ybtn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* year buttons, form "count" (council-v9-topics, mock 05): the year over its topic count, 「途中」 under a year in progress */
+.ystrip.count .ybtn{ display:flex; flex-direction:column; align-items:center; gap:0; }
+.ystrip.count .ybtn .yl{ font-size:12.5px; font-weight:600; white-space:nowrap; }
+.ystrip.count .ybtn b{ font-size:10.5px; font-weight:400; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+.ystrip.count .ybtn b::after{ content:"話題"; }
+.ystrip.count .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; font-weight:400; text-align:center; }
+.ystrip.count .ybtn[aria-pressed="true"] b{ color:var(--on-accent); opacity:.85; }
+/* year buttons, form "bars" (council-v9-topics, mock 06): a bar per year, faded when it cannot be pressed,
+   a dot at the bar's root for a year with policy items only, a faint ground when pressed */
+.ystrip.bars .ybtn{ display:flex; flex-direction:column; align-items:center; gap:2px; flex:1 0 34px; padding:var(--sp1) 0; border:0; background:none; font-weight:400; }
+.ystrip.bars .ybtn .yv{ display:block; width:12px; height:56px; background:linear-gradient(to top,var(--a3) var(--h),transparent var(--h)); border-radius:2px; }
+.ystrip.bars .ybtn .yl{ font-size:10.5px; color:var(--ink-faint); white-space:nowrap; }
+.ystrip.bars .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; text-align:center; }
+.ystrip.bars .ybtn:hover:not([disabled]){ background:var(--line-soft); }
+.ystrip.bars .ybtn[disabled]{ cursor:default; opacity:.45; }
+.ystrip.bars .ybtn.pol .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--a3) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn.pol[aria-pressed="true"] .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--accent) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent-ink); }
+.ystrip.bars .ybtn[aria-pressed="true"] .yv{ background:linear-gradient(to top,var(--accent) var(--h),transparent var(--h)); }
+.chips{ display:flex; gap:var(--sp2); flex-wrap:nowrap; overflow-x:auto; margin:0 0 var(--sp3); padding-bottom:2px; }
+.chip{ font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px var(--sp3); cursor:pointer; white-space:nowrap; }
+.chip[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* rows-pick table: the whole row is pressable; the chosen row is tinted with a left rule */
+.pickbtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:600; color:var(--ink); width:100%; }
+tr.pick{ cursor:pointer; }
+tr.pick:hover > *{ background:var(--line-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) > *{ background:var(--accent-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) .pickbtn{ color:var(--accent-ink); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) th{ box-shadow:inset 3px 0 0 var(--accent); }
+.panes{ margin-top:var(--sp4); padding-top:var(--sp2); border-top:1px solid var(--line); }
+.panes h4.sub{ margin-top:var(--sp2); }
+/* one question: title -> meta line (member, kind, meeting) -> summary -> tags; li.line is the one-line form */
+.qlist{ list-style:none; margin:0; padding:0; }
+.qlist li{ padding:var(--sp3) 0; border-top:1px dashed var(--line); }
+.qlist li:first-child{ border-top:0; }
+.qt{ margin:0; font-weight:700; }
+.qm{ margin:2px 0 var(--sp1); font-size:12.5px; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:0 var(--sp3); }
+.qm a{ font-weight:600; }
+.qs{ margin:0; max-width:var(--cap); color:var(--ink-soft); font-size:14px; }
+.qlist .tg{ display:flex; flex-wrap:wrap; gap:var(--sp1); margin:var(--sp1) 0 0; }
+.qlist .tg a.tag{ text-decoration:none; }
+.qlist li.line{ padding:var(--sp1) 0; border-top:1px solid var(--line-soft); }
+.qlist li.line .qt{ font-weight:600; font-size:13.5px; }
+.qlist li.line .qm{ margin:0; }
+/* 「残り○件を表示」: drawn hidden; the behaviour script shows it and sets its text */
+.more{ font:inherit; font-size:13.5px; margin:var(--sp3) 0 0; padding:var(--sp2) var(--sp4); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--accent); cursor:pointer; }
+.more:hover{ border-color:var(--a3); }
+/* member pages (council-v9-members): 「…にも当たる」 under a question; a lone key button in a table
+   cell (the period name, mock 08's plink); a period row with no term (「在任していない」) */
+.qlist .also{ margin:var(--sp1) 0 0; font-size:12px; color:var(--ink-faint); }
+.keybtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:700; color:var(--accent); }
+.keybtn:hover{ text-decoration:underline; }
+.keybtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+.tbl tr.off > *{ color:var(--ink-faint); }
+.tbl tr.off th{ font-weight:400; }
+
+/* ---- mobile: a picked row of a unified-column table is tinted as one band ---- */
+@media (max-width:640px){
+  .tbl.cols tr.pick:has([aria-pressed="true"]){ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }
+  .tbl.cols tr.pick > *{ background:none!important; box-shadow:none!important; }
+}
+
+</style>
+<style>
+.heat{ min-width:900px; }
+.heat thead th.yr{ text-align:center; padding:6px 2px; line-height:1.2; }
+.heat .yr .era{ display:block; font-size:10.5px; font-weight:400; }
+.heat .yr .era.dim{ visibility:hidden; }
+.heat .yr .yn{ display:block; font-size:13px; color:var(--ink-soft); }
+.heat .yr .part{ display:block; font-size:10px; font-weight:400; color:var(--ink-faint); }
+.heat tbody tr:not(.grp) > *{ padding-top:3px; padding-bottom:3px; }
+.heat td.num{ text-align:center; padding-left:0; padding-right:0; font-size:12px; }
+.heat tbody th{ position:sticky; left:0; background:var(--surface); width:13em; font-size:13px; white-space:nowrap; z-index:1; font-weight:400; padding-left:var(--sp4); }
+.heat .corner{ position:sticky; left:0; background:var(--surface); z-index:2; }
+.heat tr.grp th{ position:sticky; left:0; padding:var(--sp3) var(--sp2) var(--sp1); font-size:12.5px; font-weight:700; color:var(--accent-ink); background:var(--surface); border-bottom:1px solid var(--line); text-align:left; }
+.heat tr.grp th a{ position:sticky; left:var(--sp2); }
+.yh2{ font-size:15px; margin:0 0 var(--sp2); padding-bottom:var(--sp1); border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:var(--sp3); color:var(--accent-ink); }
+.yh2 .den{ margin-left:auto; font-size:12.5px; font-weight:400; color:var(--ink-faint); }
+.yh2 .part, .yh .part{ font-size:11.5px; font-weight:400; color:var(--ink-faint); border:1px solid var(--line); border-radius:999px; padding:0 var(--sp2); }
+.yh{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp1) var(--sp3); margin:0 0 var(--sp2); font-size:13px; color:var(--ink-soft); }
+.yh b{ font-size:15px; color:var(--accent-ink); }
+.empty{ color:var(--ink-faint); font-size:13.5px; margin:var(--sp2) 0; }
+.ylist{ list-style:none; margin:0; padding:0; }
+.ylist li a{ display:grid; grid-template-columns:10.5em minmax(8em,15em) minmax(0,1fr) 7em; gap:var(--sp3); align-items:center; padding:5px var(--sp1); text-decoration:none; color:var(--ink); border-radius:6px; }
+.ylist li a:hover{ background:var(--accent-soft); }
+.ylist .dv{ font-size:12px; color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ylist .nm{ font-weight:600; font-size:14px; }
+.ylist li a:hover .nm{ color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; }
+.ylist .nv{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ylist .nv b{ font-size:14px; }
+.ylist .nv .of{ margin-left:var(--sp2); font-size:12px; color:var(--ink-faint); }
+@media (max-width:640px){
+  .ylist li a{ grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"dv dv" "nm nv" "br br"; gap:0 var(--sp2); padding:var(--sp2) 0; border-bottom:1px solid var(--line-soft); border-radius:0; }
+  .ylist .dv{ grid-area:dv; }
+  .ylist .nm{ grid-area:nm; }
+  .ylist .nv{ grid-area:nv; }
+  .ylist .br{ grid-area:br; margin-top:var(--sp1); }
+  .yh2{ flex-wrap:wrap; }
+  .yh2 .den{ margin-left:0; width:100%; }
+  .heat tbody th{ width:9em; max-width:9em; white-space:normal; font-size:12px; line-height:1.4; padding-left:var(--sp2); }
+}
+.topic{ margin:0 0 var(--sp7); scroll-margin-top:var(--sp4); }
+.topic > h3{ margin-top:0; padding-bottom:var(--sp2); border-bottom:2px solid var(--a4); }
+.pol-y{ margin-top:var(--sp4); padding:var(--sp3) var(--sp4); background:var(--accent-soft); border-radius:var(--radius); }
+.pol-y h4{ margin:0 0 var(--sp2); font-size:13px; color:var(--accent-ink); }
+.pol-y .pol-go{ margin-left:var(--sp3); font-weight:400; font-size:12.5px; }
+.ilist{ list-style:none; margin:0; padding:0; }
+.ilist li{ padding:var(--sp2) 0; border-top:1px solid var(--a4); }
+.ilist li:first-child{ border-top:0; padding-top:0; }
+.it-t{ margin:0; font-weight:600; font-size:14px; }
+.it-c{ margin-left:var(--sp3); font-weight:400; display:inline-flex; vertical-align:1px; white-space:nowrap; }
+.it-x{ margin:2px 0 0; font-size:13px; color:var(--ink-soft); max-width:var(--cap); }
+@media (max-width:640px){
+  .it-c{ display:block; margin:var(--sp1) 0 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="ic-hall" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></symbol>
+  <symbol id="ic-topics" viewBox="0 0 24 24"><path d="M4 6h10v7H8l-4 3z"/><path d="M14 9h6v7l-3-2h-5v-1"/></symbol>
+  <symbol id="ic-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24"><path d="M6 21V4h12v17M3 21h18M9.5 8h1M13.5 8h1M9.5 12h1M13.5 12h1M10.5 21v-4h3v4"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="ic-about" viewBox="0 0 24 24"><path d="M5 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5V19a1.3 1.3 0 0 0-1.3-1.3H5z"/><path d="M5 5.5A1.3 1.3 0 0 0 3.7 6.8v11.9A1.3 1.3 0 0 1 5 17.7"/></symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="12" x2="12" y2="4"/><line x1="12" y1="12" x2="18.9" y2="15.6"/></symbol>
+  <symbol id="ic-speech" viewBox="0 0 24 24"><path d="M4.5 7a1.5 1.5 0 0 1 1.5-1.5h12A1.5 1.5 0 0 1 19.5 7v6.5a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.4V15H6a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+  <symbol id="ic-topic" viewBox="0 0 24 24"><path d="M5 6.5h9.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H9.5L6.5 17v-2.5H5A1.5 1.5 0 0 1 3.5 13V8A1.5 1.5 0 0 1 5 6.5z"/><path d="M18 9.5h.5A1.5 1.5 0 0 1 20 11v4.5a1.5 1.5 0 0 1-1.5 1.5H18v2l-2.6-2h-2.9"/></symbol>
+</svg>
+<div class="shell">
+<nav class="side sidebar" id="side" aria-label="レポートの目次">
+<a class="back" href="../../index.html"><svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>川本町／車座プロジェクト</a>
+<div class="rep"><a class="rep-link" href="index.html"><svg class="ic" aria-hidden="true"><use href="#ic-hall"/></svg>議会レポート</a>
+    <nav class="cross-nav" aria-label="レポート間ナビゲーション">
+        <div class="cross-nav-inner">
+            <a href="../../index.html" class="cross-nav-portal">ポータル</a>
+        </div>
+    </nav>
+</div>
+<a class="it" href="about.html"><svg class="ic" aria-hidden="true"><use href="#ic-book"/></svg>このレポートについて</a>
+<div class="grp"><div class="gh">話題</div>
+<a class="it" href="topics.html"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>議会で語られてきた話題</a>
+<details open><summary><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>区分</summary><div class="sub">
+<a class="it" href="topic_safety.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#ic-topic"/></svg>防災と地域の安全</a>
+<div class="toc"><a href="#topic-01">豪雨災害と土砂災害</a><a href="#topic-02">治水と河川改修</a><a href="#topic-03">避難所と要支援者の避難</a><a href="#topic-04">自主防災組織と消防団</a><a href="#topic-05">災害情報の伝達</a><a href="#topic-06">交通安全と防犯</a><a href="#topic-07">大規模地震と耐震化</a></div>
+</div></details>
+</div>
+<div class="grp"><div class="gh">議員の活動</div>
+<a class="it" href="members.html"><svg class="ic" aria-hidden="true"><use href="#ic-person"/></svg>議員の名簿</a>
+</div>
+<div class="grp"><div class="gh">首長と執行部</div>
+<a class="it" href="policy_speech.html"><svg class="ic" aria-hidden="true"><use href="#ic-speech"/></svg>施政方針と議会の動き</a>
+<a class="it" href="executives.html"><svg class="ic" aria-hidden="true"><use href="#ic-building"/></svg>首長と執行部の答弁</a>
+</div>
+<div class="grp"><div class="gh">議会の活動</div>
+<a class="it" href="bill_breakdown.html"><svg class="ic" aria-hidden="true"><use href="#ic-pie"/></svg>議案</a>
+</div>
+</nav>
+<div class="main">
+<div class="crumb"><button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="目次をひらく"><svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg></button>川本町・議会レポート / <a href="topics.html">議会で語られてきた話題</a> / <b>防災と地域の安全</b></div>
+<noscript><p class="noscript">期・年度などの切替には JavaScript を使います。JavaScript が無効の時は、それぞれ最初に選ばれている内容だけを表示しています。<a href="#side">目次をひらく</a></p></noscript>
+<main class="page">
+<span class="kicker">話題</span>
+<h1 class="page-title">防災と地域の安全</h1>
+<p class="lead">川本町議会の一般質問について、区分「防災と地域の安全」の話題毎に、年度毎に何人の議員が触れたか、実際にどんな質問が有ったか、施政方針のどの事業とつながるかを並べています。</p>
+<aside class="howto"><h2>このページの読み方</h2><ul><li>割合は、その年度に質問に立った議員の内、その話題に触れた議員の割合です。議員全員に対する割合ではありません。</li><li>1つの年度だけを取り出して議会の性格を読まず、複数の年度を並べて見て下さい。</li></ul></aside>
+
+<section class="sec" id="s-trend"><h2>この区分の話題</h2>
+<p class="prose">話題毎に、年度毎の割合を並べています。他の区分と並べた全体の推移は<a href="topics.html">話題の入口</a>に有ります。</p>
+<div class="data"><p class="meta">数は、その年度に質問に立った議員の内、その話題に触れた議員の割合（%）です。濃い色は25%以上、薄い色は10%以上です。「—」は、その年度の質問のデータが無い事を示します。</p><div class="scroll"><table class="tbl heat"><caption>この区分の話題</caption><thead><tr><th scope="col" class="corner">話題 ＼ 年度</th><th scope="col" class="yr"><span class="era">平成</span><span class="yn">24</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">25</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">26</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">27</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">28</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">29</span></th><th scope="col" class="yr"><span class="era dim">平成</span><span class="yn">30</span></th><th scope="col" class="yr"><span class="era">令和</span><span class="yn">元</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">2</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">3</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">4</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">5</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">6</span></th><th scope="col" class="yr"><span class="era dim">令和</span><span class="yn">7</span><span class="part">途中</span></th></tr></thead><tbody><tr><th scope="row"><a href="#topic-01">豪雨災害と土砂災害</a></th><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">17</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-02">治水と河川改修</a></th><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l3"><span class="h3">43</span></td><td class="num l3"><span class="h3">62</span></td><td class="num l3"><span class="h3">62</span></td><td class="num l3"><span class="h3">43</span></td><td class="num l3"><span class="h3">43</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-03">避難所と要支援者の避難</a></th><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l3"><span class="h3">50</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l3"><span class="h3">25</span></td><td class="num l3"><span class="h3">38</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l3"><span class="h3">25</span></td></tr><tr><th scope="row"><a href="#topic-04">自主防災組織と消防団</a></th><td class="num l3"><span class="h3">29</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">17</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l3"><span class="h3">29</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l3"><span class="h3">25</span></td></tr><tr><th scope="row"><a href="#topic-05">災害情報の伝達</a></th><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l3"><span class="h3">33</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-06">交通安全と防犯</a></th><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">17</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l2"><span class="h2">12</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr><tr><th scope="row"><a href="#topic-07">大規模地震と耐震化</a></th><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">14</span></td><td class="num l2"><span class="h2">17</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td><td class="num l0"><span class="zero">0</span></td></tr></tbody></table></div></div>
+</section>
+
+<section class="sec" id="s-topics"><h2>話題ごとに見る</h2>
+<section class="topic" id="topic-01"><h3>豪雨災害と土砂災害</h3>
+<p class="terms">語: 豪雨災害と土砂災害、豪雨災害、土砂災害、７月豪雨、７月豪雨災害、7月豪雨、7月豪雨災害</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="豪雨災害と土砂災害"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 14%"><span class="yv" style="--h:56.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 14%"><span class="yv" style="--h:56.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 17%"><span class="yv" style="--h:68.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn pol" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn pol" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 25%"><span class="yv" style="--h:100.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 14%"><span class="yv" style="--h:56.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 12%"><span class="yv" style="--h:48.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="true" aria-label="R3 令和3年度 25%"><span class="yv" style="--h:100.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">災害発生時の避難と援護</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成24年第3回川本町議会定例会</span></p><p class="qs">大規模災害で避難が長引く地区への町の対応、消防団と自治会の避難者援護の連携、土砂災害警戒区域内にある避難所の問題、消防団の人数確保と町外在住の勤務者の入団を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">豪雨災害後の問題点</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成25年第4回川本町議会定例会</span></p><p class="qs">豪雨災害後の問題点として、復旧の見通しと優先順位、農業基盤整備促進事業との兼ね合い、補助対象外の小規模な農地災害での業者との仲立ち、避難所や町営住宅の防災無線設置と情報伝達、災害弱者への対応と緊急通報装置の利用状況、雨漏りする避難場所を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a><a class="tag" href="topic_agriculture.html#topic-02">耕作放棄地と農地の利用</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">土砂災害を想定した防災訓練<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">集中豪雨を想定して実施してきた防災訓練を、土砂災害全国統一防災訓練に併せて6月2日に計画する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>17%</span><span>触れた議員 1人／質問に立った議員 6人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">土砂災害の減災施設</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成26年第4回川本町議会定例会</span></p><p class="qs">砂防ダムと治山堰堤の数、危険箇所の数と県への要望状況、堰堤に土砂堆積が確認された場合の対応、県への働きかけや指定箇所を決める流れを質した。</p></li><li><p class="qt">豪雨時の避難対策</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成26年第4回川本町議会定例会</span></p><p class="qs">豪雨による土砂災害に備えた避難準備情報や避難勧告等の対応準備とマニュアル化、発令の雨量基準、災害対策本部の体制、早めの避難指示への町長の姿勢を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">土砂災害特別警戒区域の基礎調査説明会<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">26年度から県が実施している基礎調査の結果について、公民館ごとに説明会を開催する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ハザードマップの更新<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">法律の改正により、土砂災害と河川洪水のハザードマップを今年度更新する。町民へ周知して災害防止に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">豪雨被害の再発防止対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成30年第3回川本町議会定例会</span></p><p class="qs">平成30年7月豪雨の再発防止として、堤防未整備箇所の嵩上げ等のハード対策とソフト対策の並行実施、久料谷の改修方式や住民負担と町道改修、谷・谷戸の改修、弓市堤防の補強、町長の国への要望活動を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-02">道路整備と高速道路</a></div></li><li><p class="qt">家屋解体補助の対応遅れ</p><p class="qm"><a href="members/p0003.html#s-qs">植田昌平</a><span>一般質問</span><span>平成30年第4回川本町議会定例会</span></p><p class="qs">7月豪雨災害に係る家屋の解体補助金について、他の市町に比べて受付の対応が遅れた経緯と理由、住民説明会で解体への補助制度はないと答弁した理由を問うた。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">水防演習への参加と災害避難訓練<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">5月の江の川下流域総合水防演習に消防団が参加し、併せて流域自治会対象の避難訓練を緊急速報メールも活用して実施したいとしている。6月10日にも土砂災害や洪水を想定した避難訓練を計画する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">西日本豪雨の総括と危機管理</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和元年第2回川本町議会定例会</span></p><p class="qs">平成30年西日本豪雨災害の総括と危機管理について、被害額、町の体制、水防計画、避難訓練、防災士の育成、ハザードマップ、学校の防災教育と堤防の通学路、ダムの事前放流、坂町へのボランティア支援を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">浄水場の災害復旧と浸水対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">30年7月豪雨で被災した川本浄水場と因原浄水場の復旧工事を6月末までに完成予定とし、防水扉や非常用発電機の嵩上げも予定する。</p></li><li><p class="it-t">防災体制の構築と防災・減災対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">洪水・土砂災害・地震に備え、消防団や自主防災組織と密に連携して防災・減災対策を進める。</p></li><li><p class="it-t">災害避難訓練の実施<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">30年7月豪雨の経験を踏まえ、避難誘導の実践と地域の防災意識向上のため、5月26日と6月9日に訓練を実施する。</p></li><li><p class="it-t">被災家屋の解体撤去費用助成<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">平成30年7月豪雨で半壊以上と認定され生活環境に支障となる家屋の解体撤去費用助成を、31年度も継続する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">コロナ禍の災害対応と治水</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">コロナ禍の7月豪雨の避難状況と防災の改善策、備蓄品、対策予算の執行、治水の要望活動と国県の感触、被災者の不安の原因認識、被災者の意見集約支援と流域治水の事業案検討を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">治水対策と社会インフラ整備の県・国への働きかけ<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 9</span></span></span></p><p class="it-x">「江の川水系河川整備計画」をはじめとする治水・防災・減災対策と、主要地方道川本波多線などの社会インフラの早期整備を、県や国に強く働きかける。町長自身の昭和47年7月豪雨の被災体験も踏まえる。</p></li><li><p class="it-t">ハザードマップ作成と防災啓発<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">県の土砂災害特別警戒区域の指定に併せてハザードマップを作成するなど、災害に対する啓発活動に力を入れる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03">
+<p class="yh"><b>令和3年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">脱炭素と災害時の避難対策</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">島根原発2号機の再稼働への考えと脱炭素時代の自治体の役割、耕作放棄地への太陽光発電の設置、豪雨災害の避難対策の見直し、原発事故時の松江市住民の受入れ、避難所の長期滞在への備えと広域防災拠点を質した。</p><div class="tg"><a class="tag" href="topic_agriculture.html#topic-02">耕作放棄地と農地の利用</a><a class="tag" href="topic_environment.html#topic-02">再生可能エネルギーの導入</a><a class="tag" href="topic_environment.html#topic-03">脱炭素とカーボンニュートラル</a><a class="tag" href="topic_nuclear.html#topic-01">原発再稼働</a><a class="tag" href="topic_nuclear.html#topic-06">原発事故と安全性への不信</a></div></li><li><p class="qt">江の川治水対策とまちづくり</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">江の川治水対策として、瀬尻久料谷地区の工事の進捗とまちづくりの課題、住民への周知、土砂搬入時の交通安全、残る土砂災害の危険や一部氾濫の許容への対応、川本堤防の完成堤防化と弓市地区のまちづくり構想を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ハザードマップを活用した防災意識の向上<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">今年度作成した洪水浸水・土砂災害のハザードマップで自宅周辺の環境を把握してもらい、避難行動などに結びつけてもらう。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-02"><h3>治水と河川改修</h3>
+<p class="terms">語: 治水と河川改修、治水、河川改修、大橋川、斐伊川、内水対策、流域治水、ため池、防災重点ため池、尾原ダム、浚渫、しゅんせつ、河川整備、矢原川ダム、堤防工事、堤防整備、内水排除、川本堤防</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="治水と河川改修"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 14%"><span class="yv" style="--h:22.6%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 14%"><span class="yv" style="--h:22.6%"></span><span class="yl">H25</span></button><button type="button" class="ybtn pol" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 29%"><span class="yv" style="--h:46.8%"></span><span class="yl">H27</span></button><button type="button" class="ybtn pol" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn pol" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 25%"><span class="yv" style="--h:40.3%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 43%"><span class="yv" style="--h:69.4%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 62%"><span class="yv" style="--h:100.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 62%"><span class="yv" style="--h:100.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 43%"><span class="yv" style="--h:69.4%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 43%"><span class="yv" style="--h:69.4%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="true" aria-label="R6 令和6年度 25%"><span class="yv" style="--h:40.3%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">消防団と地域の防災体制</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成24年第3回川本町議会定例会</span></p><p class="qs">防災について、消防団員の確保状況と町内勤務者も入団できる条例の見直し、災害避難訓練の参加減少と今後の進め方、自主防災組織の取り組み、防災士の養成、防火水槽の設置基準の見直しと増設、ため池の水利の状況を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">江の川の堤防未整備地区対策</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成25年第3回川本町議会定例会</span></p><p class="qs">江の川の堤防未整備地区である谷地、久料谷、日向、谷戸の4地区の治水対策の進め方を、河川整備計画の早期立案、川本波多線の整備状況、測量調査後の工程や地元への説明、国等への要望と併せて質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">江の川沿いの治水対策の推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">尾原地内の久料谷工区の堤防工事は25年度から事業化に向けた事前調査が実施される。谷、日向、谷戸地区も早期事業化を国や県に要望する。</p></li><li><p class="it-t">因原地区の内水排除対策の要望<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">因原地区の内水排除対策について、引き続き国をはじめ関係機関へ要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">尾原地内の瀬尻・久料谷工区の治水対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国に重点要望している同工区は、25年度の測量作業と地質調査を基に、26年度は事業化採択に向けた設計が行われる予定である。</p></li><li><p class="it-t">治水・内水排除対策の早期事業化要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">河川整備計画の早期策定、谷・日向・谷戸地区の治水対策、因原・尾原地区の内水排除対策の早期事業化を、国・県及び関係機関に要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">選挙公約の優先順位</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成28年第1回川本町議会定例会</span></p><p class="qs">町長の選挙公約24項目の優先順位を問うとともに、小中一貫教育の進捗と実現の時期、エゴマ生産拡大に向けた新規参入支援や回収の仕組み、江の川水系の河川整備への対応を質した。</p></li><li><p class="qt">消防水利の確保</p><p class="qm"><a href="members/p0008.html#s-qs">圓山達雄</a><span>一般質問</span><span>平成28年第1回川本町議会定例会</span></p><p class="qs">三原地域の家屋火災で消火栓の場所が分かりにくく水も出なかったことを踏まえ、消防水利は万全かを問い、水量不足の消火栓の改善やため池を含む水利の確保を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">治水対策の要望活動<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">尾原地内の瀬尻・久料谷工区の早期実施を要望・協議する。河川整備計画の早期策定、谷・日向・谷戸地区の治水対策、因原・尾原地区の内水排除対策の早期事業化も国・県等へ要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">江の川の治水対策の早期事業化要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">江の川水系河川整備計画には、久料谷地区の水防災事業や谷戸・谷・日向地区の治水対策などが盛り込まれた。早期実施に向け、国・県への強い要望と関係機関との協議を続ける。</p></li><li><p class="it-t">因原・尾原地区の内水排除対策の要望<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">因原・尾原地区の内水排除対策の早期事業化を目指す。引き続き強く要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">主要地方道川本波多線の改良と川本大橋歩道整備（県事業）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">川本波多線の多田から美郷町港工区では用地買収とトンネル工事が予定される。川本大橋川本側の歩道整備では用地調査と用地買収が予定される。</p></li><li><p class="it-t">江の川水系の水防災・治水対策の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">江の川水系河川整備計画に基づく久料谷地区の水防災事業と、谷戸・谷・日向地区の治水対策の早期実施を国・県へ強く要望し、関係機関と協議を重ねる。</p></li><li><p class="it-t">因原・尾原地区の内水排除対策の要望<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">因原・尾原地区の内水排除対策の早期事業化を引き続き強く要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町施設の点検と災害時対応</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成30年第3回川本町議会定例会</span></p><p class="qs">町所有の施設・設備の点検状況と自然災害の想定・対応として、除雪オペレーターの確保、光ファイバーや防災無線、堤防整備、土石流や地すべりの危険箇所、水道管の耐震と液状化、橋や古い町有建物の安全対策を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-08">除雪</a><a class="tag" href="topic_infrastructure.html#topic-12">情報通信基盤の整備</a></div></li><li><p class="qt">町長施政方針と当初予算</p><p class="qm"><a href="members/p0009.html#s-qs">大畑茂久</a><span>一般質問</span><span>平成31年第1回川本町議会定例会</span></p><p class="qs">町長施政方針と当初予算について、町長の分担と重点3点を尋ね、出生数の減少、業務改善委員会の設置の経緯、三江線代替交通の利用と県補助、治水対策の要望、大型予算の財政への影響を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-01">地域公共交通の維持</a><a class="tag" href="topic_administration.html#topic-13">総合計画と施政方針</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">主要地方道川本波多線の改良と川本大橋歩道整備（県事業）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">多田から美郷町港工区の改良では5月からトンネル工事が始まる予定である。川本大橋川本側の歩道整備では用地買収が予定される。</p></li><li><p class="it-t">瀬尻・久料谷地区の水防災事業<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">江の川水系河川整備計画により詳細設計が実施される予定となった。31年度に用地測量、32年度から用地買収を経て工事着手する予定である。</p></li><li><p class="it-t">治水・内水排除対策の早期事業化要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">残る谷戸・谷・日向地区の治水対策の早期実施を国・県へ強く要望し、関係機関と協議を重ねる。因原・尾原地区の内水排除対策の早期事業化も引き続き要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>43%</span><span>触れた議員 3人／質問に立った議員 7人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">ため池の管理と保全</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>令和元年第3回川本町議会定例会</span></p><p class="qs">ため池の管理及び保全に関する法律の施行を受け、管理や保全の手順、町内の特定ため池の有無、代執行による防災工事への補助措置を質し、所有者への配慮を求めた。</p></li><li><p class="qt">江の川の治水対策</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>令和2年第1回川本町議会定例会</span></p><p class="qs">江の川水系河川整備計画の今後の進展と国の堤防整備方針を質すとともに、ダムの事前放水の中国電力への要望、河床・河岸の掘削、上流への遊水池設置を質した。</p></li><li><p class="qt">安全な町づくりと要望活動</p><p class="qm"><a href="members/p0009.html#s-qs">大畑茂久</a><span>一般質問</span><span>令和2年第1回川本町議会定例会</span></p><p class="qs">UIターン促進や人口維持に不可欠な安心安全な町づくりとして、水害を受けた谷自治会の要望書の検討と、堤防整備の早期実現に向けた町単独の要望活動を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">主要地方道川本波多線の改良と川本大橋歩道整備<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">多田から美郷町港間のトンネル工事が引き続き行われる予定。川本大橋川本側の歩道は拡幅工事が実施される予定。</p></li><li><p class="it-t">瀬尻・久料谷地区の治水対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">江の川水系河川整備計画により、31年度から瀬尻・久料谷地区の詳細設計と用地調査が実施される。</p></li><li><p class="it-t">谷地区の治水事業加速の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">県が本格的に検討する谷地区について、県選出国会議員を通じて国交省へ事業の加速化を引き続き要望する。</p></li><li><p class="it-t">谷戸・日向と因原・尾原の水害対策の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">谷戸・日向地区の治水対策と因原・尾原地区の内水排除対策の早期事業化を、国・県に引き続き強く要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>62%</span><span>触れた議員 5人／質問に立った議員 8人</span><span>論点 12件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">水防・治水の基本的な考え</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">水防・治水対策について、町民の望みや期待の認識と今後の構想を問うとともに、町民と行政の認識の乖離を指摘し、透明性の高い情報提供と町単独での陳情を求めつつ基本的な考えを質した。</p></li><li><p class="qt">谷地区の水防・治水対策</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">谷地区の治水の経緯を踏まえ、自治会住民の取り組みへの感想、今後の治水の方向性と町の未来展望、国や県を動かす意志を問い、町民に目指す場所と地図を示すことを質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li><li><p class="qt">大規模災害に強い町づくり</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">大規模災害に強い町づくりとして、久料谷や谷など各地区の治水事業と内水対策、防災マニュアルの周知、ハザードマップ、訓練、避難所のＷｉ－Ｆｉ、備蓄と流通企業との提携、ダムの事前放流を質した。</p></li><li><p class="qt">今後の災害対策</p><p class="qm"><a href="members/p0013.html#s-qs">中平茂明</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">今後の災害対策として、各地区の宅地嵩上げと川本地区の堤防整備の進捗、因原地内の内水排水の能力や指揮命令と連絡の体制、訓練の実施、新型コロナを考慮した避難体制と他市町村との連携を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li><li><p class="qt">町長施政方針の具体的方向性</p><p class="qm"><a href="members/p0003.html#s-qs">植田昌平</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">町長施政方針の「住民との協奏」について町民に求める対話と行動を問うとともに、目指す町の将来像と明確な柱を示すことや、堤防整備と一体のまちづくり構想、規律ある政策運営を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-13">総合計画と施政方針</a></div></li><li><p class="qt">町をとりまく道路行政</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和2年第3回川本町議会定例会</span></p><p class="qs">江の川の川本堤防の完成堤防化と市街地道路の強靭化、川本波多線川本工区の計画的整備、瀬尻久料谷地区の国道261号線嵩上げ、流域治水協議会に臨む町の立場を質した。</p></li><li><p class="qt">江の川の流域治水への方針</p><p class="qm"><a href="members/p0012.html#s-qs">香取亜希</a><span>一般質問</span><span>令和2年第3回川本町議会定例会</span></p><p class="qs">江の川水系流域治水協議会に提示する町の意見、町全体のグランドデザインを示す必要性、町民意見の聴取方法、樹木伐採の効果や堤防越水時の被害の試算を質した。</p></li><li><p class="qt">コロナ禍の災害対応と治水</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">コロナ禍の7月豪雨の避難状況と防災の改善策、備蓄品、対策予算の執行、治水の要望活動と国県の感触、被災者の不安の原因認識、被災者の意見集約支援と流域治水の事業案検討を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li><li><p class="qt">江の川流域の治水対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">江の川水系流域治水協議会の承認事項や意見提起、堤防整備や宅地嵩上げ等の進捗、水防災事業の早期事業化、国や県への陳情の展開、中州の堆積撤去、住民への情報提供、意向調査の結果を質した。</p></li><li><p class="qt">流域治水と久料谷・谷地区対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第1回川本町議会定例会</span></p><p class="qs">国土強靭化と流域治水の取組として、久料谷・谷地区の事業化の工程と輪中堤の設計高さ、県・国との窓口体制、遮水板、堆積土の再利用、河川映像の放送を質した。</p></li><li><p class="qt">治水対策の推進</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和3年第1回川本町議会定例会</span></p><p class="qs">町内の治水工事・調査の内容と効果、谷地区の嵩上げ事業を遂行する町長の決意、嵩上げと一体となった住宅整備などの町づくり構想、震災を踏まえた防災意識への感想を質した。</p></li><li><p class="qt">5つのまちづくりと弓市整備</p><p class="qm"><a href="members/p0003.html#s-qs">植田昌平</a><span>一般質問</span><span>令和3年第1回川本町議会定例会</span></p><p class="qs">「5つのまちづくり」の柱として、弓市地区の治水の方向性と日程、本堤防化の提案型要望、県道川本波多線の改良、コンパクトタウンの機能維持と高齢者住宅などによる弓市への人の集積、仁寿会との医療・介護の拠点整備と連携、保小中高一体型の教育の進め方や社会教育の人材育成、教育委員会の使命を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">治水対策と社会インフラ整備の県・国への働きかけ<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 9</span></span></span></p><p class="it-x">「江の川水系河川整備計画」をはじめとする治水・防災・減災対策と、主要地方道川本波多線などの社会インフラの早期整備を、県や国に強く働きかける。町長自身の昭和47年7月豪雨の被災体験も踏まえる。</p></li><li><p class="it-t">江の川水系の治水対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 11</span></span></span></p><p class="it-x">瀬尻・久料谷地区は令和2年度から詳細設計に取り組まれる。谷地区の矢谷川の治水対策検討を続け、谷戸・日向地区の治水と因原・尾原地区の内水排除対策の早期実施を国・県に要望する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>62%</span><span>触れた議員 5人／質問に立った議員 8人</span><span>論点 9件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">出水期の治水・災害対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第2回川本町議会定例会</span></p><p class="qs">出水期の治水・災害対策として、流域治水の重要方針と実施状況、重点地区以外への対応、逃げ遅れゼロの情報発信と避難所運営、防災教育や水位表示の周知を質した。</p></li><li><p class="qt">江の川治水と町の将来像</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和3年第2回川本町議会定例会</span></p><p class="qs">江の川治水関連事業計画の進捗状況と、将来世代まで住み続けられる町の将来像の描き方、町独自の将来イメージ図の着手と庁内での検討状況を質した。</p></li><li><p class="qt">治水事業と道路事業</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第3回川本町議会定例会</span></p><p class="qs">重点地区以外の水害対策や川本暫定堤防、谷地区の応急工事の土嚢高さと排水、国や県へのトップセールス、川本工区の対岸ルートに対する町長の所見を質した。</p></li><li><p class="qt">因原地区の内水対策</p><p class="qm"><a href="members/p0013.html#s-qs">中平茂明</a><span>一般質問</span><span>令和3年第3回川本町議会定例会</span></p><p class="qs">因原地区の内水被害の受け止めと今後の対策について、排水ポンプ車の現場の声の把握、町ポンプの整備や能力向上と増設、水路改修、常設排水設備と国・県への要望を質した。</p></li><li><p class="qt">治水事業の推進と川本堤防</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和3年第3回川本町議会定例会</span></p><p class="qs">瀬尻・久料谷、谷地区の治水の具体的スケジュールの早期提示と事業の緊急性の認識、因原商業圏の対策、川本堤防整備の現状と情報発信、国や県への要望の感触を質した。</p></li><li><p class="qt">江の川治水対策と川本工区</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">江の川治水対策と川本工区について、町長の要請活動の手応えと広報、川本堤防の嵩上げの早期着工と老朽箇所の改修、瀬尻久料谷・谷地区の水防対策と地元の声への対応、公園の構想、県道川本波多線川本工区の進捗と法面の扱いを質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-06">公園と遊具の整備</a></div></li><li><p class="qt">来年度の予算編成</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">令和4年度予算編成の重点施策とその理由を問うとともに、町財政の状況と町債の見通し、国保基金の確保、人口減少対策の担当課の明確化と予算、地域包括ケアシステムの構築、谷地区の治水と地域づくり構想を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-02">国民健康保険</a><a class="tag" href="topic_welfare.html#topic-04">認知症と地域包括ケア</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_population.html#topic-01">人口減少</a></div></li><li><p class="qt">水防対策の進捗状況</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">水防対策として、河岸整備・河床掘削、ダムの事前放水、遊水池設置の進捗状況を問うとともに、町民への情報発信、国や県への要望活動、事前放水の周知とダムの浚渫を質した。</p></li><li><p class="qt">江の川治水対策とまちづくり</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">江の川治水対策として、瀬尻久料谷地区の工事の進捗とまちづくりの課題、住民への周知、土砂搬入時の交通安全、残る土砂災害の危険や一部氾濫の許容への対応、川本堤防の完成堤防化と弓市地区のまちづくり構想を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">瀬尻・久料谷地区と谷地区の治水対策の事業化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 5</span></span></span></p><p class="it-x">瀬尻・久料谷地区と谷地区では整備方法の地元説明会を開催した。流域治水と河川整備・まちづくりの一体的推進の考え方に基づき、地元協議会などの意見を伺いながら国・県と連携して計画を固め、早期の事業化に取り組む。</p></li><li><p class="it-t">防災重点ため池の修繕<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">令和元年度に再指定した防災重点ため池2箇所のうち1箇所を修繕する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>43%</span><span>触れた議員 3人／質問に立った議員 7人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">暮らしやすい環境づくり</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和4年第2回川本町議会定例会</span></p><p class="qs">住み続けたい環境づくりとして、交通弱者の足を確保する地域公共交通の取り組みや利用状況と計画の基本、住民意識の改革、治水対策に伴う高齢者向けの町営住宅建設の考え方と時期を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-01">地域公共交通の維持</a><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a></div></li><li><p class="qt">町長公約の進捗と仕上げ</p><p class="qm"><a href="members/p0013.html#s-qs">中平茂明</a><span>一般質問</span><span>令和4年第4回川本町議会定例会</span></p><p class="qs">町長公約の5つのまちづくりの進捗と地域との協奏の実感、残り任期の仕上げについて、治水対策、加藤病院移転後の医療福祉と跡地利用や交通、定住促進住宅、小中学校の教育環境、不祥事対策を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a><a class="tag" href="topic_population.html#topic-02">移住・定住とＵＩターン</a></div></li><li><p class="qt">水田農業の現状と振興策</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>令和4年第4回川本町議会定例会</span></p><p class="qs">水田農業の振興策として、耕作放棄地増加の認識、水稲栽培の受け皿組織の設立、ため池や水路の補修、鳥獣被害対策の補助率の再考、小河川の掘削と護岸補修、ブランド米化を提起した。</p><div class="tg"><a class="tag" href="topic_agriculture.html#topic-02">耕作放棄地と農地の利用</a><a class="tag" href="topic_agriculture.html#topic-03">鳥獣被害</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">江の川の地区別治水対策の早期完成要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">瀬尻・久料谷、谷の地区では出水期までに完成予定の応急対策工事が進められ、来年度は詳細設計や用地測量、建物調査などが予定される。町は地元協議会と連携し、早期完成に向けて国・県に働きかける。</p></li><li><p class="it-t">川本堤防の完成堤防化の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">地質ボーリング調査が行われている川本堤防の完成堤防化に向け、来年度策定予定の弓市の魅力向上の推進計画も反映しながら、国に働きかける。</p></li><li><p class="it-t">日向地区の治水と因原・尾原地区の内水排除対策の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">日向地区の治水対策と、因原地区・尾原地区の内水排除対策について、早期事業化が実現するよう継続して要望する。</p></li><li><p class="it-t">防災重点ため池の修繕<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">防災重点ため池3箇所のうち、1箇所の修繕工事を行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>43%</span><span>触れた議員 3人／質問に立った議員 7人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">国・県への治水対策要望</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和5年第2回川本町議会定例会</span></p><p class="qs">国・県への治水対策要望として、国等への連続トップ交渉の手応えと展望、県への重点要望の内容と因原・弓市地区の漏水対策の追加、要望への回答の求め方を質した。</p></li><li><p class="qt">町長の町政運営と次期への決意</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>令和5年第3回川本町議会定例会</span></p><p class="qs">コロナ交付金事業の考え方と評価、町長の政治信条と取組、子ども医療費や治水、堤防完成化、病院移転、川本波多線、キャッシュレス決済、立地適正化計画の各事業と、来期も町政を担う考えを質した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-04">子育ての経済的支援</a></div></li><li><p class="qt">選挙公約と2期目のビジョン</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和6年第1回川本町議会定例会</span></p><p class="qs">町長の選挙公約と目指す5つのまちづくりバージョン2を問うとともに、女子野球を生かした人の流れと受入体制、婚活や不妊治療助成など子育て環境、川本堤防の完成堤防化、産業のまちづくりを質した。</p><div class="tg"><a class="tag" href="topic_childcare.html#topic-03">少子化対策と出生率</a><a class="tag" href="topic_tourism.html#topic-04">スポーツ振興</a></div></li><li><p class="qt">治水対策と道路整備</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和6年第1回川本町議会定例会</span></p><p class="qs">安全安心な暮らしを守る基盤づくりについて、水害常襲地区である日向地区の今後の治水対策と、孤立集落解消のための町道中倉日向線の正覚寺付近の狭い区間の拡幅など、治水と道路整備の取組を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-02">道路整備と高速道路</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R05#s-year">令和5年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">瀬尻・久料谷地区の治水対策（宅地嵩上げ）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">土地利用一体型水防災事業を活用した宅地嵩上げに向け、国事業による用地取得・建物等補償が行われるよう要望する。町施工部分では事業範囲内の用地取得と建物等の補償を行う。</p></li><li><p class="it-t">谷地区の治水対策<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国事業の構造物詳細設計・水道施設調査と、県事業の先行整備エリアの用地・建物補償及び迂回路設置工事が予定されている。町は用地取得、建物等補償調査及び補償を行う。</p></li><li><p class="it-t">治水事業の早期完成に向けた連携と働きかけ<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">事業が円滑に進むよう地元の治水事業推進協議会と連携し、国・県に早期完成を働きかける。</p></li><li><p class="it-t">川本堤防の完成堤防化と内水排除対策の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">弓市魅力化推進計画の具体的なまちづくりイメージを伴って川本堤防の完成堤防化を強く働きかける。因原・尾原地区の内水排除対策と日向地区の対策の早期事業化も継続して要望する。</p></li><li><p class="it-t">防災重点ため池の修繕<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">防災重点ため池3箇所のうち1箇所の修繕工事を行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R06">
+<p class="yh"><b>令和6年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">川本堤防の整備</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>令和6年第2回川本町議会定例会</span></p><p class="qs">暫定堤防である川本堤防の今後の展望、町単独で要望した際の国土交通省の感触を問うとともに、取り組み状況や完成の目途の町民への周知と早期完成への取り組みを質した。</p></li><li><p class="qt">効率的な行財政運営</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和6年第2回川本町議会定例会</span></p><p class="qs">令和5年度の予算・決算や施政方針の中間総括を問うとともに、目安箱の設置、行政評価と費用対効果、職員研修、治水事業の財源と健全化判断比率への影響、子育て環境の発信を質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-02">行財政改革と定員管理</a><a class="tag" href="topic_administration.html#topic-13">総合計画と施政方針</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">瀬尻・久料谷地区と谷地区の治水対策（宅地嵩上げ）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">土地利用一体型水防災事業による宅地嵩上げが円滑に進むよう、地元の治水事業推進協議会と連携し国・県に早期完成を働きかける。町は用地補償や町有物件の解体工事を行い、国・県事業の工事等の実施も要望する。</p></li><li><p class="it-t">川本堤防の完成堤防化の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">立地適正化計画による具体的なまちづくりイメージも伴って、川本堤防の完成堤防化を一層強く働きかける。まずは必要となる堤防断面の確保の早期着手を要望する。</p></li><li><p class="it-t">因原・尾原・日向地区の内水対策の早期事業化要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">気候変動に伴う降雨量増大の影響を受け、因原・尾原地区の内水排除対策と日向地区の対策の早期事業化が呼び込めるよう、継続して要望する。</p></li><li><p class="it-t">因原地区の内水排除用ポンプ増設<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">江の川の水位上昇のたびに因原地区で内水氾濫が生じているため、昨年度の内水調査結果に基づき内水排除用ポンプを増設する。</p></li><li><p class="it-t">簡易水道の水道管仮設・布設替工事<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">治水対策事業に伴う瀬尻・久料谷地区と谷地区の水道管仮設工事、因原地区・三原地区の水道管布設替工事を行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 9件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">瀬尻・久料谷地区の治水対策（宅地嵩上げ）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">町施工分として用地等購入、物件補償、生活雑排水管の整備を行い、造成工事と町道久料谷線の整備は国へ委託する。国事業の護岸・造成工事が引き続き行われるよう要望する。</p></li><li><p class="it-t">谷地区の治水対策（宅地嵩上げ）<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">町施工分として用地等購入・補償物件や生活雑排水管の設計を行い、造成工事は県へ委託する。国事業の用地購入・補償物件調査と、県事業の先行整備エリアの造成・橋梁下部工事等が行われるよう要望する。</p></li><li><p class="it-t">治水対策事業の早期完成の働きかけ<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">治水事業推進協議会と連携し、事業が円滑に進むよう取り組む。国・県に早期完成を働きかける。</p></li><li><p class="it-t">川本堤防の完成堤防化の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本堤防の完成堤防化に向け、堤防断面確保に必要な用地提供の手続きに係る確認書を浜田河川国道事務所と取り交わした。完成堤防化の実現を国に強く要望する。</p></li><li><p class="it-t">内水排除対策等の早期事業化の要望<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">因原・尾原地区の内水排除対策と日向地区の対策について、早期事業化が呼び込めるよう継続して強く要望する。</p></li><li><p class="it-t">因原地区の内水排除施設の拡充工事<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">因原地区の内水排除施設の拡充工事を、次期出水期までに完了するよう進める。</p></li><li><p class="it-t">水道管の布設替と配水池改修<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">治水対策に伴う瀬尻・久料谷地区と谷地区の水道管の仮設・本設工事、因原・木谷地区の布設替、小谷地区の配水池改修等を行う。</p></li><li><p class="it-t">有利な起債の活用と財政健全化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">治水対策事業等で大きな費用負担が見込まれるため、有利な起債等で財源を調達し、長期的な財政見通しに立った安定的な運営を目指す。</p></li><li><p class="it-t">事業の見直しと税源涵養による財政健全化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">第6次総合計画の重点プロジェクトや治水対策を進めるため、不断のスクラップ・アンド・ビルドと税源涵養の取組に注力する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-03"><h3>避難所と要支援者の避難</h3>
+<p class="terms">語: 避難所と要支援者の避難、避難所、避難行動要支援者、避難勧告、ハザードマップ、備蓄、携帯トイレ、個別避難計画</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="避難所と要支援者の避難"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 14%"><span class="yv" style="--h:28.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 14%"><span class="yv" style="--h:28.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 50%"><span class="yv" style="--h:100.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 29%"><span class="yv" style="--h:58.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 12%"><span class="yv" style="--h:24.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 25%"><span class="yv" style="--h:50.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 14%"><span class="yv" style="--h:28.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 25%"><span class="yv" style="--h:50.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 38%"><span class="yv" style="--h:76.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn pol" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="true" aria-label="R5 令和5年度 29%"><span class="yv" style="--h:58.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 25%"><span class="yv" style="--h:50.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">災害発生時の避難と援護</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成24年第3回川本町議会定例会</span></p><p class="qs">大規模災害で避難が長引く地区への町の対応、消防団と自治会の避難者援護の連携、土砂災害警戒区域内にある避難所の問題、消防団の人数確保と町外在住の勤務者の入団を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">豪雨災害後の問題点</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成25年第4回川本町議会定例会</span></p><p class="qs">豪雨災害後の問題点として、復旧の見通しと優先順位、農業基盤整備促進事業との兼ね合い、補助対象外の小規模な農地災害での業者との仲立ち、避難所や町営住宅の防災無線設置と情報伝達、災害弱者への対応と緊急通報装置の利用状況、雨漏りする避難場所を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a><a class="tag" href="topic_agriculture.html#topic-02">耕作放棄地と農地の利用</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>50%</span><span>触れた議員 3人／質問に立った議員 6人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">豪雨時の避難対策</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成26年第4回川本町議会定例会</span></p><p class="qs">豪雨による土砂災害に備えた避難準備情報や避難勧告等の対応準備とマニュアル化、発令の雨量基準、災害対策本部の体制、早めの避難指示への町長の姿勢を質した。</p></li><li><p class="qt">自主防災組織の在り方</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成26年第4回川本町議会定例会</span></p><p class="qs">自主防災組織の訓練・研修費や備蓄費の助成と防災士の登用を提案し、停電時の防災無線の電池切れの周知や情報伝達、消防の出動の遅れに対する認識を質した。</p></li><li><p class="qt">町管理建設物の耐震化</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成27年第1回川本町議会定例会</span></p><p class="qs">本町管理下の建設物の耐震化率と今後の計画として、耐震補強が必要なインフラの種類、避難所となる集会所の耐震化と代替避難所、水道施設、橋梁、消防車庫の状況と整備の優先順位を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">避難訓練の実施と災害対策本部の強化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">発生時の安否確認や炊き出し、避難所の双方向の情報交換等を含めた避難訓練を実施する。災害対策本部を強化し、職員の防災服・ヘルメット・夜光ベスト等の装備を整備する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町の危機管理体制</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成28年第2回川本町議会定例会</span></p><p class="qs">町の危機管理体制として、防災の基本方針、前年度の自然災害・感染症対策の実施状況、緊急連絡と関係機関との連携、災害対策本部と情報収集設備、防災計画やハザードマップの改訂と公開、避難場所の表示と備蓄、要援護者の避難手段や支援、耐震や防災無線の誤報対応などを質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li><li><p class="qt">ＦＴＴＨ整備事業の現状</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成29年第1回川本町議会定例会</span></p><p class="qs">ＦＴＴＨ整備事業について、通信やテレビ共聴の加入者数の推移と加入促進、使用料の回収状況、携帯電話の不感地域の解消状況と今後の改善策、避難所となる集会所が不感の場合の連絡方法を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-12">情報通信基盤の整備</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ハザードマップの更新<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">法律の改正により、土砂災害と河川洪水のハザードマップを今年度更新する。町民へ周知して災害防止に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">防災Ｗｉ－Ｆｉ環境の整備</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成29年第3回川本町議会定例会</span></p><p class="qs">町民へ防災情報を確実に伝える手段として、本町のＷｉ－Ｆｉ整備の考え方と、避難所での情報共有や連絡手段確保のための環境整備を求めつつ、平成30年度の計画・予算化への町長の決意を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">携帯不感地域と避難先</p><p class="qm"><a href="members/p0008.html#s-qs">圓山達雄</a><span>一般質問</span><span>平成30年第2回川本町議会定例会</span></p><p class="qs">携帯電話の不感地域の解消に向けたアンテナの共用、地震時の避難所開設の統一指導の有無、避難訓練の自治会任せと費用弁償、自治会の枠を超えた最寄りの場所への避難を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-12">情報通信基盤の整備</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li><li><p class="qt">本町の雪害対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成30年第4回川本町議会定例会</span></p><p class="qs">積雪による雪害対策として、雪に強いまちづくりや関係機関の連携、避難所・無停電対策、防災士の育成、除雪の積雪基準、凍結防止剤の塩害、通勤通学前の除雪、住民への除雪機貸与の助成を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-08">除雪</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">西日本豪雨の総括と危機管理</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和元年第2回川本町議会定例会</span></p><p class="qs">平成30年西日本豪雨災害の総括と危機管理について、被害額、町の体制、水防計画、避難訓練、防災士の育成、ハザードマップ、学校の防災教育と堤防の通学路、ダムの事前放流、坂町へのボランティア支援を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">防災倉庫の整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">災害時の備蓄物資を一括管理する防災倉庫を平成31年度に整備する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>25%</span><span>触れた議員 2人／質問に立った議員 8人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">避難所の感染予防対策</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">感染予防と避難場所の対応として、避難所の感染予防対策の展開を問うとともに、自宅や知人宅、車など避難先が分かれる中で事前に避難先を登録するなどの準備の必要性を質した。</p></li><li><p class="qt">大規模災害に強い町づくり</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和2年第2回川本町議会定例会</span></p><p class="qs">大規模災害に強い町づくりとして、久料谷や谷など各地区の治水事業と内水対策、防災マニュアルの周知、ハザードマップ、訓練、避難所のＷｉ－Ｆｉ、備蓄と流通企業との提携、ダムの事前放流を質した。</p></li><li><p class="qt">コロナ禍の災害対応と治水</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">コロナ禍の7月豪雨の避難状況と防災の改善策、備蓄品、対策予算の執行、治水の要望活動と国県の感触、被災者の不安の原因認識、被災者の意見集約支援と流域治水の事業案検討を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li><li><p class="qt">学校の防災体制と防災教育</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第1回川本町議会定例会</span></p><p class="qs">大川小学校訴訟を踏まえた学校防災の水準達成として、法に基づく取組、ハザードマップの想定を踏まえた避難の指示や避難路、危機管理マニュアル等の責任者を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ハザードマップ作成と防災啓発<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">県の土砂災害特別警戒区域の指定に併せてハザードマップを作成するなど、災害に対する啓発活動に力を入れる。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>38%</span><span>触れた議員 3人／質問に立った議員 8人</span><span>論点 5件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">出水期の治水・災害対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第2回川本町議会定例会</span></p><p class="qs">出水期の治水・災害対策として、流域治水の重要方針と実施状況、重点地区以外への対応、逃げ遅れゼロの情報発信と避難所運営、防災教育や水位表示の周知を質した。</p></li><li><p class="qt">災害時の防災体制</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和3年第3回川本町議会定例会</span></p><p class="qs">大雨時の防災対応の評価と改善点として、職員の参集体制、避難所の選定と避難訓練、避難誘導、防災の学びの場、備蓄品や簡易トイレ・停電対策、防災委員等の設置を質した。</p></li><li><p class="qt">地域医療連携と病院移転</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">地域医療連携として、加藤病院移転に伴う医療・介護・福祉の強化基本プラン、福祉避難所や子育てサポートセンターの確保、病児・病後児保育、財産処分や日照等の住民説明、患者の交通、移転後の建物と弓市の再開発、担い手の確保・育成を質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-01">公立病院の経営と地域医療</a></div></li><li><p class="qt">脱炭素と災害時の避難対策</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和3年第4回川本町議会定例会</span></p><p class="qs">島根原発2号機の再稼働への考えと脱炭素時代の自治体の役割、耕作放棄地への太陽光発電の設置、豪雨災害の避難対策の見直し、原発事故時の松江市住民の受入れ、避難所の長期滞在への備えと広域防災拠点を質した。</p><div class="tg"><a class="tag" href="topic_agriculture.html#topic-02">耕作放棄地と農地の利用</a><a class="tag" href="topic_environment.html#topic-02">再生可能エネルギーの導入</a><a class="tag" href="topic_environment.html#topic-03">脱炭素とカーボンニュートラル</a><a class="tag" href="topic_nuclear.html#topic-01">原発再稼働</a><a class="tag" href="topic_nuclear.html#topic-06">原発事故と安全性への不信</a></div></li><li><p class="qt">地区防災計画の策定</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">地区防災計画について、身近な地域コミュニティの重要性を踏まえた早期の策定、要支援者の個別避難計画への対応、自治会ごとの地区担当職員の配置を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">ハザードマップを活用した防災意識の向上<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">今年度作成した洪水浸水・土砂災害のハザードマップで自宅周辺の環境を把握してもらい、避難行動などに結びつけてもらう。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">小・中学校施設の修繕と避難所機能の改修<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">小・中学校基礎調査の結果を基に必要な修繕を行うほか、避難所機能を果たせるよう体育館への多目的トイレ設置やバリアフリー化などの改修を実施する。</p></li><li><p class="it-t">個別避難計画の作成<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">改正災害対策基本法に基づく要支援者の個別避難計画を、災害リスクの高い地区から順次作成し、確実に避難できる体制づくりに取り組む。</p></li><li><p class="it-t">避難所の環境整備と防災訓練の継続<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">避難所のテレビ受信環境やスロープ等を整備し、感染症対策を考慮して運営や避難訓練を継続する。消防団や自主防災組織と連携して防災・減災対策を強化する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05">
+<p class="yh"><b>令和5年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 3件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">災害の減災対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和5年第2回川本町議会定例会</span></p><p class="qs">本町の減災対策として、江の川や支流の水位予測とタイムライン、防災マップの改定、マイタイムラインの普及、災害の伝承、避難所の環境改善、自主防災組織や防災リーダーの育成を質した。</p></li><li><p class="qt">冬期の災害対策</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和5年第4回川本町議会定例会</span></p><p class="qs">冬期の災害対策として、停電や交通障害への備えと対策計画、電力会社との連携や道路状況の把握、独り暮らし高齢者の支援と備蓄品の配付、情報遮断への対応を質した。</p></li><li><p class="qt">住民参加型の災害対策</p><p class="qm"><a href="members/p0015.html#s-qs">本山修二</a><span>一般質問</span><span>令和5年第4回川本町議会定例会</span></p><p class="qs">住民参加型の災害対策として、参加促進と啓発の方法、要支援者名簿の作成、人口減少下の地域機能への危機感と自治会再編、避難所の快適性や冬期の避難のあり方を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-02">情報公開とパブリックコメント</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_population.html#topic-01">人口減少</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>25%</span><span>触れた議員 1人／質問に立った議員 4人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">地域防災計画の実効性</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和7年第2回川本町議会定例会</span></p><p class="qs">地域防災計画の実効性として、災害予防対策、住民の防災意識と訓練、自主防災組織への支援と統一的な運営マニュアル、要配慮者の避難支援と個別避難計画、福祉避難所の設備、学校や職員の防災教育、応急対策の連携を質した。</p></li><li><p class="qt">国土強靱化地域計画の推進</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和7年第2回川本町議会定例会</span></p><p class="qs">国土強靱化地域計画の推進として、起きてはならない最悪の事態の定義と回避策、避難所・避難場所の整備、排水設備の運転開始時期、樋門作業環境の改善、国や県との連携と要望活動の状況を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-04"><h3>自主防災組織と消防団</h3>
+<p class="terms">語: 自主防災組織と消防団、自主防災組織、消防団、消防団員、消防本部、防災訓練、ＡＥＤ、AED、防災士、防火水槽、消防水利</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="自主防災組織と消防団"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 29%"><span class="yv" style="--h:100.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 17%"><span class="yv" style="--h:58.6%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 29%"><span class="yv" style="--h:100.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">H28</span></button><button type="button" class="ybtn pol" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 29%"><span class="yv" style="--h:100.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn pol" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn pol" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn pol" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 14%"><span class="yv" style="--h:48.3%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="true" aria-label="R6 令和6年度 12%"><span class="yv" style="--h:41.4%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 25%"><span class="yv" style="--h:86.2%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">災害発生時の避難と援護</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成24年第3回川本町議会定例会</span></p><p class="qs">大規模災害で避難が長引く地区への町の対応、消防団と自治会の避難者援護の連携、土砂災害警戒区域内にある避難所の問題、消防団の人数確保と町外在住の勤務者の入団を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li><li><p class="qt">消防団と地域の防災体制</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成24年第3回川本町議会定例会</span></p><p class="qs">防災について、消防団員の確保状況と町内勤務者も入団できる条例の見直し、災害避難訓練の参加減少と今後の進め方、自主防災組織の取り組み、防災士の養成、防火水槽の設置基準の見直しと増設、ため池の水利の状況を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">消防団員の確保と待遇</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>平成26年第1回川本町議会定例会</span></p><p class="qs">消防団員の確保と待遇の現状として、予定される報酬及び退職報償金の改定内容、町として精一杯の改定かどうか、改定の時期と新聞記事との関係、報酬や装備の更なる充実を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">土砂災害を想定した防災訓練<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">集中豪雨を想定して実施してきた防災訓練を、土砂災害全国統一防災訓練に併せて6月2日に計画する。</p></li><li><p class="it-t">耐震性防火水槽の整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">消防団の消防水利調査を踏まえ、水利の不足地域に耐震性防火水槽を25年度から4年計画で毎年2基整備する。25年度は下因原、後区地区に配備予定。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>17%</span><span>触れた議員 1人／質問に立った議員 6人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">自主防災組織の在り方</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成26年第4回川本町議会定例会</span></p><p class="qs">自主防災組織の訓練・研修費や備蓄費の助成と防災士の登用を提案し、停電時の防災無線の電池切れの周知や情報伝達、消防の出動の遅れに対する認識を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">自主防災組織の推進支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">防災意識の高揚に取り組むとともに自主防災組織の推進を支援し、防災機関と町民が一体となった総合的な防災体制の確立に努める。</p></li><li><p class="it-t">消防団員の処遇・装備改善と加入促進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">消防団を中核とした地域防災力の充実強化に関する法律に基づき、団員の報酬と退職報償金を改定し、活動服を更新する。消防団への加入も促進する。</p></li><li><p class="it-t">耐震性防火水槽の整備<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">水利の不足する地域に25年度から4年計画で毎年2基ずつ整備しており、26年度は荘厳寺・谷戸地区に配備する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">ＡＥＤの設置と保守点検</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成27年第2回川本町議会定例会</span></p><p class="qs">ＡＥＤの公共施設への設置場所と保守点検の実態、リース満了時の扱い、教育現場の使用訓練と毎年の継続、集会所等への増設の考えを質した。</p><div class="tg"><a class="tag" href="topic_administration.html#topic-04">公共施設マネジメント</a></div></li><li><p class="qt">消防水利の確保</p><p class="qm"><a href="members/p0008.html#s-qs">圓山達雄</a><span>一般質問</span><span>平成28年第1回川本町議会定例会</span></p><p class="qs">三原地域の家屋火災で消火栓の場所が分かりにくく水も出なかったことを踏まえ、消防水利は万全かを問い、水量不足の消火栓の改善やため池を含む水利の確保を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">自主防災組織の推進と防災士育成<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">町民対象の災害図上訓練（DIG）の実施に併せて防災士の育成を支援し、自主防災組織を推進して総合的な防災体制を確立する。</p></li><li><p class="it-t">消防団の装備充実と加入促進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">法律に基づく消防団員の処遇改善を行っており、27年度は装備品の充実を図りながら加入を促進する。</p></li><li><p class="it-t">耐震性防火水槽の整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">水利の不足する地域に25年度から4年計画で毎年2基ずつ整備しており、27年度は荘厳寺・谷戸地区に配備する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">生活道路など道路の整備</p><p class="qm"><a href="members/p0008.html#s-qs">圓山達雄</a><span>一般質問</span><span>平成28年第4回川本町議会定例会</span></p><p class="qs">緊急車両の進入が困難な道路や傷んだ生活道の整備、申請者が亡くなった後の道路の扱い、防火水槽の設置場所と道路管理、自治会申請を前提とする対応、冬季の凍結対策を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">自主防災組織の推進支援とDIGの実施<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">自主防災組織地域リーダー向けの災害図上訓練（DIG）を実施し、自主防災組織の推進を支援する。町民と一体となった総合的な防災体制を確立する。</p></li><li><p class="it-t">消防団の充実強化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">地域防災の中核となる消防団の加入促進、装備や教育訓練の充実強化を図る。町民と連携した消防・防災体制の確立にも努める。</p></li><li><p class="it-t">耐震性防火水槽の整備<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">水利の不足する地域に、25年度から4年計画で耐震性防火水槽を毎年2基ずつ整備する。28年度は三原地域に配備する予定である。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">自主防災組織の活動強化と災害図上訓練<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">自主防災組織の活動強化と地域防災を担う人材育成を図り、災害図上訓練を取り入れて防災意識を高める。</p></li><li><p class="it-t">防災士養成の助成<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">防災士養成のための助成事業を当初予算に計上し、自主防災組織を支援する。</p></li><li><p class="it-t">消防団の充実強化と再編検討<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">団員の加入促進や装備・教育訓練の充実を図り、消防・防災体制の確立に努める。分団によっては年齢構成が高いため、分団・班の再編成を検討する必要があるとしている。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">本町の雪害対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成30年第4回川本町議会定例会</span></p><p class="qs">積雪による雪害対策として、雪に強いまちづくりや関係機関の連携、避難所・無停電対策、防災士の育成、除雪の積雪基準、凍結防止剤の塩害、通勤通学前の除雪、住民への除雪機貸与の助成を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-08">除雪</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">水防演習への参加と災害避難訓練<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 1</span></span></span></p><p class="it-x">5月の江の川下流域総合水防演習に消防団が参加し、併せて流域自治会対象の避難訓練を緊急速報メールも活用して実施したいとしている。6月10日にも土砂災害や洪水を想定した避難訓練を計画する。</p></li><li><p class="it-t">自主防災組織の強化と避難確保計画の作成支援<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">年間を通して自主防災組織の強化と地域防災を担う人材の育成を図り、福祉施設の避難確保計画の作成支援も進める。</p></li><li><p class="it-t">消防団の分団再編と操法大会出場<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">消防団を30年4月から4分団体制から3分団体制に再編し、引き続き地域の安全確保に取り組む。7月の島根県消防操法大会には現在の第4分団が出場し、技術と団結力の向上を期待する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>29%</span><span>触れた議員 2人／質問に立った議員 7人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">女性活躍施策の推進</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>令和元年第2回川本町議会定例会</span></p><p class="qs">県の女性活躍推進統括管の新設を踏まえ、本町の女性活躍施策の考え方と取り組み、男女共同参画の観点から自治会役員・消防団の構成や役場管理職の実態への認識、消防団の女性増員を質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a><a class="tag" href="topic_community.html#topic-08">男女共同参画</a></div></li><li><p class="qt">西日本豪雨の総括と危機管理</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和元年第2回川本町議会定例会</span></p><p class="qs">平成30年西日本豪雨災害の総括と危機管理について、被害額、町の体制、水防計画、避難訓練、防災士の育成、ハザードマップ、学校の防災教育と堤防の通学路、ダムの事前放流、坂町へのボランティア支援を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">防災体制の構築と防災・減災対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 2</span></span></span></p><p class="it-x">洪水・土砂災害・地震に備え、消防団や自主防災組織と密に連携して防災・減災対策を進める。</p></li><li><p class="it-t">消防団の強化と防火水槽の配備<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">消防団の装備充実と団員加入促進を図る。31年度は耐震性防火水槽を木路原、中倉地区に配備する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R02#s-year">令和2年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">避難訓練と防災組織との連携<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 3</span></span></span></p><p class="it-x">避難訓練などを継続的に実施し、消防団や自主防災組織との連携を密にして防災・減災対策を推進する。</p></li><li><p class="it-t">消防団の装備充実と加入促進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">消防団の装備品の充実を図りながら、団員の加入を促進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R03" hidden>
+<p class="yh"><b>令和3年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R03#s-year">令和3年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">避難訓練と防災・減災対策の推進<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark after">後に質問 3</span></span></span></p><p class="it-x">啓発活動に一層力を入れ、感染症対策も考慮した避難訓練を継続し、消防団や自主防災組織と連携して防災・減災対策を推進する。</p></li><li><p class="it-t">消防団の装備充実と加入促進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">装備品の充実を図りながら、消防団員の加入を促進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R04" hidden>
+<p class="yh"><b>令和4年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R04#s-year">令和4年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">避難所の環境整備と防災訓練の継続<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">避難所のテレビ受信環境やスロープ等を整備し、感染症対策を考慮して運営や避難訓練を継続する。消防団や自主防災組織と連携して防災・減災対策を強化する。</p></li><li><p class="it-t">消防団の処遇改善と団員加入促進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">国からの通知を受けて報酬と出動報酬を増額するなど処遇を改善し、装備品を充実しながら団員の加入を促進する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R05" hidden>
+<p class="yh"><b>令和5年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">災害の減災対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和5年第2回川本町議会定例会</span></p><p class="qs">本町の減災対策として、江の川や支流の水位予測とタイムライン、防災マップの改定、マイタイムラインの普及、災害の伝承、避難所の環境改善、自主防災組織や防災リーダーの育成を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R06">
+<p class="yh"><b>令和6年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 4件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">消防団員の事故再発防止策</p><p class="qm"><a href="members/p0016.html#s-qs">飯田夏樹</a><span>一般質問</span><span>令和7年第1回川本町議会定例会</span></p><p class="qs">昨年10月の団員殉職事故を受け、団と団員の取り組みとしてどのような再発防止の対策が検討されたかを質した。</p></li><li><p class="qt">新入消防団員への教育</p><p class="qm"><a href="members/p0016.html#s-qs">飯田夏樹</a><span>一般質問</span><span>令和7年第1回川本町議会定例会</span></p><p class="qs">新入団員への教育の実施方法について、訓練への参加状況や、消防団規則の確認と心得・役割の共有を伝えているかを質した。</p></li><li><p class="qt">既存消防団員の教育と訓練</p><p class="qm"><a href="members/p0016.html#s-qs">飯田夏樹</a><span>一般質問</span><span>令和7年第1回川本町議会定例会</span></p><p class="qs">既存団員への教育と訓練の実施状況について、訓練の参加状況と日程調整、準中型免許が必要な車両の出動対応、団員の高齢化への取り組みを質した。</p></li><li><p class="qt">火災時の初動マニュアル整備</p><p class="qm"><a href="members/p0016.html#s-qs">飯田夏樹</a><span>一般質問</span><span>令和7年第1回川本町議会定例会</span></p><p class="qs">火災発生時の初動マニュアル整備の必要性と作成時期、出動情報の伝達方法、消火栓・防火水槽台帳の作成、団員の資格や操作可否のチェックリストを質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">地域消防力の強化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">全国消防操法大会が開催される令和6年度は本町消防団の県大会出場が決定していることをはじめ、激甚化する自然災害などに対応し得る地域消防力の強化を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>25%</span><span>触れた議員 1人／質問に立った議員 4人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">地域防災計画の実効性</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和7年第2回川本町議会定例会</span></p><p class="qs">地域防災計画の実効性として、災害予防対策、住民の防災意識と訓練、自主防災組織への支援と統一的な運営マニュアル、要配慮者の避難支援と個別避難計画、福祉避難所の設備、学校や職員の防災教育、応急対策の連携を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">防災士育成と地区防災計画の見直し<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">地域防災力の強化に向け、防災士の育成と自主防災組織ごとの地区防災計画の見直しを進める。</p></li><li><p class="it-t">消防の安全対策強化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark after">後に質問 3</span></span></span></p><p class="it-x">江津邑智消防組合や消防団と連携し、事故防止の訓練充実や装備品の点検・更新で安全対策を強化する。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-05"><h3>災害情報の伝達</h3>
+<p class="terms">語: 災害情報の伝達、防災行政無線、情報伝達、防災無線</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="災害情報の伝達"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 14%"><span class="yv" style="--h:42.4%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 33%"><span class="yv" style="--h:100.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn pol" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 14%"><span class="yv" style="--h:42.4%"></span><span class="yl">H28</span></button><button type="button" class="ybtn" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="true" aria-label="H30 平成30年度 12%"><span class="yv" style="--h:36.4%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">豪雨災害後の問題点</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成25年第4回川本町議会定例会</span></p><p class="qs">豪雨災害後の問題点として、復旧の見通しと優先順位、農業基盤整備促進事業との兼ね合い、補助対象外の小規模な農地災害での業者との仲立ち、避難所や町営住宅の防災無線設置と情報伝達、災害弱者への対応と緊急通報装置の利用状況、雨漏りする避難場所を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-04">公営住宅と住宅政策</a><a class="tag" href="topic_agriculture.html#topic-02">耕作放棄地と農地の利用</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">衛星電話の導入<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">携帯電話や防災無線の不感地域の現場と災害対策本部との情報収集・伝達手段として、衛星電話を1台導入する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>33%</span><span>触れた議員 2人／質問に立った議員 6人</span><span>論点 2件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">デジタル防災行政無線整備</p><p class="qm"><a href="members/p0009.html#s-qs">大畑茂久</a><span>一般質問</span><span>平成26年第2回川本町議会定例会</span></p><p class="qs">デジタル防災行政無線を今整備する意義、整備する場合の財源と総事業費、戸別受信機の費用負担と維持費を質した。</p></li><li><p class="qt">自主防災組織の在り方</p><p class="qm"><a href="members/p0005.html#s-qs">飯田武則</a><span>一般質問</span><span>平成26年第4回川本町議会定例会</span></p><p class="qs">自主防災組織の訓練・研修費や備蓄費の助成と防災士の登用を提案し、停電時の防災無線の電池切れの周知や情報伝達、消防の出動の遅れに対する認識を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">防災行政無線のデジタル化<span class="it-c"><span class="pmarks"><span class="pmark council">議会が先に問うた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">災害発生時に正確な情報を迅速に伝えられるよう、老朽化した防災行政無線をデジタル化する予定である。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町の危機管理体制</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成28年第2回川本町議会定例会</span></p><p class="qs">町の危機管理体制として、防災の基本方針、前年度の自然災害・感染症対策の実施状況、緊急連絡と関係機関との連携、災害対策本部と情報収集設備、防災計画やハザードマップの改訂と公開、避難場所の表示と備蓄、要援護者の避難手段や支援、耐震や防災無線の誤報対応などを質した。</p><div class="tg"><a class="tag" href="topic_welfare.html#topic-08">感染症対策</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H30">
+<p class="yh"><b>平成30年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町施設の点検と災害時対応</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成30年第3回川本町議会定例会</span></p><p class="qs">町所有の施設・設備の点検状況と自然災害の想定・対応として、除雪オペレーターの確保、光ファイバーや防災無線、堤防整備、土石流や地すべりの危険箇所、水道管の耐震と液状化、橋や古い町有建物の安全対策を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-08">除雪</a><a class="tag" href="topic_infrastructure.html#topic-12">情報通信基盤の整備</a></div></li></ul><button type="button" class="more" hidden></button>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-06"><h3>交通安全と防犯</h3>
+<p class="terms">語: 交通安全と防犯、交通安全、交通事故、防犯、通学路</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="交通安全と防犯"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 14%"><span class="yv" style="--h:82.4%"></span><span class="yl">H24</span></button><button type="button" class="ybtn pol" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="false" aria-label="H26 平成26年度 17%"><span class="yv" style="--h:100.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 14%"><span class="yv" style="--h:82.4%"></span><span class="yl">H27</span></button><button type="button" class="ybtn" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 14%"><span class="yv" style="--h:82.4%"></span><span class="yl">H28</span></button><button type="button" class="ybtn pol" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn pol" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 14%"><span class="yv" style="--h:82.4%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 12%"><span class="yv" style="--h:70.6%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="true" aria-label="R3 令和3年度 12%"><span class="yv" style="--h:70.6%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn pol" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part pol" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">通学路の安全確保</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成24年第2回川本町議会定例会</span></p><p class="qs">小中学生の登下校時の安全確保について、通学路点検の結果と対応期限の保護者への報告、集団登校時の点検、川本大橋歩道新設工事の早期実施に向けた町の漁協への働きかけを質した。</p><div class="tg"><a class="tag" href="topic_agriculture.html#topic-05">水産業と漁業</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H25#s-year">平成25年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">交通安全計画に基づく死者ゼロの取り組み<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">第9次川本町交通安全計画に基づき、川本警察署や町交通安全協会などの協力を得て、交通事故死者ゼロを目指す。</p></li><li><p class="it-t">子ども・高齢者の交通安全教室と街頭指導<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子どもや高齢者を対象にした交通安全教室の開催と街頭指導を強化する。</p></li><li><p class="it-t">地域の防犯活動<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本警察署、地域安全推進員、防犯ボランティア等と連携し、カーロック運動や防犯パトロールを行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H26" hidden>
+<p class="yh"><b>平成26年度</b><span>17%</span><span>触れた議員 1人／質問に立った議員 6人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">通学路の道路照明</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成26年第3回川本町議会定例会</span></p><p class="qs">自治会の防犯灯管理の負担と通学路の安全を踏まえ、防犯灯から街灯への移行の必要性、通学路の街灯の重点整備、町などへの移管を含む管理の棲み分けを質した。</p><div class="tg"><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H26#s-year">平成26年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">交通安全計画に基づく交通安全対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">第9次川本町交通安全計画に基づき、川本警察署や町交通安全協会などの協力を得て、人優先の交通安全意識を定着させ、交通死亡事故ゼロを目指す。</p></li><li><p class="it-t">子ども・高齢者への交通安全教室と街頭指導<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子どもや高齢者を対象とした交通安全教室の開催や、街頭指導を強化する。</p></li><li><p class="it-t">地域防犯活動の強化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本警察署、地域安全推進員、防犯ボランティア等と連携し、カーロック運動や防犯パトロールを行って防犯活動を強化する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H27" hidden>
+<p class="yh"><b>平成27年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">地域資源の有効利用</p><p class="qm"><a href="members/p0008.html#s-qs">圓山達雄</a><span>一般質問</span><span>平成28年第1回川本町議会定例会</span></p><p class="qs">太陽光や小水力発電などの地域資源の有効利用について、防犯灯や有害鳥獣対策の電源となる小水力発電の普及と、電気柵等への助成の周知を提起した。</p><div class="tg"><a class="tag" href="topic_agriculture.html#topic-03">鳥獣被害</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H27#s-year">平成27年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">町道の舗装点検と修繕<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">1級・2級路線、バス路線、通学路線の舗装点検を行い、28年度以降に必要な修繕を実施する。災害時の避難道路で緊急車両が通行する川内猪目線は27年度に舗装を修繕する。</p></li><li><p class="it-t">交通安全対策の推進<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">第9次交通安全計画の最終年度として関係機関の協力を得て、人優先の意識定着と死亡事故ゼロを目指す。子どもや高齢者向けの交通安全教室と街頭指導を強化する。</p></li><li><p class="it-t">地域の防犯活動と特殊詐欺防止<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">警察や地域安全推進員、防犯ボランティア、「てごし隊」と連携してカーロック運動や防犯パトロールを行う。振込詐欺などの特殊詐欺の防止にも努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">道路の安全対策</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>平成28年第4回川本町議会定例会</span></p><p class="qs">道路の安全対策として、県道川本大家線の崩土・落石の復旧工事と迂回路や早期改良の要請、落石危険箇所の点検と技術者育成、通行規制の経済的影響への打開策、冬季の通学路や弓市の除雪を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-08">除雪</a></div></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">第10次交通安全計画に基づく取り組み<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">28年度からの第10次交通安全計画に基づき、川本警察署や町交通安全協会などの協力を得て取り組む。人優先の交通安全意識の定着と交通死亡事故ゼロを目指す。</p></li><li><p class="it-t">子ども・高齢者向け交通安全教室と街頭指導<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">子どもや高齢者を対象とした交通安全教室を開催する。街頭指導も強化する。</p></li><li><p class="it-t">地域防犯活動の強化と特殊詐欺防止<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本警察署や地域安全推進員、防犯ボランティア、「てごし隊」と連携し、カーロック運動や防犯パトロールを行う。振込詐欺などの特殊詐欺被害の防止にも努める。</p></li><li><p class="it-t">防犯灯のLED化費用の助成<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">自治会が管理する防犯灯の電球をLEDに交換する費用を助成する。機能向上と長寿命化による維持管理の負担軽減、電気料の抑制を図る。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>この話題に触れた質問は有りません・掲げた事業 2件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">交通安全対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本警察署や町交通安全協会などの協力を得て、交通死亡事故ゼロを目指す取り組みを行う。</p></li><li><p class="it-t">地域防犯活動と特殊詐欺防止<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本警察署や地域安全推進員、防犯ボランティアと連携し、カーロック運動や防犯パトロールを強化するとともに、振込詐欺などの特殊詐欺被害の防止に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H30" hidden>
+<p class="yh"><b>平成30年度</b><span>この話題に触れた質問は有りません・掲げた事業 3件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H30#s-year">平成30年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">交通安全対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本警察署や町交通安全協会などの協力を得て、交通死亡事故ゼロを目指した取り組みを行う。</p></li><li><p class="it-t">防犯カメラの活用<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">島根県農業協同組合から寄贈された防犯カメラを川下大橋に設置し、町の設置台数は8台となった。地域の安全確保に活用する。</p></li><li><p class="it-t">地域防犯活動と特殊詐欺被害の防止<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">川本警察署や地域安全推進員、防犯ボランティアと連携して防犯活動を強化し、振込詐欺などの特殊詐欺被害の防止に努める。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R01" hidden>
+<p class="yh"><b>令和元年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">西日本豪雨の総括と危機管理</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和元年第2回川本町議会定例会</span></p><p class="qs">平成30年西日本豪雨災害の総括と危機管理について、被害額、町の体制、水防計画、避難訓練、防災士の育成、ハザードマップ、学校の防災教育と堤防の通学路、ダムの事前放流、坂町へのボランティア支援を質した。</p></li></ul><button type="button" class="more" hidden></button>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R01#s-year">令和元年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">交通安全対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">第10次川本町交通安全計画に基づき、警察署や交通安全協会などの協力を得て人優先の意識を定着させ、交通死亡事故ゼロを目指す。</p></li><li><p class="it-t">邑智郡交通安全郡民大会の開催<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">2年に1度の郡民大会が9月に本町で開かれるため、多くの町民の参加を得て交通安全意識の向上を図る。</p></li><li><p class="it-t">防犯活動と特殊詐欺被害の防止<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">警察署、地域安全推進員、防犯ボランティアと連携して防犯活動を強化し、高齢者の特殊詐欺被害防止にも努める。</p></li><li><p class="it-t">防犯灯LED化の支援<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">自治会が行う防犯灯のLED化を引き続き支援する。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R02" hidden>
+<p class="yh"><b>令和2年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町道の維持管理</p><p class="qm"><a href="members/p0014.html#s-qs">圓山智惠美</a><span>一般質問</span><span>令和2年第4回川本町議会定例会</span></p><p class="qs">防災と安全安心の面から、道路パトロールと損傷の把握や対応、支障木の管理、落石被害の責任の考え、自治会の除草負担、通学路の安全確保、冬期前の危険箇所への早期対処を質した。</p><div class="tg"><a class="tag" href="topic_infrastructure.html#topic-02">道路整備と高速道路</a><a class="tag" href="topic_community.html#topic-06">自治会と地域自治組織</a></div></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R03">
+<p class="yh"><b>令和3年度</b><span>12%</span><span>触れた議員 1人／質問に立った議員 8人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">江の川治水対策とまちづくり</p><p class="qm"><a href="members/p0011.html#s-qs">木村慶五</a><span>一般質問</span><span>令和4年第1回川本町議会定例会</span></p><p class="qs">江の川治水対策として、瀬尻久料谷地区の工事の進捗とまちづくりの課題、住民への周知、土砂搬入時の交通安全、残る土砂災害の危険や一部氾濫の許容への対応、川本堤防の完成堤防化と弓市地区のまちづくり構想を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="R06" hidden>
+<p class="yh"><b>令和6年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R06#s-year">令和6年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">通学路の安全対策工事<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">通学路安全対策事業として、町道新町日の出線日の出地内の法面修繕工事を行う。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="R07" hidden>
+<p class="yh"><b>令和7年度</b><span class="part">年度の途中</span><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=R07#s-year">令和7年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">通学路安全対策工事（町道三島学校線）<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">町道三島学校線の側溝及び防護柵工事を引き続き行う。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+<section class="topic" id="topic-07"><h3>大規模地震と耐震化</h3>
+<p class="terms">語: 大規模地震と耐震化、東日本大震災、能登半島地震、耐震化、島根県西部地震</p>
+<div class="data"><p class="meta">棒は、その年度に質問に立った議員の内、この話題に触れた議員の割合で、この話題で一番多い年度を上端にしています。割合の数は冒頭の表と、年度の見出しに有ります。</p>
+<p class="meta">棒の根元に点が有る年度は、この話題に触れた質問は有りませんが、施政方針に掲げた事業が有ります。</p>
+<div class="switch" data-switch="大規模地震と耐震化"><div class="ystrip bars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybtn" data-switch-key="H24" aria-pressed="false" aria-label="H24 平成24年度 14%"><span class="yv" style="--h:82.4%"></span><span class="yl">H24</span></button><button type="button" class="ybtn" data-switch-key="H25" aria-pressed="false" aria-label="H25 平成25年度 14%"><span class="yv" style="--h:82.4%"></span><span class="yl">H25</span></button><button type="button" class="ybtn" data-switch-key="H26" aria-pressed="true" aria-label="H26 平成26年度 17%"><span class="yv" style="--h:100.0%"></span><span class="yl">H26</span></button><button type="button" class="ybtn" data-switch-key="H27" aria-pressed="false" aria-label="H27 平成27年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H27</span></button><button type="button" class="ybtn pol" data-switch-key="H28" aria-pressed="false" aria-label="H28 平成28年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H28</span></button><button type="button" class="ybtn pol" data-switch-key="H29" aria-pressed="false" aria-label="H29 平成29年度 0%"><span class="yv" style="--h:0.0%"></span><span class="yl">H29</span></button><button type="button" class="ybtn" data-switch-key="H30" aria-pressed="false" aria-label="H30 平成30年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">H30</span></button><button type="button" class="ybtn" data-switch-key="R01" aria-pressed="false" aria-label="R1 令和元年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R1</span></button><button type="button" class="ybtn" data-switch-key="R02" aria-pressed="false" aria-label="R2 令和2年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R2</span></button><button type="button" class="ybtn" data-switch-key="R03" aria-pressed="false" aria-label="R3 令和3年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R3</span></button><button type="button" class="ybtn" data-switch-key="R04" aria-pressed="false" aria-label="R4 令和4年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R4</span></button><button type="button" class="ybtn" data-switch-key="R05" aria-pressed="false" aria-label="R5 令和5年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R5</span></button><button type="button" class="ybtn" data-switch-key="R06" aria-pressed="false" aria-label="R6 令和6年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R6</span></button><button type="button" class="ybtn part" data-switch-key="R07" aria-pressed="false" aria-label="R7 令和7年度 0%" disabled><span class="yv" style="--h:0.0%"></span><span class="yl">R7</span></button></div><div class="pane" data-switch-pane="H24" hidden>
+<p class="yh"><b>平成24年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">震災瓦礫の受け入れ</p><p class="qm"><a href="members/p0004.html#s-qs">片岡通泰</a><span>一般質問</span><span>平成24年第2回川本町議会定例会</span></p><p class="qs">東日本大震災の瓦礫処理について、各自治体に受け入れが求められていることへの町長の意見、県が受け入れを判断した場合の町の対応、埋設処理の可能性、町の検討の姿勢を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H25" hidden>
+<p class="yh"><b>平成25年度</b><span>14%</span><span>触れた議員 1人／質問に立った議員 7人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">被災地ボランティア派遣</p><p class="qm"><a href="members/p0002.html#s-qs">石川達也</a><span>一般質問</span><span>平成25年第2回川本町議会定例会</span></p><p class="qs">町職員を中心に町民も募る東日本大震災地域へのボランティア活動の実施について、活動団体の把握状況、阪神淡路大震災との対応の違い、現地視察の感想、若手職員が活動する意義を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H26">
+<p class="yh"><b>平成26年度</b><span>17%</span><span>触れた議員 1人／質問に立った議員 6人</span><span>論点 1件</span></p>
+<ul class="qlist" data-more="summary"><li><p class="qt">町管理建設物の耐震化</p><p class="qm"><a href="members/p0001.html#s-qs">高良敏幸</a><span>一般質問</span><span>平成27年第1回川本町議会定例会</span></p><p class="qs">本町管理下の建設物の耐震化率と今後の計画として、耐震補強が必要なインフラの種類、避難所となる集会所の耐震化と代替避難所、水道施設、橋梁、消防車庫の状況と整備の優先順位を質した。</p></li></ul><button type="button" class="more" hidden></button>
+</div><div class="pane" data-switch-pane="H28" hidden>
+<p class="yh"><b>平成28年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H28#s-year">平成28年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">大田邑智地区の農道保全対策<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">大邑3工区農道で傷みの激しい箇所の路面補修工事が実施される予定である。三俣大橋と三俣1号橋の橋梁耐震化工事も継続して実施される予定である。</p></li></ul></div>
+</div><div class="pane" data-switch-pane="H29" hidden>
+<p class="yh"><b>平成29年度</b><span>この話題に触れた質問は有りません・掲げた事業 1件</span></p>
+<div class="pol-y"><h4>この年度の施政方針に掲げた事業<a class="pol-go" href="policy_speech.html?y=H29#s-year">平成29年度の施政方針を見る →</a></h4><ul class="ilist"><li><p class="it-t">大邑3工区農道の修繕・耐震化<span class="it-c"><span class="pmarks"><span class="pmark executive">行政が自ら掲げた</span><span class="pmark none">後の質問なし</span></span></span></p><p class="it-x">舗装の修繕工事と、三俣大橋及び三俣1号橋の橋梁耐震化工事が継続して実施される予定である。</p></li></ul></div>
+</div></div>
+</div>
+</section>
+</section>
+
+<section class="sec count" id="s-count"><h2>このページの数え方</h2><dl><dt>割合と論点の件数</dt><dd>割合は、触れた議員／その年度に質問に立った議員です。同じ議員が同じ年度に何度触れても1人と数えます。論点の件数は、この話題が割り当てられた論点の数で、1人が複数の論点で触れる事が有ります。</dd><dt>色分けの線</dt><dd>触れた議員が質問に立った議員の25%以上の年度を濃い色、10%以上を薄い色にしています。割合は整数に丸めて示し、色の濃さは丸める前の値で決めています。</dd><dt>話題の割り当て</dt><dd>論点の題と要約に、上の「語」が含まれるかどうかで機械的に割り当てています。長い語を先に当てる事等、数え方の全体は話題の入口の「<a href="topics.html#s-count">このページの数え方</a>」に有ります。</dd><dt>生成AIの利用</dt><dd>題・要約・施政方針の事業は、会議録の原文を基に生成AIで作っています。</dd><dt>施政方針の事業と印</dt><dd>施政方針・所信表明に掲げた事業の内、事業の名前と要約にこの話題の語が含まれる物を、掲げた年度に出しています。「議会が先に問うた」「行政が自ら掲げた」「掲げた後に質問された」の印の数え方は、施政方針と議会の動きの「<a href="policy_speech.html#s-count">このページの数え方</a>」と同じです。前後関係を示す物で、因果を示す物ではありません。</dd><dt>年度の途中</dt><dd>最初の年度は後の年度より、最新の年度はそれまでの年度より、会議の数が少ない物に「途中」の印を付けています。</dd><dt>会議録の範囲</dt><dd>数えているのは、会議録の有る期間の質問です。会議録の対象期間は「<a href="about.html#s-src">このレポートについて › 出典</a>」の表に在ります。範囲の断りを含む限界は、同じページの「限界」に纏めています。</dd><dt>年度</dt><dd>年度は4月から翌年3月までです。会議名は会議録の表記のまま（暦年）です。3月の定例会は前の年度に入ります。</dd><dt>期</dt><dd>期の範囲と定義は「<a href="about.html#s-ki">このレポートについて › 期の定義</a>」に在ります。</dd></dl></section>
+</main>
+<footer class="foot">
+<p>v9.12.1</p>
+<p>川本町議会レポート — 車座プロジェクト ／ <a href="about.html">このレポートについて</a></p>
+<p>本レポートは会議録データの分類・集計結果です。分析的な判断は含まれていません。</p>
+<p><a href="https://github.com/yakumo-factory/kurumaza-pages/issues" target="_blank" rel="noopener">ご意見・ご感想はこちら</a></p>
+</footer>
+</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  /* Maps keyed by attribute values have no prototype, so a key such as "constructor"
+     never resolves to an inherited member. */
+  function dict() { return Object.create(null); }
+  var MORE_FIRST = dict();
+  MORE_FIRST.summary = 5;
+  MORE_FIRST.line = 10;
+  var seq = 0;
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function newId(prefix) {
+    var id;
+    do { seq += 1; id = prefix + seq; } while (doc.getElementById(id));
+    return id;
+  }
+  function idOf(el, prefix) { if (!el.id) { el.id = newId(prefix); } return el.id; }
+  /* Operators and panes belong to the nearest enclosing scope only (nesting). */
+  function scopeOf(el) { return el.closest("[data-switch]"); }
+  function own(scope, selector) {
+    return Array.prototype.filter.call(scope.querySelectorAll(selector), function (el) {
+      return scopeOf(el) === scope;
+    });
+  }
+  function keyOf(el) { return el.getAttribute("data-switch-key"); }
+  function isTab(el) { return el.getAttribute("role") === "tab"; }
+  function setOn(op, on) {
+    if (op.hasAttribute("aria-selected")) { op.setAttribute("aria-selected", on ? "true" : "false"); }
+    if (op.hasAttribute("aria-pressed")) { op.setAttribute("aria-pressed", on ? "true" : "false"); }
+    if (isTab(op)) { op.tabIndex = on ? 0 : -1; }
+  }
+  function isOn(op) {
+    return op.getAttribute("aria-selected") === "true" || op.getAttribute("aria-pressed") === "true";
+  }
+  /* Scroll only the operator's own strip sideways, so loading never moves the page (3.9). */
+  function nudge(op) {
+    var strip = op.parentElement;
+    if (!strip || strip.scrollWidth <= strip.clientWidth) { return; }
+    var s = strip.getBoundingClientRect();
+    var r = op.getBoundingClientRect();
+    if (r.left < s.left) { strip.scrollLeft -= s.left - r.left; }
+    else if (r.right > s.right) { strip.scrollLeft += r.right - s.right; }
+  }
+
+  /* ---- switch: pick one operator, show its pane, in its scope (3.6, 3.9) ---- */
+  function pick(op, focus) {
+    var scope = scopeOf(op);
+    if (!scope) { return; }
+    var key = keyOf(op);
+    each(own(scope, "[data-switch-key]"), function (o) { setOn(o, keyOf(o) === key); });
+    each(own(scope, "[data-switch-pane]"), function (p) {
+      p.hidden = p.getAttribute("data-switch-pane") !== key;
+    });
+    if (focus) { op.focus(); }
+    op.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  each(doc.querySelectorAll("[data-switch]"), function (scope) {
+    var panes = dict();
+    each(own(scope, "[data-switch-pane]"), function (p) { panes[p.getAttribute("data-switch-pane")] = p; });
+    each(own(scope, "[data-switch-key]"), function (op) {
+      var pane = panes[keyOf(op)];
+      if (pane) { op.setAttribute("aria-controls", idOf(pane, "v9-pane-")); }
+      if (isTab(op)) {
+        op.tabIndex = isOn(op) ? 0 : -1;
+        if (pane) {
+          pane.setAttribute("role", "tabpanel");
+          pane.setAttribute("aria-labelledby", idOf(op, "v9-tab-"));
+        }
+      }
+      if (isOn(op)) { nudge(op); }
+    });
+  });
+
+  doc.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!(target instanceof Element)) { return; }
+    var op = target.closest("[data-switch-key]");
+    if (op) { pick(op, false); return; }
+    var row = target.closest("[data-pick-row]");
+    if (row && !target.closest("a, button, input, select, textarea, summary, label")) {
+      var rowOp = row.querySelector("[data-switch-key]");
+      if (rowOp) { pick(rowOp, true); }
+    }
+  });
+
+  /* ---- tabs: left / right arrows (Home / End) move the choice and the focus (2.10) ---- */
+  doc.addEventListener("keydown", function (ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) { return; }
+    var tab = ev.target instanceof Element ? ev.target.closest("[role=tab][data-switch-key]") : null;
+    if (!tab) { return; }
+    var list = tab.closest("[role=tablist]");
+    if (!list) { return; }
+    var tabs = Array.prototype.filter.call(list.querySelectorAll("[role=tab][data-switch-key]"), function (t) {
+      return t.closest("[role=tablist]") === list;
+    });
+    var at = tabs.indexOf(tab);
+    var to = -1;
+    if (ev.key === "ArrowRight") { to = (at + 1) % tabs.length; }
+    else if (ev.key === "ArrowLeft") { to = (at - 1 + tabs.length) % tabs.length; }
+    else if (ev.key === "Home") { to = 0; }
+    else if (ev.key === "End") { to = tabs.length - 1; }
+    if (to < 0) { return; }
+    ev.preventDefault();
+    pick(tabs[to], true);
+  });
+
+  /* ---- 「残り○件」: first 5 / 10 items, the button shows all and back (3.10) ---- */
+  each(doc.querySelectorAll("[data-more]"), function (list) {
+    var first = MORE_FIRST[list.getAttribute("data-more")];
+    var button = list.nextElementSibling;
+    if (!first || !button || !button.classList.contains("more")) { return; }
+    var items = Array.prototype.filter.call(list.children, function (el) { return el.tagName === "LI"; });
+    var rest = items.length - first;
+    if (rest <= 0) { return; }
+    var open = false;
+    function apply() {
+      each(items, function (li, i) { li.hidden = !open && i >= first; });
+      button.textContent = open ? "最初の" + first + "件だけにする" : "残り" + rest + "件を表示";
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    button.setAttribute("aria-controls", idOf(list, "v9-more-"));
+    button.addEventListener("click", function () { open = !open; apply(); });
+    apply();
+    button.hidden = false;
+  });
+
+  /* ---- phone menu: .menu toggles .side.open with aria-expanded (2.8). At phone width the
+     closed sidebar is only moved off screen, so it is made inert: out of the tab order and
+     away from assistive tech until opened (2.10). Without JS nothing is inert. ---- */
+  var side = doc.getElementById("side");
+  var menu = doc.querySelector(".crumb .menu");
+  var phone = window.matchMedia ? window.matchMedia("(max-width:640px)") : null;
+  function sync() {
+    if (!side) { return; }
+    side.inert = !!(phone && phone.matches) && !side.classList.contains("open");
+  }
+  /* A sidebar that is the URL's target is shown by CSS (.side:target, the no-JS way in).
+     Closing it drops the target without moving the page, so it never stays shown but inert. */
+  function untarget() {
+    if (!side.matches(":target")) { return; }
+    var x = window.scrollX, y = window.scrollY;
+    location.replace("#");
+    window.scrollTo(x, y);
+  }
+  function setMenu(opened) {
+    if (!side || !menu) { return; }
+    side.classList.toggle("open", opened);
+    menu.setAttribute("aria-expanded", opened ? "true" : "false");
+    if (!opened) { untarget(); }
+    sync();
+  }
+  if (side && menu) {
+    sync();
+    /* The script runs before the target is applied, so read the URL's fragment. */
+    if (location.hash === "#side") { setMenu(true); }
+    if (phone) {
+      if (phone.addEventListener) { phone.addEventListener("change", sync); }
+      else if (phone.addListener) { phone.addListener(sync); }
+    }
+    menu.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var opening = !side.classList.contains("open");
+      setMenu(opening);
+      if (opening) {
+        var first = side.querySelector("a[href]");
+        if (first) { first.focus(); }
+      }
+    });
+    doc.addEventListener("click", function (ev) {
+      if (side.classList.contains("open") && !side.contains(ev.target)) { setMenu(false); }
+    });
+    doc.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && side.classList.contains("open")) { setMenu(false); menu.focus(); }
+    });
+    each(side.querySelectorAll("a[href]"), function (a) {
+      a.addEventListener("click", function () { setMenu(false); });
+    });
+  }
+
+  /* ---- section TOC: mark the section in view, as the legacy shell does ---- */
+  var tocLinks = side ? side.querySelectorAll('.toc a[href^="#"]') : [];
+  var linkById = dict();
+  var sections = [];
+  function mark(link) {
+    each(tocLinks, function (a) { a.removeAttribute("aria-current"); });
+    link.setAttribute("aria-current", "location");
+  }
+  each(tocLinks, function (a) {
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var section = doc.getElementById(id);
+    if (!section) { return; }
+    linkById[id] = a;
+    sections.push(section);
+    a.addEventListener("click", function () { mark(a); });
+  });
+  if ("IntersectionObserver" in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      each(entries, function (en) {
+        if (en.isIntersecting && linkById[en.target.id]) { mark(linkById[en.target.id]); }
+      });
+    }, { rootMargin: "0px 0px -68% 0px", threshold: 0 });
+    each(sections, function (s) { spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
