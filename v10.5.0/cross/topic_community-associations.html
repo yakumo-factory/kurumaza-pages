@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ja" data-shell="v9">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地域の自治組織 — 話題の地図</title>
+<style>
+/* spacing-exceptions: 0 1px 2px 3px 5px 6px 7px 9px 10px 26px 34px */
+/* reason: every value above is kept from the mock (docs/mocks/v9/v9.css) so the look does not change. */
+/* v9 style layer of the council report (canonical; the mock is now a record of decisions).
+   Fixed layout: b (tinted page + left-ruled headings, white boxes only for data), body text capped at 45em, white page.
+   Raw colors live only in the :root token definitions below; everything else uses var(--*).
+   A dark scheme would swap the :root values only; no dark color-scheme media block is kept here.
+   Component CSS (tables, switches, question lists, cards, ...) is appended by the component tasks. */
+:root{
+  /* colors */
+  --bg:#ffffff; --surface:#ffffff; --side:#f7f8fa;
+  --ink:#1c1e26; --ink-soft:#4d5263; --ink-faint:#656a7e; --zero:#6f7487; /* white 4.64:1 (#1845; was #8a8fa3 3.2:1) */ --rest:#c3c6cf; --rest-soft:#eceef1;
+  --line:#e2e4ea; --line-soft:#eef0f4;
+  --accent:#3a4a8c; --accent-ink:#2c3a70; --accent-soft:#eceff8;
+  --a2:#6b76b0; --a3:#a9b0d3; --a4:#d5d9ec; --a5:#eceef7;
+  --on-accent:#ffffff; /* text on an --accent fill */
+  /* shadows (the mock's raw rgba() values, moved into tokens) */
+  --shadow-card:0 1px 2px rgba(28,30,38,.04),0 8px 24px -18px rgba(28,30,38,.25);
+  --shadow-hover:0 6px 18px -12px rgba(58,74,140,.5);
+  --shadow-overlay:0 0 40px rgba(0,0,0,.2);
+  /* per-person colors: the --accent hue (228deg, saturation 41%) at HSL lightness 17/28/39/50/61/72%,
+     dark to light; --person-3 is --accent itself. CIE L* steps are about 9-13 apart. */
+  --person-1:#19203d; --person-2:#2a3564; --person-3:#3a4a8c; --person-4:#4a5fb4; --person-5:#7282c4; --person-6:#99a5d5;
+  /* spacing steps */
+  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:40px; --sp7:64px;
+  --radius:8px;
+  --cap:45em; /* body text cap (45 characters) */
+  --fs:15px;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{ background:var(--bg); color:var(--ink); font-size:var(--fs); line-height:1.75;
+  font-family:"Yu Gothic UI","Yu Gothic","游ゴシック","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  font-feature-settings:"palt"; -webkit-text-size-adjust:100%; }
+a{ color:var(--accent); text-underline-offset:3px; }
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,.scroll:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.ic{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+/* ---- shell: sidebar ---- */
+.shell{ display:flex; min-height:100vh; }
+.side{ width:252px; flex:none; background:var(--side); border-right:1px solid var(--line); padding:var(--sp4) var(--sp3);
+  position:sticky; top:0; height:100vh; overflow-y:auto; font-size:14px; }
+.side .back{ display:flex; gap:var(--sp2); align-items:center; color:var(--ink-faint); text-decoration:none; font-size:12.5px; padding:var(--sp1) var(--sp2); }
+.side .rep{ margin:var(--sp2) 0 var(--sp4); padding:var(--sp2) var(--sp3); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); font-weight:700; display:flex; gap:var(--sp2); align-items:center; }
+.side .grp{ margin-top:var(--sp4); }
+.side .gh{ font-size:11.5px; color:var(--ink-faint); letter-spacing:.06em; padding:0 var(--sp2) var(--sp1); }
+.side a.it{ display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); border-radius:6px; color:var(--ink-soft); text-decoration:none; }
+.side a.it:hover{ background:var(--accent-soft); color:var(--accent-ink); }
+.side a.it[aria-current]{ background:var(--accent-soft); color:var(--accent-ink); font-weight:700; }
+.side details > summary{ list-style:none; cursor:pointer; display:flex; gap:var(--sp2); align-items:center; padding:6px var(--sp2); color:var(--ink-soft); border-radius:6px; }
+.side details > summary::-webkit-details-marker{ display:none; }
+.side details > summary::after{ content:""; margin-left:auto; border:4px solid transparent; border-left-color:var(--ink-faint); transform:translateX(2px); transition:transform .15s; }
+.side details[open] > summary::after{ transform:rotate(90deg) translateX(2px); }
+.side .sub{ padding-left:26px; }
+.side .sub a.it{ padding:var(--sp1) var(--sp2); font-size:13.5px; }
+.side .toc{ margin:2px 0 var(--sp2) 34px; border-left:1px solid var(--line); }
+.side .toc a{ display:block; padding:3px var(--sp3); font-size:12.5px; color:var(--ink-faint); text-decoration:none; }
+.side .toc a:hover{ color:var(--accent-ink); }
+/* the section in view, marked by the shell script (not in the mock) */
+.side .toc a[aria-current]{ color:var(--accent-ink); font-weight:700; box-shadow:inset 2px 0 0 var(--accent); }
+/* report switch: the legacy cross-nav block sits in .rep under the report name */
+.side .rep{ flex-wrap:wrap; }
+.side .rep a.rep-link{ display:flex; gap:var(--sp2); align-items:center; flex:1 1 auto; color:inherit; text-decoration:none; }
+.side .rep a.rep-link:hover,.side .rep a.rep-link[aria-current]{ color:var(--accent-ink); }
+.side .rep .cross-nav{ flex-basis:100%; font-weight:400; font-size:12.5px; }
+.side .cross-nav-inner{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp2); }
+.side .cross-nav a{ color:var(--accent); text-decoration:none; }
+.side .cross-nav-sep{ color:var(--line); }
+
+/* ---- shell: breadcrumb and page frame ---- */
+.main{ flex:1; min-width:0; }
+.crumb{ font-size:12.5px; color:var(--ink-faint); padding:var(--sp3) var(--sp6); border-bottom:1px solid var(--line-soft); background:var(--bg); }
+.crumb b{ color:var(--ink); font-weight:600; }
+.page{ max-width:1080px; padding:var(--sp6) var(--sp6) var(--sp7); }
+.menu{ display:none; }
+
+/* ---- page head: kicker, title, lead (the how-to box is a component) ---- */
+.kicker{ display:inline-block; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; margin-bottom:var(--sp2); }
+h1{ font-size:28px; line-height:1.35; margin:0 0 var(--sp3); letter-spacing:.02em; }
+.lead{ max-width:var(--cap); color:var(--ink-soft); margin:0 0 var(--sp5); }
+
+/* ---- sections: layout b (tinted page + left-ruled heading; white box only for data) ---- */
+/* --measure is the wrap width of body text in a section: the cap by default;
+   .sec.fit follows the section (= table) width and still stops at the cap. */
+.sec{ --measure:var(--cap); margin:0 0 var(--sp7); }
+.sec.fit{ --measure:min(var(--cap), 100%); }
+.sec > h2{ font-size:20px; line-height:1.4; margin:0 0 var(--sp3); border-left:4px solid var(--accent); padding-left:var(--sp3); }
+.sec h3{ font-size:17px; margin:var(--sp6) 0 var(--sp2); }
+.sec h4.sub{ font-size:14px; margin:var(--sp4) 0 var(--sp2); color:var(--ink-soft); }
+.prose{ max-width:var(--measure, var(--cap)); margin:0 0 var(--sp4); color:var(--ink-soft); }
+.meta{ max-width:var(--measure, var(--cap)); font-size:13px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.terms{ max-width:var(--measure, var(--cap)); font-size:12.5px; color:var(--ink-faint); margin:0 0 var(--sp3); }
+.data{ margin:0 0 var(--sp4); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp4);
+  box-shadow:var(--shadow-card); }
+
+/* ---- footer (tinted) ---- */
+.foot{ border-top:1px solid var(--line); padding:var(--sp5) var(--sp6); font-size:12.5px; color:var(--ink-faint); background:var(--side); }
+.foot a{ color:var(--accent); }
+.foot p{ margin:0; }
+.foot p + p{ margin-top:var(--sp1); }
+/* the one <noscript> note of the shell (requirement 3.8) */
+.noscript{ margin:0; padding:var(--sp2) var(--sp6); font-size:12.5px; background:var(--accent-soft); color:var(--accent-ink); }
+
+/* ---- mobile: sidebar becomes an overlay menu, body is one column ---- */
+@media (max-width:640px){
+  .side{ position:fixed; left:0; top:0; z-index:40; transform:translateX(-100%); transition:transform .2s; box-shadow:var(--shadow-overlay); }
+  .side.open{ transform:none; }
+  .side:target{ transform:none; }
+  .menu{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; margin-right:var(--sp2); border:1px solid var(--line); border-radius:8px; background:var(--surface); vertical-align:middle; }
+  .crumb{ padding:var(--sp2) var(--sp4); position:sticky; top:0; z-index:30; }
+  .page{ padding:var(--sp5) var(--sp4) var(--sp6); }
+  h1{ font-size:23px; }
+  .data{ padding:var(--sp3); }
+  .foot{ padding:var(--sp4); }
+  .noscript{ padding:var(--sp2) var(--sp4); }
+}
+
+/* ---- components (4.1): how-to box, counting section, tag, link rows, stacked band, policy marks ---- */
+/* how-to box: the mock's list indent of 1.2em is put on the --sp4 step (16px at 14px text vs 16.8px). */
+.howto{ max-width:var(--cap); border-left:3px solid var(--a3); background:var(--accent-soft); padding:var(--sp3) var(--sp4); border-radius:0 var(--radius) var(--radius) 0; margin:0 0 var(--sp6); font-size:14px; }
+.howto h2{ all:unset; display:block; font-weight:700; font-size:13px; color:var(--accent-ink); margin-bottom:var(--sp1); }
+.howto ul{ margin:0; padding-left:var(--sp4); }
+.howto li{ margin:2px 0; }
+.count{ font-size:14px; }
+.count dl{ margin:0; max-width:var(--cap); }
+.count dt{ font-weight:700; margin-top:var(--sp3); }
+.count dd{ margin:var(--sp1) 0 0; color:var(--ink-soft); }
+/* small tag: one part, four variants (legacy tag / ab / sk / rtag) */
+.tag{ display:inline-block; font-size:12px; line-height:1.6; padding:0 9px; border-radius:999px; border:1px solid var(--a4); background:var(--accent-soft); color:var(--accent-ink); }
+.tag.rest{ border-color:var(--line); background:var(--line-soft); color:var(--ink-faint); }
+.tag.role{ background:var(--surface); }
+.tag.out{ border-color:var(--line); background:var(--line-soft); color:var(--ink-soft); }
+/* link rows: page name + one-line description + arrow, ruled rows (not cards) */
+.llist{ list-style:none; margin:var(--sp2) 0 0; padding:0; max-width:var(--cap); border-top:1px solid var(--line); }
+.llist li{ border-bottom:1px solid var(--line); }
+.lrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--sp3); padding:var(--sp3) var(--sp2); text-decoration:none; color:var(--ink); }
+.lrow:hover{ background:var(--accent-soft); }
+.lrow .lt{ display:flex; gap:var(--sp2); align-items:center; font-weight:700; color:var(--accent-ink); }
+.lrow:hover .lt{ text-decoration:underline; text-underline-offset:3px; }
+.lrow .lt .ic{ color:var(--accent); }
+.lrow .ld{ grid-column:1; font-size:13px; color:var(--ink-soft); }
+.lrow .ar{ grid-column:2; grid-row:1 / span 2; align-self:center; color:var(--accent); }
+/* stacked band: tones 1-5 run dark to light; a legend may reuse the same tone classes */
+.stack{ display:flex; height:16px; border-radius:2px; overflow:hidden; }
+.stack .seg{ width:var(--w); }
+.stack .t1, .stacklegend .t1{ background:var(--accent-ink); }
+.stack .t2, .stacklegend .t2{ background:var(--accent); }
+.stack .t3, .stacklegend .t3{ background:var(--a2); }
+.stack .t4, .stacklegend .t4{ background:var(--a3); }
+.stack .t5, .stacklegend .t5{ background:var(--a4); }
+.stacklegend{ display:flex; flex-wrap:wrap; gap:var(--sp1) var(--sp4); font-size:12.5px; color:var(--ink-soft); margin:var(--sp3) 0 0; }
+.stacklegend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+/* policy marks: fixed-width columns so the marks line up across items */
+.pmarks{ display:inline-grid; grid-template-columns:8.6em 8.2em; column-gap:var(--sp3); align-items:baseline; }
+.pmark{ font-size:11.5px; padding:0 var(--sp2); border-radius:999px; line-height:1.7; white-space:nowrap; text-align:center; }
+.pmark.council{ background:var(--accent); color:var(--on-accent); }
+.pmark.executive{ background:var(--a3); color:var(--ink); }
+.pmark.after{ border:1px solid var(--a2); color:var(--accent-ink); }
+.pmark.none{ border:1px dashed var(--a3); color:var(--ink-faint); }
+
+/* ---- components (4.2): table + scale bar, heat cells, number cells ---- */
+/* a table wider than the page scrolls inside this wrapper, never the page (2.8; the mock's .scroll) */
+.scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.tbl{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.tbl th,.tbl td{ padding:7px 10px; border-bottom:1px solid var(--line-soft); text-align:left; vertical-align:middle; }
+.tbl thead th{ font-size:12px; color:var(--ink-faint); font-weight:600; border-bottom:1px solid var(--line); white-space:nowrap; }
+.tbl tbody th{ font-weight:600; }
+.tbl tbody tr:last-child > *{ border-bottom:0; }
+.tbl .num{ text-align:right; white-space:nowrap; }
+.tbl a{ text-decoration:none; }
+.tbl a:hover{ text-decoration:underline; }
+.tbl tr.total > *{ border-top:1px solid var(--line); font-weight:700; }
+/* the caption names the table for assistive tech only; the visible title is the heading above the box */
+.tbl > caption{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* unified columns: name, scale bar (takes the rest), numbers */
+.cols{ table-layout:fixed; }
+.cols .c-name{ width:15em; }
+.cols .c-num{ width:5.5em; }
+.barcell{ padding-right:var(--sp4)!important; }
+/* the bar element is left out for 0, so no width rule hides it */
+.hbar{ display:block; height:10px; width:var(--w); min-width:2px; background:var(--accent); border-radius:2px; }
+/* catch-all rows (その他・当たる話題なし) are grey */
+.hbar.rest{ background:var(--rest); }
+.tbl tr.rest th{ font-weight:400; color:var(--ink-soft); }
+/* minor row: a sub-item indented under its parent (scale_table row key "minor"). */
+.tbl tr.minor th{ padding-left:var(--sp5); font-weight:400; color:var(--ink-soft); }
+/* heat steps (light type), both families always on: table.heat fills the cell (td.l3-l0),
+   any table fills the number's pill (td.num .h3-.h1). Steps are chosen by the caller. */
+.heat td.l3, td.num .h3{ background:var(--a4); color:var(--accent-ink); font-weight:700; }
+.heat td.l2, td.num .h2{ background:var(--a5); color:var(--ink-soft); }
+.heat td.l1, td.num .h1{ background:none; color:var(--ink-faint); }
+td.num .hr{ background:var(--rest-soft); color:var(--ink-soft); }
+td.num .h3, td.num .h2, td.num .h1, td.num .hr{ display:inline-block; min-width:2.6em; padding:1px var(--sp1); border-radius:3px; text-align:center; }
+/* a table zero is a faint 0; 「—」 is only for "no data / not applicable" */
+.zero, .heat td.l0{ color:var(--zero); }
+
+/* ---- mobile: the scale bar goes under the numbers at full width ---- */
+@media (max-width:640px){
+  .tbl.cols, .tbl.cols thead, .tbl.cols tbody{ display:block; }
+  .tbl.cols colgroup, .tbl.cols thead th:nth-child(2){ display:none; }
+  /* --n (number columns) is set on the table by the scale_table macro */
+  .tbl.cols tr{ display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--n),auto); column-gap:var(--sp3); align-items:baseline; border-bottom:1px solid var(--line-soft); }
+  .tbl.cols thead tr{ border-bottom-color:var(--line); }
+  .tbl.cols tr > *{ border-bottom:0!important; }
+  .tbl.cols td.barcell{ grid-column:1 / -1; grid-row:2; padding-top:0; padding-bottom:var(--sp2); }
+  /* as on the desktop, the last row has no rule of its own (the box edge or .panes draws it) */
+  .tbl.cols tbody tr:last-child{ border-bottom:0; }
+  /* the total row has no bar: drop its empty bar cell (it made a blank second line) and draw
+     the rule on the row, since per-cell rules break at the grid's column gaps */
+  .tbl.cols tr.total td.barcell{ display:none; }
+  .tbl.cols tr.total{ border-top:1px solid var(--line); }
+  .tbl.cols tr.total > *{ border-top:0; }
+}
+
+/* ---- components (4.3): switches, pick rows, 「残り○件」, question ---- */
+/* hidden always wins, also over a component's display (grid rows, flex lists) */
+[hidden]{ display:none!important; }
+/* period tabs, year buttons, chips: one row that scrolls sideways on a phone (3.9) */
+.tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin:0 0 var(--sp3); overflow-x:auto; }
+.tab{ font:inherit; font-size:14px; background:none; border:0; border-bottom:3px solid transparent; padding:var(--sp2) var(--sp4); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.tab[aria-selected="true"]{ color:var(--accent-ink); border-bottom-color:var(--accent); font-weight:700; }
+.ystrip{ display:flex; gap:var(--sp1); overflow-x:auto; padding-bottom:var(--sp2); margin:0 0 var(--sp4); border-bottom:1px solid var(--line); }
+.ybtn{ font:inherit; font-size:12.5px; font-weight:600; line-height:1.35; flex:1 0 40px; padding:5px 0 var(--sp1); border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink-soft); cursor:pointer; white-space:nowrap; }
+.ybtn:hover{ border-color:var(--a3); }
+.ybtn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* year buttons, form "count" (council-v9-topics, mock 05): the year over its topic count, 「途中」 under a year in progress */
+.ystrip.count .ybtn{ display:flex; flex-direction:column; align-items:center; gap:0; }
+.ystrip.count .ybtn .yl{ font-size:12.5px; font-weight:600; white-space:nowrap; }
+.ystrip.count .ybtn b{ font-size:10.5px; font-weight:400; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+.ystrip.count .ybtn b::after{ content:"話題"; }
+.ystrip.count .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; font-weight:400; text-align:center; }
+.ystrip.count .ybtn[aria-pressed="true"] b{ color:var(--on-accent); opacity:.85; }
+/* year buttons, form "bars" (council-v9-topics, mock 06): a bar per year, faded when it cannot be pressed,
+   a dot at the bar's root for a year with policy items only, a faint ground when pressed */
+.ystrip.bars .ybtn{ display:flex; flex-direction:column; align-items:center; gap:2px; flex:1 0 34px; padding:var(--sp1) 0; border:0; background:none; font-weight:400; }
+.ystrip.bars .ybtn .yv{ display:block; width:12px; height:56px; background:linear-gradient(to top,var(--a3) var(--h),transparent var(--h)); border-radius:2px; }
+.ystrip.bars .ybtn .yl{ font-size:10.5px; color:var(--ink-faint); white-space:nowrap; }
+.ystrip.bars .ybtn.part .yl::after{ content:"途中"; display:block; font-size:9.5px; text-align:center; }
+.ystrip.bars .ybtn:hover:not([disabled]){ background:var(--line-soft); }
+.ystrip.bars .ybtn[disabled]{ cursor:default; opacity:.45; }
+.ystrip.bars .ybtn.pol .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--a3) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn.pol[aria-pressed="true"] .yv{ background:radial-gradient(circle at 50% calc(100% - 4px), var(--accent) 3px, transparent 3.5px); }
+.ystrip.bars .ybtn[aria-pressed="true"]{ background:var(--accent-soft); color:var(--accent-ink); }
+.ystrip.bars .ybtn[aria-pressed="true"] .yv{ background:linear-gradient(to top,var(--accent) var(--h),transparent var(--h)); }
+.chips{ display:flex; gap:var(--sp2); flex-wrap:nowrap; overflow-x:auto; margin:0 0 var(--sp3); padding-bottom:2px; }
+.chip{ font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px var(--sp3); cursor:pointer; white-space:nowrap; }
+.chip[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* rows-pick table: the whole row is pressable; the chosen row is tinted with a left rule */
+.pickbtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:600; color:var(--ink); width:100%; }
+tr.pick{ cursor:pointer; }
+tr.pick:hover > *{ background:var(--line-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) > *{ background:var(--accent-soft); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) .pickbtn{ color:var(--accent-ink); }
+tr.pick:has(.pickbtn[aria-pressed="true"]) th{ box-shadow:inset 3px 0 0 var(--accent); }
+.panes{ margin-top:var(--sp4); padding-top:var(--sp2); border-top:1px solid var(--line); }
+.panes h4.sub{ margin-top:var(--sp2); }
+/* one question: title -> meta line (member, kind, meeting) -> summary -> tags; li.line is the one-line form */
+.qlist{ list-style:none; margin:0; padding:0; }
+.qlist li{ padding:var(--sp3) 0; border-top:1px dashed var(--line); }
+.qlist li:first-child{ border-top:0; }
+.qt{ margin:0; font-weight:700; }
+.qm{ margin:2px 0 var(--sp1); font-size:12.5px; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:0 var(--sp3); }
+.qm a{ font-weight:600; }
+.qs{ margin:0; max-width:var(--cap); color:var(--ink-soft); font-size:14px; }
+.qlist .tg{ display:flex; flex-wrap:wrap; gap:var(--sp1); margin:var(--sp1) 0 0; }
+.qlist .tg a.tag{ text-decoration:none; }
+.qlist li.line{ padding:var(--sp1) 0; border-top:1px solid var(--line-soft); }
+.qlist li.line .qt{ font-weight:600; font-size:13.5px; }
+.qlist li.line .qm{ margin:0; }
+/* 「残り○件を表示」: drawn hidden; the behaviour script shows it and sets its text */
+.more{ font:inherit; font-size:13.5px; margin:var(--sp3) 0 0; padding:var(--sp2) var(--sp4); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--accent); cursor:pointer; }
+.more:hover{ border-color:var(--a3); }
+/* member pages (council-v9-members): 「…にも当たる」 under a question; a lone key button in a table
+   cell (the period name, mock 08's plink); a period row with no term (「在任していない」) */
+.qlist .also{ margin:var(--sp1) 0 0; font-size:12px; color:var(--ink-faint); }
+.keybtn{ font:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:700; color:var(--accent); }
+.keybtn:hover{ text-decoration:underline; }
+.keybtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:3px; }
+.tbl tr.off > *{ color:var(--ink-faint); }
+.tbl tr.off th{ font-weight:400; }
+
+/* ---- mobile: a picked row of a unified-column table is tinted as one band ---- */
+@media (max-width:640px){
+  .tbl.cols tr.pick:has([aria-pressed="true"]){ background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent); }
+  .tbl.cols tr.pick > *{ background:none!important; box-shadow:none!important; }
+}
+
+</style>
+<style>
+/* Cross-municipality topic map: shell additions that v9.css does not have (task 3.4).
+   v9.css (templates/council/v9/v9.css) is shared read-only; only the cross-only parts live here:
+   the static topic count in a division summary and the mark on the division that holds the
+   current topic. Colours and spacing use the v9 tokens only. */
+.side summary .cnt{ margin-left:auto; font-size:11.5px; color:var(--ink-faint); }
+.side details > summary::after{ margin-left:6px; }
+.side summary.has-current{ color:var(--accent-ink); font-weight:700; }
+.side summary.has-current::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
+/* a topic row under a division: long names wrap inside the sidebar instead of widening it */
+.side .sub a.it{ overflow-wrap:anywhere; }
+
+/* Map fills, legend, reading box and credit line: shared by the entry and the topic pages.
+   Region classes are the ones maps.py writes (f-more f-typical f-fewer f-none f-none-low f-grey f-unpub);
+   the stripe patterns (#hatch, #mark-none-low) are in the page's <defs>. Values are the approved mock's
+   (gate G12 constants in tests/inspection/test_topic_map_contrast.py; thin line width 2).
+   The year bars of the topic page (.ybar) are in the same teal family (gate G12).
+   Boundary line per region: white for "more" and for .y-has (the topic page's year map fill "a point of the topic that
+   year": teal, a different family from the period map's navy), dark grey for the rest; maps.py draws those two last. */
+.map-defs{ position:absolute; }
+.m{ stroke:#2b303b; stroke-width:2; stroke-linejoin:round; }
+.m.f-more{ stroke:#ffffff; }
+.m.y-has{ stroke:#ffffff; }
+.f-fewer{ fill:#d5d9ec; background:#d5d9ec; }
+.f-typical{ fill:#7e8ac0; background:#7e8ac0; }
+.f-more{ fill:#2c3a70; background:#2c3a70; }
+.y-has{ fill:#0f766e; background:#0f766e; }
+.ybar .val{ background:#479d93; }
+.ybar[aria-pressed="true"] .val{ background:#0a4f4a; }
+.ybar[aria-pressed="true"] .col{ border-bottom-color:#0a4f4a; }
+.f-none{ fill:#ffffff; background:#ffffff; }
+.f-none-low{ fill:url(#mark-none-low); background:repeating-linear-gradient(180deg,#ffffff 0 4.25px,#2c3a70 4.25px 5px); }
+.f-grey{ fill:#c9ccd3; background:#c9ccd3; }
+.f-unpub{ fill:url(#hatch); background:repeating-linear-gradient(135deg,#ffffff 0 3px,#c3c6cf 3px 4.5px); }
+.inset{ fill:none; stroke:var(--line); stroke-dasharray:4 4; }
+.legend{ list-style:none; display:flex; flex-wrap:wrap; gap:var(--sp2) var(--sp4); padding:0; margin:var(--sp3) 0; font-size:13px; color:var(--ink-soft); }
+.legend li{ display:flex; align-items:center; gap:6px; }
+/* the swatch is sized by its padding: this file declares no fixed widths (shell contract test) */
+.sw{ display:inline-block; padding:7px; border-radius:3px; border:1px solid var(--line); }
+.how{ border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp3) var(--sp4); max-width:var(--cap); background:var(--surface); }
+.how summary{ cursor:pointer; font-weight:700; }
+.how p{ font-size:14px; margin:var(--sp2) 0 0; color:var(--ink-soft); }
+.src{ font-size:12.5px; color:var(--ink-faint); max-width:none; margin-top:var(--sp5); }
+
+</style>
+<style>
+
+.lead{ margin:0 0 var(--sp2); color:var(--ink); }
+.dvname{ font-size:13px; color:var(--ink-soft); margin:0 0 var(--sp3); }
+.page h2{ font-size:18px; margin:var(--sp6) 0 var(--sp1); scroll-margin-top:var(--crumb-h,53px); }
+.page h2 + p{ max-width:var(--cap); margin:0 0 var(--sp3); color:var(--ink-soft); }
+.m:hover{ stroke:var(--ink); stroke-width:3; }
+.pmap use.m:focus-visible, .ymap use.m:focus-visible{ outline:4px solid var(--accent); outline-offset:4px; }
+.pmap, .ymap{ overflow:visible; }
+[data-js] .ymap use.m{ cursor:pointer; }
+.how{ margin:var(--sp3) 0; }
+.pgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:var(--sp3); margin-top:var(--sp3); }
+.pcard{ margin:0; min-width:0; border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp3); background:var(--surface); }
+.pcard figcaption{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin-bottom:var(--sp2); }
+.pcard strong{ font-size:18px; }
+.pk{ flex-basis:100%; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pt{ flex-basis:100%; font-size:13px; color:var(--ink-soft); }
+.pmap, .ymap{ width:100%; height:auto; display:block; }
+.pnote, .pread{ font-size:12px; color:var(--ink-soft); margin:var(--sp2) 0 0; min-height:1em; }
+[data-js] .pmap use.m:not(.f-unpub){ cursor:pointer; }
+.ywrap{ display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:var(--sp4); align-items:start; margin-top:var(--sp3); }
+.ybox{ border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp3); background:var(--surface); min-width:0; }
+.ynow{ font-size:26px; font-weight:700; line-height:1.3; }
+.ycount{ font-size:15px; font-variant-numeric:tabular-nums; margin:4px 0 var(--sp3); }
+.ytag{ display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px; padding:1px 8px; margin-left:8px; vertical-align:4px; color:var(--ink-soft); font-weight:400; }
+.ytag[hidden], .ynote[hidden], .wbox[hidden], .wnote[hidden]{ display:none; }
+.ynote{ font-size:13.5px; color:var(--ink-soft); margin:0 0 var(--sp2); }
+.ctl{ display:flex; gap:8px; flex-wrap:wrap; margin-top:var(--sp3); }
+.ctl button{ font:inherit; font-size:14px; padding:6px 14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--ink); cursor:pointer; }
+.ctl button:disabled{ color:var(--ink-faint); cursor:default; }
+.ctl .play{ background:var(--accent-ink); color:#fff; border-color:var(--accent-ink); }
+.ctl .play:disabled{ color:#fff; opacity:.6; }
+button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.ybars{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px; margin-top:var(--sp4); align-items:end; }
+.ybar{ font:inherit; border:0; background:none; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:stretch; min-width:0; }
+.ybar:disabled{ cursor:default; color:inherit; }
+.ybar .col{ position:relative; display:block; height:96px; border-bottom:2px solid var(--line); }
+.ybar .val{ position:absolute; left:0; right:0; bottom:0; border-radius:2px 2px 0 0; }
+.ybar .num{ display:block; font-size:11px; color:var(--ink-soft); text-align:center; font-variant-numeric:tabular-nums; margin-top:2px; }
+.ybar .yl{ display:block; font-size:10.5px; color:var(--ink-soft); text-align:center; margin-top:3px; white-space:nowrap; }
+.ybar[aria-pressed="true"] .yl, .ybar[aria-pressed="true"] .num{ color:var(--ink); font-weight:700; }
+.era{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+.chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:var(--sp3); }
+.chip{ font:inherit; font-size:13px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); cursor:pointer; }
+.chip[aria-pressed="true"]{ background:var(--accent-ink); color:#fff; border-color:var(--accent-ink); }
+.chip:disabled{ cursor:default; }
+.chip[aria-disabled="true"]{ color:var(--ink-faint); border-style:dashed; }
+.wnote{ font-size:13px; color:var(--ink-soft); margin:var(--sp2) 0 0; }
+.wbox{ border:1px solid var(--line); border-radius:var(--radius); padding:var(--sp3) var(--sp4); background:var(--surface); margin-top:var(--sp3); max-width:var(--cap); }
+.wbox summary{ cursor:pointer; }
+.wbox summary h3{ display:inline; font-size:16px; margin:0; }
+.wbox[open] summary{ margin-bottom:var(--sp2); }
+.wlist{ list-style:none; padding:0; margin:0 0 var(--sp2); display:flex; flex-wrap:wrap; gap:8px 10px; }
+.word{ font-size:14px; border:1px solid var(--line); border-radius:var(--radius); padding:3px 10px; background:var(--bg); }
+.word .n{ margin-left:6px; font-size:12.5px; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.word.loc{ border-color:var(--accent); }
+.word .tag{ margin-left:8px; font-size:11px; color:var(--accent-ink); }
+.wnone, .wscope{ font-size:13px; color:var(--ink-soft); margin:0; max-width:none; }
+@media (max-width:860px){ .ywrap{ grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px){
+  .ybar .yl{ writing-mode:vertical-rl; margin:3px auto 0; line-height:1; }
+  .ybar .num{ font-size:10px; }
+  .ybar{ overflow:hidden; }
+  .ynow{ font-size:22px; }
+  .wbox{ padding:var(--sp3); }
+}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="ic-hall" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></symbol>
+  <symbol id="ic-topics" viewBox="0 0 24 24"><path d="M4 6h10v7H8l-4 3z"/><path d="M14 9h6v7l-3-2h-5v-1"/></symbol>
+  <symbol id="ic-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24"><path d="M6 21V4h12v17M3 21h18M9.5 8h1M13.5 8h1M9.5 12h1M13.5 12h1M10.5 21v-4h3v4"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="ic-about" viewBox="0 0 24 24"><path d="M5 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5V19a1.3 1.3 0 0 0-1.3-1.3H5z"/><path d="M5 5.5A1.3 1.3 0 0 0 3.7 6.8v11.9A1.3 1.3 0 0 1 5 17.7"/></symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="12" x2="12" y2="4"/><line x1="12" y1="12" x2="18.9" y2="15.6"/></symbol>
+  <symbol id="ic-speech" viewBox="0 0 24 24"><path d="M4.5 7a1.5 1.5 0 0 1 1.5-1.5h12A1.5 1.5 0 0 1 19.5 7v6.5a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.4V15H6a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+  <symbol id="ic-topic" viewBox="0 0 24 24"><path d="M5 6.5h9.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H9.5L6.5 17v-2.5H5A1.5 1.5 0 0 1 3.5 13V8A1.5 1.5 0 0 1 5 6.5z"/><path d="M18 9.5h.5A1.5 1.5 0 0 1 20 11v4.5a1.5 1.5 0 0 1-1.5 1.5H18v2l-2.6-2h-2.9"/></symbol>
+</svg>
+<div class="shell">
+<nav class="side sidebar" id="side" aria-label="話題の地図の目次">
+<a class="back" href="../index.html"><svg class="ic" aria-hidden="true"><use href="#ic-back"/></svg>車座プロジェクト</a>
+<a class="it" href="about.html"><svg class="ic" aria-hidden="true"><use href="#ic-book"/></svg>この地図について</a>
+<div class="rep"><a class="rep-link" href="index.html"><svg class="ic" aria-hidden="true"><use href="#ic-topics"/></svg>話題の地図</a></div>
+<div class="grp"><div class="gh">話題（区分ごと）</div>
+<details><summary>子育て・教育<span class="cnt">16</span></summary><div class="sub">
+<a class="it" href="topic_daycare.html">保育</a>
+<a class="it" href="topic_childrearing-support.html">子育て支援</a>
+<a class="it" href="topic_declining-birthrate.html">少子化対策</a>
+<a class="it" href="topic_after-school.html">放課後の居場所</a>
+<a class="it" href="topic_children-in-need.html">困難を抱える子どもの支援</a>
+<a class="it" href="topic_school-lunch.html">学校給食</a>
+<a class="it" href="topic_school-consolidation.html">学校の統廃合</a>
+<a class="it" href="topic_high-school.html">高校の存続</a>
+<a class="it" href="topic_school-facilities.html">学校施設の整備</a>
+<a class="it" href="topic_bullying.html">いじめ</a>
+<a class="it" href="topic_school-refusal.html">不登校</a>
+<a class="it" href="topic_special-needs-education.html">特別支援教育</a>
+<a class="it" href="topic_curriculum.html">教育の内容</a>
+<a class="it" href="topic_school-ict.html">学校のＩＣＴ化</a>
+<a class="it" href="topic_education-system.html">教育の体制</a>
+<a class="it" href="topic_club-activities.html">部活動</a>
+</div></details>
+<details><summary>健康・福祉<span class="cnt">9</span></summary><div class="sub">
+<a class="it" href="topic_regional-healthcare.html">地域医療</a>
+<a class="it" href="topic_infectious-disease.html">感染症対策</a>
+<a class="it" href="topic_nursing-care.html">介護</a>
+<a class="it" href="topic_elderly-community-care.html">高齢者の地域ケア</a>
+<a class="it" href="topic_poverty-support.html">生活困窮者の支援</a>
+<a class="it" href="topic_disability-support.html">障害者支援</a>
+<a class="it" href="topic_health-insurance.html">医療保険</a>
+<a class="it" href="topic_health-promotion.html">健康づくり</a>
+<a class="it" href="topic_community-welfare.html">地域福祉</a>
+</div></details>
+<details><summary>防災・安全<span class="cnt">7</span></summary><div class="sub">
+<a class="it" href="topic_evacuation.html">避難</a>
+<a class="it" href="topic_local-disaster-response.html">地域の防災体制</a>
+<a class="it" href="topic_flood-preparedness.html">風水害への備え</a>
+<a class="it" href="topic_earthquake-preparedness.html">地震への備え</a>
+<a class="it" href="topic_disaster-information.html">災害情報の伝達</a>
+<a class="it" href="topic_daily-safety.html">暮らしの安全</a>
+<a class="it" href="topic_nuclear-disaster-preparedness.html">原子力災害への備え</a>
+</div></details>
+<details><summary>都市基盤・交通<span class="cnt">8</span></summary><div class="sub">
+<a class="it" href="topic_public-transport.html">地域公共交通</a>
+<a class="it" href="topic_roads.html">道路</a>
+<a class="it" href="topic_snow-measures.html">雪対策</a>
+<a class="it" href="topic_wide-area-transport.html">広域交通</a>
+<a class="it" href="topic_parks.html">公園</a>
+<a class="it" href="topic_water-and-sewerage.html">上下水道</a>
+<a class="it" href="topic_urban-planning.html">都市計画</a>
+<a class="it" href="topic_telecom-infrastructure.html">情報通信基盤</a>
+</div></details>
+<details><summary>環境・エネルギー<span class="cnt">6</span></summary><div class="sub">
+<a class="it" href="topic_waste.html">ごみ</a>
+<a class="it" href="topic_nature-conservation.html">自然環境の保全</a>
+<a class="it" href="topic_renewable-energy.html">再生可能エネルギー</a>
+<a class="it" href="topic_decarbonization.html">脱炭素</a>
+<a class="it" href="topic_nuclear-power.html">原子力発電</a>
+<a class="it" href="topic_energy-supply.html">エネルギーの供給</a>
+</div></details>
+<details><summary>産業・観光<span class="cnt">14</span></summary><div class="sub">
+<a class="it" href="topic_business-location.html">企業の立地</a>
+<a class="it" href="topic_local-business-support.html">地元企業の支援</a>
+<a class="it" href="topic_city-center.html">中心市街地</a>
+<a class="it" href="topic_inflation-measures.html">物価高騰への対策</a>
+<a class="it" href="topic_employment.html">雇用</a>
+<a class="it" href="topic_foreign-workers.html">外国人材の受け入れ</a>
+<a class="it" href="topic_agriculture.html">農業</a>
+<a class="it" href="topic_livestock.html">畜産</a>
+<a class="it" href="topic_forestry.html">林業</a>
+<a class="it" href="topic_fisheries.html">水産業</a>
+<a class="it" href="topic_wildlife-damage.html">鳥獣被害</a>
+<a class="it" href="topic_local-products.html">特産品</a>
+<a class="it" href="topic_tourism.html">観光振興</a>
+<a class="it" href="topic_inbound-tourism.html">外国人観光客の受け入れ</a>
+</div></details>
+<details open><summary class="has-current">地域・人口<span class="cnt">7</span></summary><div class="sub">
+<a class="it" href="topic_population-trend.html">人口</a>
+<a class="it" href="topic_relocation.html">移住</a>
+<a class="it" href="topic_village-sustainability.html">集落の維持</a>
+<a class="it" href="topic_regional-revitalization.html">地方創生</a>
+<a class="it" href="topic_housing.html">住宅</a>
+<a class="it" href="topic_community-associations.html" aria-current="page">地域の自治組織</a>
+<div class="toc"><a href="#s-period">期間ごとの広がり</a><a href="#s-year">年度ごとの広がり</a><a href="#s-words">市町村の言葉</a></div>
+<a class="it" href="topic_community-facilities.html">地域の拠点施設</a>
+</div></details>
+<details><summary>市民・文化<span class="cnt">9</span></summary><div class="sub">
+<a class="it" href="topic_culture-promotion.html">文化の振興</a>
+<a class="it" href="topic_cultural-properties.html">文化財</a>
+<a class="it" href="topic_sports.html">スポーツ振興</a>
+<a class="it" href="topic_lifelong-learning.html">生涯学習</a>
+<a class="it" href="topic_human-rights.html">人権</a>
+<a class="it" href="topic_gender-equality.html">男女共同参画</a>
+<a class="it" href="topic_multicultural-coexistence.html">多文化共生</a>
+<a class="it" href="topic_international-exchange.html">国際交流</a>
+<a class="it" href="topic_peace-security.html">平和と安全保障</a>
+</div></details>
+<details><summary>行政・財政<span class="cnt">13</span></summary><div class="sub">
+<a class="it" href="topic_comprehensive-plan.html">総合計画</a>
+<a class="it" href="topic_political-stance.html">首長の政治姿勢</a>
+<a class="it" href="topic_fiscal-management.html">財政運営</a>
+<a class="it" href="topic_taxes.html">税</a>
+<a class="it" href="topic_furusato-tax.html">ふるさと納税</a>
+<a class="it" href="topic_administrative-reform.html">行政改革</a>
+<a class="it" href="topic_administrative-organization.html">行政の体制</a>
+<a class="it" href="topic_digital-government.html">行政のデジタル化</a>
+<a class="it" href="topic_private-sector-use.html">民間の活用</a>
+<a class="it" href="topic_public-facilities.html">公共施設</a>
+<a class="it" href="topic_local-government-framework.html">自治体の枠組み</a>
+<a class="it" href="topic_citizen-participation.html">住民参加</a>
+<a class="it" href="topic_public-works-procurement.html">公共工事の発注</a>
+</div></details>
+</div>
+</nav>
+<div class="main">
+<div class="crumb"><button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="目次をひらく"><svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg></button>車座プロジェクト / <a href="index.html">話題の地図</a> / <b>地域の自治組織</b></div>
+<noscript><p class="noscript">期間・年度などの切り替えには JavaScript を使います。JavaScript が無効の時は、それぞれ最初に選ばれている内容だけを表示しています。<a href="#side">目次をひらく</a></p></noscript>
+<main class="page" id="main">
+<h1 class="page-title">地域の自治組織</h1>
+<p class="lead">自治会・町内会・地域の運営組織</p><p class="dvname">区分：地域・人口</p>
+
+<svg class="map-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><path id="shape-32201" d="M512.4,148.5L506.1,139.1L506.1,135.5L507.7,133.2L507.2,129.5L503.1,130.4L497.7,127.5L496.1,129.2L493.9,127.8L493.0,129.9L494.1,131.5L491.0,133.6L488.2,130.3L477.2,131.5L469.0,128.2L466.9,131.1L465.6,128.7L463.8,129.3L462.5,133.0L458.9,130.8L457.2,126.6L454.8,130.8L447.2,129.2L448.2,126.8L446.7,123.8L445.2,124.1L444.5,119.1L449.2,116.9L451.9,113.0L464.6,102.8L466.1,98.1L457.7,88.4L454.8,68.6L459.9,67.1L461.1,65.1L462.8,66.9L467.9,67.5L473.3,65.5L479.5,66.9L480.5,61.6L479.4,62.7L478.4,61.0L477.7,62.6L478.8,59.7L478.0,55.4L479.4,54.1L482.7,55.9L481.8,53.6L486.0,54.9L486.1,53.0L489.6,54.5L489.2,56.4L490.4,55.1L492.6,57.2L494.7,55.4L499.9,56.9L501.2,54.9L499.1,51.0L500.2,49.3L501.2,50.4L501.2,48.4L504.4,47.4L504.5,49.7L507.2,50.0L507.9,49.0L506.6,47.5L511.5,45.3L511.7,42.0L507.1,39.4L509.4,39.6L511.4,37.5L514.0,40.3L514.7,36.7L523.5,39.3L525.3,38.5L522.3,35.1L525.3,34.0L523.6,33.6L523.5,30.4L520.5,30.2L520.6,28.5L525.5,27.9L525.3,30.6L530.3,30.7L531.5,34.4L530.4,34.5L532.8,37.7L535.1,40.2L536.4,38.4L540.4,37.8L540.8,38.9L537.0,40.3L540.6,43.9L540.9,46.9L544.6,47.6L545.7,45.8L546.2,47.1L547.7,46.1L546.3,44.9L548.1,42.0L549.3,42.3L550.1,46.0L554.9,43.3L556.5,45.7L559.3,46.3L557.3,41.8L558.9,38.4L561.0,39.8L560.4,43.9L561.3,42.7L566.4,44.2L568.0,42.7L567.1,40.5L568.2,40.4L568.3,37.8L569.5,39.5L574.8,38.9L571.4,40.5L571.0,42.7L575.2,41.5L575.4,43.0L578.3,42.8L580.8,40.4L581.7,41.6L580.3,42.8L582.4,43.1L583.5,40.6L585.8,41.9L587.5,39.0L591.2,42.3L591.1,39.7L594.8,41.2L596.1,39.4L597.6,42.6L598.4,40.9L600.0,42.5L601.0,40.2L604.0,43.2L608.0,44.1L601.5,48.3L601.4,46.2L601.3,48.1L585.7,49.3L578.3,52.2L570.1,52.8L562.5,58.3L561.6,62.4L570.1,82.1L556.8,91.2L559.0,103.7L555.6,109.3L557.0,110.5L554.6,112.5L555.6,116.6L549.2,123.9L540.6,127.5L536.5,133.8L528.0,136.3L522.5,140.5L519.8,144.9L513.7,149.1L512.4,148.5ZM535.0,34.1L534.8,35.3L532.7,34.0L534.7,31.3L536.4,31.5L535.0,34.1Z"/><path id="shape-32202" d="M173.3,421.8L169.8,422.9L166.8,419.7L157.9,425.7L153.3,425.2L151.7,422.7L150.0,423.8L149.1,421.7L146.1,422.1L141.6,419.5L140.9,422.0L142.6,424.9L135.5,427.7L129.6,419.5L127.3,422.5L124.4,421.0L122.1,422.7L121.9,421.1L118.9,421.5L116.0,419.0L113.4,419.9L112.6,416.0L109.2,417.5L107.2,410.4L105.3,412.2L103.7,411.3L103.4,406.3L99.2,404.3L93.2,404.1L90.1,401.9L89.5,397.4L90.9,394.5L95.9,395.6L96.8,393.9L96.3,395.5L97.2,395.2L98.0,391.1L102.7,386.1L100.2,388.9L101.1,392.1L103.2,391.3L104.6,388.2L106.1,388.9L108.9,386.9L109.4,383.2L111.4,381.3L110.8,379.1L112.3,377.9L111.7,376.5L124.6,371.0L126.1,365.0L130.8,363.1L133.5,358.1L130.5,354.6L133.4,352.9L135.8,351.6L136.2,354.0L136.0,352.0L139.2,350.6L138.3,349.0L140.5,349.3L141.1,347.4L145.4,348.8L143.1,351.3L148.6,351.5L149.7,349.4L147.6,349.2L147.4,346.8L149.4,346.5L148.3,342.4L148.9,344.4L151.0,343.5L150.2,342.2L151.8,342.9L151.3,341.2L152.4,343.6L153.6,343.0L151.1,337.2L153.3,335.8L156.2,337.2L156.4,334.2L157.9,334.2L156.0,333.9L155.2,335.9L153.7,333.3L159.0,328.1L158.7,325.8L162.1,324.1L164.8,325.3L167.4,321.8L166.0,319.2L168.8,316.0L170.6,316.8L180.3,311.2L181.4,312.0L180.0,313.7L182.0,318.8L185.2,318.3L185.0,316.7L187.6,318.9L190.6,318.9L192.8,318.2L194.6,314.7L195.8,315.3L198.8,319.2L197.0,326.6L202.3,329.5L204.5,329.1L205.5,331.1L209.1,332.6L213.5,324.6L213.4,321.5L218.3,323.2L218.8,330.9L221.6,331.2L223.5,335.0L221.2,338.6L222.0,341.2L224.3,338.0L227.3,339.3L228.2,336.0L232.8,335.8L236.9,340.6L239.5,341.1L240.3,345.4L247.7,350.9L250.8,356.6L255.1,358.1L260.4,356.2L265.8,358.3L265.7,361.5L270.3,367.6L269.0,370.5L269.4,375.1L266.8,378.9L266.7,386.0L261.2,383.3L248.8,388.2L245.0,386.6L242.3,383.1L238.7,386.8L235.8,394.1L229.5,391.1L229.1,388.2L227.4,387.3L228.7,384.2L225.7,384.5L222.0,380.7L215.9,380.8L214.3,383.0L216.2,384.3L215.9,391.3L209.5,397.1L210.2,399.3L208.5,401.3L209.4,402.6L208.4,406.2L204.0,408.2L201.4,406.5L196.5,413.1L192.5,411.7L191.0,414.2L179.9,420.8L179.9,423.1L177.3,424.8L175.0,424.5L175.1,422.4L173.3,421.8ZM149.2,339.8L148.4,337.8L150.9,338.0L150.9,340.4L149.2,339.8Z"/><path id="shape-32203" d="M378.1,221.5L372.1,217.9L369.1,219.8L369.1,213.0L362.8,201.9L359.6,203.1L360.2,206.5L356.4,205.8L354.6,202.8L348.6,201.4L348.2,199.0L345.3,199.1L338.5,192.7L337.9,190.5L339.5,186.1L336.3,174.8L350.6,171.0L355.4,167.8L364.9,154.9L370.2,141.0L372.2,130.4L371.4,118.5L370.0,116.9L368.3,117.7L369.2,116.6L361.3,111.0L353.5,110.1L355.1,103.2L360.2,104.3L360.1,102.8L362.4,102.4L360.3,99.8L363.4,101.4L363.4,99.9L363.7,101.0L366.6,100.3L366.3,98.3L367.2,99.9L368.7,98.3L368.8,100.9L368.9,99.2L369.9,100.4L369.4,98.7L372.3,97.0L373.7,97.3L373.5,99.1L375.4,98.6L376.1,100.2L377.0,99.1L375.8,95.3L381.8,96.6L384.8,99.9L389.8,97.3L397.0,97.3L398.2,95.2L400.6,97.1L402.7,93.2L398.9,91.5L398.5,93.1L398.4,91.0L391.0,86.9L417.7,81.2L418.0,79.0L422.2,75.2L426.7,75.2L428.9,71.6L431.9,72.8L437.8,69.4L439.4,70.7L441.5,68.0L445.3,69.4L454.8,68.6L457.7,88.4L466.1,98.1L464.6,102.8L451.9,113.0L449.2,116.9L444.5,119.1L445.2,124.1L446.7,123.8L448.2,126.8L446.1,131.2L448.6,132.9L443.9,134.0L440.6,138.7L442.6,142.9L440.3,144.7L443.4,148.5L442.2,151.7L436.8,154.4L436.0,153.2L434.8,155.3L432.1,154.1L430.7,156.8L432.2,158.0L432.8,163.1L422.2,162.9L421.2,163.9L423.0,166.9L418.3,168.0L417.2,170.9L415.9,170.7L412.5,180.0L415.1,182.8L414.7,186.1L410.8,188.7L408.9,193.3L404.4,195.4L404.0,199.2L405.5,199.9L404.5,206.6L401.8,208.1L399.2,214.3L396.3,214.4L394.7,217.7L396.1,220.4L388.5,219.1L385.2,221.0L384.9,223.7L382.4,222.9L379.5,224.4L377.7,223.5L378.1,221.5Z"/><path id="shape-32204" d="M173.5,479.7L170.8,481.8L171.1,484.5L169.3,488.8L164.3,492.2L158.5,499.9L147.0,503.1L145.8,509.7L141.3,515.6L147.0,517.0L149.7,520.0L148.8,524.4L152.9,530.9L148.1,530.8L146.2,528.0L142.4,527.6L134.0,531.0L130.8,534.4L130.4,537.0L126.4,538.5L124.4,536.5L126.3,528.5L122.3,527.7L118.8,529.3L116.2,527.6L117.5,523.8L115.6,520.9L115.9,514.2L112.9,509.6L109.2,509.8L107.3,512.9L103.9,512.4L99.6,511.1L93.8,505.7L94.9,500.7L93.5,496.4L101.3,488.3L99.6,484.7L99.0,486.5L96.7,486.4L97.0,483.4L99.8,481.4L96.2,478.6L92.7,479.2L92.9,472.8L91.5,471.6L86.7,474.2L84.3,473.0L81.9,474.9L80.5,474.1L80.6,478.2L77.5,478.7L79.0,482.1L77.3,485.8L75.0,483.4L71.2,483.9L67.1,481.9L65.1,479.8L66.3,478.2L65.3,477.2L61.1,482.3L58.2,478.4L55.6,477.7L53.1,479.8L51.9,478.1L51.3,480.1L46.8,481.4L42.7,479.9L44.2,482.5L42.4,485.3L37.3,486.0L33.7,489.4L29.6,487.1L28.4,484.7L29.3,481.6L26.8,479.8L26.2,466.4L22.0,466.6L17.7,463.1L19.8,450.5L17.8,450.7L17.9,447.5L15.5,447.1L15.9,444.3L13.8,441.8L15.4,440.5L16.2,436.4L16.3,438.2L21.0,440.2L27.8,438.1L28.6,439.7L31.0,439.4L56.9,432.6L69.4,426.1L74.8,421.7L75.4,417.9L78.0,418.0L81.4,413.5L80.7,410.4L82.7,408.7L80.6,407.7L79.2,403.5L82.6,401.4L87.4,402.9L88.7,401.8L87.9,400.0L93.2,404.1L99.2,404.3L103.4,406.3L103.7,411.3L105.3,412.2L107.2,410.4L109.2,417.5L112.6,416.0L113.4,419.9L116.0,419.0L118.9,421.5L121.9,421.1L122.0,422.7L124.4,421.0L127.3,422.5L129.6,419.5L135.5,427.7L142.6,424.9L140.9,422.0L141.6,419.5L146.1,422.1L149.1,421.7L150.0,423.8L151.7,422.7L153.3,425.2L158.4,425.7L161.9,422.1L168.0,419.8L169.8,422.9L172.2,421.4L175.1,422.4L175.0,428.3L179.5,431.7L185.4,431.4L186.7,435.5L184.1,437.4L177.7,450.9L174.3,453.8L175.4,459.4L170.2,466.8L170.6,471.5L175.0,474.3L173.1,477.0L173.5,479.7ZM66.5,367.7L70.9,367.9L69.8,369.0L66.5,367.7Z"/><path id="shape-32205" d="M266.7,295.9L260.0,289.5L258.6,285.5L259.7,280.5L256.9,278.5L256.9,275.3L252.6,272.7L250.5,273.5L246.5,269.3L245.2,272.3L241.6,266.5L243.2,262.6L246.7,261.2L245.2,256.2L248.4,252.1L253.0,254.5L250.7,252.8L251.4,252.0L250.1,251.5L251.9,250.9L250.1,249.9L253.5,249.7L253.5,248.3L254.3,249.5L255.2,246.7L256.4,248.2L258.1,245.9L257.2,245.1L260.3,244.4L259.8,241.6L262.1,242.5L261.6,240.6L264.0,240.7L263.0,239.5L266.8,239.3L268.8,237.1L269.7,233.5L266.1,230.4L269.4,230.5L270.4,226.4L272.6,225.5L272.3,227.0L274.1,224.9L273.3,220.9L274.3,221.4L275.4,218.1L278.8,217.0L277.7,215.4L278.5,213.9L280.8,214.2L279.2,210.8L283.4,211.2L290.8,207.3L296.4,202.6L297.0,199.2L304.1,196.5L304.2,193.2L309.8,193.9L311.9,190.0L318.9,188.1L319.7,183.4L336.1,174.7L339.5,186.1L337.9,190.5L338.5,192.7L345.3,199.1L348.2,199.0L348.6,201.4L354.6,202.8L356.4,205.8L360.2,206.5L359.6,203.1L362.8,201.9L366.7,206.9L369.1,213.0L369.1,219.8L367.1,219.8L363.5,228.5L358.8,230.3L355.6,234.8L363.3,240.0L364.6,242.8L369.4,241.7L371.2,243.5L368.1,247.9L369.9,250.0L366.9,255.1L360.6,255.0L356.3,251.7L353.2,255.1L349.8,255.5L348.7,254.0L350.6,247.6L346.9,243.6L345.4,243.3L344.6,245.5L341.0,242.2L335.8,243.3L333.4,241.9L331.2,243.3L326.4,240.6L322.3,245.3L320.8,244.4L316.4,250.8L313.2,250.3L309.5,253.4L306.0,251.4L304.0,252.7L303.9,256.4L301.1,258.9L303.0,262.1L299.6,262.1L303.5,266.8L303.0,269.6L299.9,273.3L299.2,279.4L294.1,282.4L294.0,287.8L289.5,284.9L286.0,284.8L286.7,286.9L284.3,288.0L281.4,285.5L279.8,287.2L276.5,286.9L272.7,291.0L268.6,291.4L266.7,295.9Z"/><path id="shape-32206" d="M544.6,199.3L542.3,201.6L536.8,202.7L528.6,200.3L527.0,196.4L528.8,189.6L525.5,188.6L522.9,184.5L516.3,184.6L515.3,182.1L516.3,178.5L513.4,171.9L514.0,166.9L512.2,164.8L513.1,163.0L512.0,159.8L513.7,157.9L512.5,150.7L520.0,144.7L523.9,139.4L528.0,136.3L536.5,133.8L540.6,127.5L549.2,123.9L553.9,118.6L555.6,116.5L555.1,110.9L557.0,110.5L555.6,109.3L559.0,103.7L556.8,91.2L570.1,82.1L588.2,97.8L601.5,104.5L606.1,114.8L606.0,120.1L603.2,124.0L607.2,129.7L605.0,130.0L604.1,133.4L601.1,133.3L596.9,140.6L596.7,149.7L597.8,151.3L595.6,153.8L600.8,160.9L598.1,166.0L601.0,170.5L602.1,176.6L595.3,179.8L591.8,179.1L589.5,181.1L581.4,180.1L577.8,184.4L573.8,186.1L570.4,185.0L566.5,188.2L555.5,191.4L544.6,199.3Z"/><path id="shape-32207" d="M221.5,339.0L223.5,335.0L221.6,331.2L218.8,330.9L218.3,323.2L213.4,321.5L213.5,324.6L209.2,332.6L205.5,331.1L204.5,329.1L202.3,329.5L197.0,326.6L198.8,319.2L195.8,315.3L194.6,314.7L192.8,318.2L190.6,318.9L187.6,318.9L185.0,316.7L185.2,318.3L182.0,318.8L180.0,313.7L183.0,305.2L187.3,304.1L196.4,297.8L198.1,294.5L209.3,284.6L209.8,281.5L209.7,284.1L211.6,283.5L213.0,278.6L212.5,281.2L219.7,277.5L223.1,278.4L228.3,276.7L234.3,272.1L238.0,271.8L241.7,266.8L245.2,272.3L246.6,269.3L250.5,273.5L252.6,272.7L256.9,275.3L256.9,278.5L259.6,280.4L258.6,285.5L261.3,292.1L265.1,293.0L268.9,299.0L268.2,305.3L277.5,307.4L281.9,305.4L283.1,308.9L286.4,310.7L286.9,314.0L288.5,310.6L291.5,310.8L294.5,313.1L296.3,317.5L287.5,319.4L283.1,327.4L280.4,328.0L272.8,323.1L267.1,323.7L264.6,320.5L261.2,321.6L257.8,327.4L250.6,330.7L251.3,332.3L246.9,330.3L247.1,331.8L244.3,333.4L245.2,335.2L240.3,335.6L240.7,338.0L238.8,340.0L239.6,341.2L236.9,340.6L232.8,335.8L228.2,336.0L227.3,339.3L224.3,338.0L222.2,341.2L221.5,339.0Z"/><path id="shape-32209" d="M400.0,243.7L397.6,245.2L394.6,240.9L386.3,240.0L387.0,236.9L385.2,235.4L385.3,231.6L381.4,228.7L382.7,225.3L381.6,223.7L384.9,223.7L385.2,221.0L388.5,219.1L396.1,220.4L394.7,217.7L396.3,214.4L399.2,214.3L401.8,208.1L404.5,206.6L405.5,199.9L404.0,199.2L404.4,195.4L408.9,193.3L410.8,188.7L414.7,186.1L415.1,182.8L412.5,180.0L415.9,170.7L417.2,170.9L418.3,168.0L423.0,166.9L421.2,163.9L422.2,162.9L432.8,163.1L432.2,158.0L430.7,156.8L432.1,154.1L434.8,155.3L436.0,153.2L436.8,154.4L442.2,151.7L443.4,148.5L440.3,144.7L442.6,142.9L440.6,138.7L443.9,134.0L448.5,133.0L446.1,131.2L447.6,129.4L454.8,130.8L457.1,126.6L458.9,130.8L462.5,133.0L463.8,129.3L465.6,128.7L466.9,131.1L469.0,128.2L477.2,131.5L488.2,130.3L491.0,133.6L494.1,131.5L493.6,127.9L496.1,129.2L497.7,127.5L503.1,130.4L507.2,129.5L506.4,139.3L509.0,144.9L513.3,149.3L512.5,150.7L513.7,157.9L511.8,160.9L513.0,162.9L512.5,165.8L514.0,166.9L513.4,171.9L516.3,178.5L515.3,182.1L516.3,184.6L508.7,187.1L501.3,185.0L496.4,187.2L486.7,184.5L481.9,186.4L475.3,185.8L475.1,189.3L476.4,190.1L475.1,193.6L475.6,195.5L477.5,195.4L477.4,198.5L472.8,199.7L472.2,204.1L469.2,206.4L470.9,215.8L468.6,218.5L471.8,224.4L463.0,229.5L459.7,229.5L455.8,226.7L453.0,230.6L453.6,233.6L457.4,235.7L457.2,237.8L452.7,240.7L450.8,248.9L443.9,249.9L439.1,254.3L432.7,246.3L428.4,249.4L422.5,248.9L420.7,237.1L413.9,237.4L408.9,240.2L406.2,245.6L400.0,243.7ZM477.7,190.9L479.8,191.5L479.8,193.8L477.7,190.9Z"/><path id="shape-32343" d="M526.0,258.4L523.6,257.9L520.9,260.7L511.8,259.2L508.3,264.4L501.8,265.0L499.0,261.0L495.7,260.5L495.1,256.4L491.1,255.3L489.8,252.2L486.5,250.4L483.5,252.0L482.5,256.8L480.6,258.5L471.8,261.9L466.0,258.1L463.1,259.6L462.2,257.9L457.1,257.1L452.7,249.2L451.0,248.7L452.7,240.7L457.2,237.8L457.4,235.7L453.6,233.6L453.0,230.6L455.8,226.7L459.7,229.5L463.0,229.5L471.8,224.4L468.6,218.5L470.9,215.8L469.2,206.4L472.2,204.1L472.8,199.7L477.4,198.5L477.5,195.4L475.6,195.5L475.1,193.6L476.4,190.1L475.1,189.3L475.3,185.8L481.9,186.4L486.7,184.5L496.4,187.2L501.3,185.0L506.9,186.8L523.0,184.5L525.5,188.6L529.1,190.3L527.0,196.4L528.6,200.3L536.8,202.7L544.7,199.5L544.4,203.7L545.9,205.3L552.0,202.8L555.8,206.3L555.7,212.0L559.9,216.7L559.0,223.4L549.8,229.2L546.3,229.6L543.5,233.3L542.8,240.5L540.5,243.0L542.4,248.7L539.2,255.1L541.2,259.2L540.7,261.7L535.6,261.2L532.9,257.6L526.0,258.4Z"/><path id="shape-32386" d="M398.3,306.3L400.4,309.9L399.1,310.4L399.3,312.8L396.7,314.6L395.3,311.9L388.7,318.2L383.9,315.1L382.0,316.7L375.9,317.1L374.7,313.1L375.9,310.1L370.4,311.0L365.6,308.8L365.9,303.8L362.8,301.5L365.3,299.8L368.7,301.1L369.7,298.7L368.0,297.4L368.3,291.5L372.1,290.4L373.8,287.2L376.8,286.2L376.3,284.2L379.6,282.3L381.6,284.3L385.1,283.6L387.5,285.1L386.7,282.3L387.8,280.4L385.6,277.4L389.4,272.6L387.6,270.1L382.7,269.7L378.2,263.3L374.9,264.6L373.1,261.3L370.6,261.6L370.2,257.9L366.0,257.4L369.9,250.0L368.1,247.9L371.2,243.3L369.4,241.7L364.6,242.8L363.3,240.0L355.6,234.9L358.7,230.5L363.5,228.5L367.2,219.8L372.1,217.9L377.5,220.1L377.7,223.5L382.6,225.1L381.4,228.7L385.3,231.6L384.8,233.7L387.0,236.9L385.7,238.7L386.8,240.4L390.6,239.5L394.6,240.9L397.6,245.2L400.6,243.2L406.2,245.6L408.9,240.2L413.9,237.4L420.7,237.1L422.4,248.8L428.4,249.4L432.7,246.3L438.7,253.0L438.8,255.6L427.6,267.8L430.9,272.0L430.7,274.4L427.4,274.4L422.4,277.3L420.7,282.6L413.3,288.3L413.0,293.1L405.0,296.7L404.2,298.4L406.1,302.3L401.5,305.3L398.9,304.6L398.3,306.3Z"/><path id="shape-32441" d="M312.0,321.3L305.7,316.8L301.3,319.5L296.4,318.7L294.5,313.1L291.1,310.7L288.4,310.7L286.9,314.0L286.4,310.7L283.1,308.9L281.9,305.4L277.5,307.4L268.2,305.2L268.9,299.0L266.9,295.9L268.6,291.4L272.7,291.0L276.1,287.0L279.8,287.2L281.4,285.5L284.3,288.0L286.7,286.9L286.2,284.8L290.1,284.9L294.0,287.8L294.1,282.4L299.2,279.4L300.3,275.3L299.9,273.3L303.0,269.4L309.1,271.7L309.2,277.2L306.3,278.1L306.3,279.6L311.0,282.2L309.4,285.2L317.5,291.1L318.1,298.9L319.9,300.5L327.5,296.8L332.2,298.1L332.2,301.7L334.2,303.9L333.0,307.6L334.9,309.5L331.1,312.5L330.9,317.3L328.0,318.1L327.7,313.9L324.0,314.0L323.6,312.0L322.0,313.4L319.0,312.7L316.2,314.6L316.6,318.2L315.5,320.2L312.0,321.3Z"/><path id="shape-32448" d="M357.5,337.4L357.0,331.7L354.0,330.5L354.2,327.5L350.6,327.8L350.5,325.3L345.3,324.8L341.9,327.1L342.4,322.5L337.2,319.3L338.1,317.7L336.7,315.9L337.0,310.3L333.0,307.7L334.2,303.9L332.2,301.7L332.2,298.1L327.5,296.8L319.9,300.5L318.1,298.9L317.5,291.1L309.4,285.2L311.0,282.2L306.3,279.6L306.3,278.1L309.2,277.3L309.3,271.9L303.1,269.7L303.5,266.8L299.6,262.1L303.0,262.1L301.1,258.9L303.9,256.4L304.4,252.4L307.3,251.6L309.5,253.4L313.2,250.3L316.4,250.8L320.8,244.4L322.3,245.3L326.5,240.5L331.2,243.3L333.4,241.9L335.8,243.3L341.0,242.2L344.6,245.5L345.4,243.3L346.8,243.5L350.5,247.3L350.5,249.1L348.7,254.0L349.8,255.5L353.2,255.1L356.3,251.7L360.6,255.0L364.5,254.3L366.4,255.3L366.0,257.4L371.1,258.6L370.6,261.6L373.1,261.3L374.9,264.6L378.2,263.3L382.7,269.7L387.6,270.1L389.4,272.6L385.6,277.4L387.8,280.4L386.7,282.3L387.5,285.1L385.1,283.6L381.6,284.3L379.7,282.3L376.3,284.2L376.8,286.2L373.8,287.2L372.1,290.4L368.3,291.5L368.0,297.4L369.7,298.7L368.7,301.1L365.3,299.8L362.9,301.4L365.9,303.8L364.9,306.2L365.8,309.1L370.4,311.0L376.0,310.1L374.7,313.1L375.9,317.7L372.5,325.1L363.7,330.5L360.0,337.8L357.5,337.4Z"/><path id="shape-32449" d="M366.4,369.0L364.0,365.8L361.0,367.2L356.4,364.7L350.4,364.7L349.5,369.1L346.7,370.2L344.8,368.9L341.5,374.4L340.0,373.6L338.7,376.2L334.0,378.6L333.5,381.0L328.5,380.1L322.7,386.0L316.1,382.0L311.0,385.5L307.1,383.1L303.1,385.0L298.6,382.7L292.4,383.4L293.3,380.5L286.0,374.5L283.6,377.5L280.3,377.7L281.3,384.6L278.1,384.7L272.2,392.6L268.2,391.4L266.0,390.0L266.8,378.9L269.4,375.1L269.0,370.5L270.3,367.6L265.7,361.5L265.8,358.3L260.4,356.2L255.1,358.1L250.8,356.6L247.7,350.9L240.3,345.4L238.8,340.0L240.7,338.0L240.3,335.6L245.2,335.2L244.3,333.4L247.1,331.8L246.9,330.3L251.3,332.3L250.6,330.7L257.8,327.4L261.2,321.6L264.6,320.5L267.1,323.7L272.8,323.2L280.4,328.0L283.1,327.4L287.5,319.4L292.0,319.2L294.0,317.3L301.3,319.5L305.7,316.8L310.9,320.9L314.7,320.8L316.6,318.2L316.2,314.6L323.5,312.0L324.0,314.0L327.6,313.8L328.9,318.2L331.6,316.4L331.1,312.5L335.9,309.6L338.1,317.7L337.2,319.3L342.4,322.5L342.1,327.5L345.3,324.8L350.5,325.3L350.5,327.8L354.2,327.5L354.0,330.5L357.0,331.7L357.7,339.9L365.3,339.7L368.1,344.0L372.3,341.9L374.1,346.3L381.9,348.0L385.1,361.7L380.6,364.8L378.7,364.2L378.2,361.3L374.2,360.9L371.3,363.7L370.3,369.2L366.4,369.0Z"/><path id="shape-32501" d="M115.9,521.4L117.5,523.8L116.2,526.4L109.7,529.4L106.5,533.0L101.0,530.4L98.2,526.9L94.5,530.3L91.1,529.9L88.6,526.0L86.0,527.4L78.5,523.7L73.6,523.6L73.1,527.7L70.2,527.3L66.6,536.0L62.7,536.1L55.8,539.5L53.5,544.8L45.2,544.4L41.8,545.9L39.6,542.9L34.6,547.9L30.2,546.3L24.2,548.2L18.6,545.1L17.4,541.6L19.3,538.0L17.4,531.8L19.2,529.8L19.3,526.7L17.2,524.7L13.2,525.8L13.1,519.6L8.0,513.6L11.7,509.2L14.5,509.0L22.0,502.1L19.9,499.8L21.6,496.7L19.9,494.0L21.5,490.3L20.7,487.7L24.4,488.7L27.2,484.5L32.1,489.1L37.3,486.0L42.4,485.3L44.2,482.5L42.7,479.9L46.8,481.4L55.7,477.7L58.3,478.4L61.0,482.3L65.3,477.2L66.3,478.2L65.1,479.8L67.1,481.9L71.2,483.9L75.0,483.4L77.3,485.8L79.0,482.1L77.5,478.7L80.6,478.2L80.5,474.1L81.9,474.9L84.3,473.0L86.7,474.2L91.4,471.6L92.9,472.8L92.7,479.2L96.2,478.6L99.8,481.4L97.0,483.4L96.7,486.4L99.0,486.5L99.6,484.7L101.3,488.3L93.5,496.4L94.9,500.7L93.8,505.6L100.2,511.4L106.1,512.9L109.2,509.8L112.6,509.3L115.9,514.2L115.9,521.4Z"/><path id="shape-32505" d="M49.7,590.9L46.6,588.6L48.2,582.9L43.2,576.7L43.9,572.2L42.5,569.3L45.9,566.4L48.0,561.5L50.3,560.9L55.6,539.7L62.7,536.1L66.6,536.0L70.2,527.3L73.1,527.7L73.6,523.6L78.5,523.7L86.0,527.4L88.6,526.0L91.1,529.9L94.5,530.3L98.2,526.9L105.7,533.0L115.9,526.2L118.8,529.3L125.5,528.3L126.9,530.1L124.5,536.6L126.5,538.5L130.4,537.0L130.8,534.4L134.0,531.0L142.7,527.5L146.1,527.9L147.6,531.2L142.2,530.3L140.7,532.7L136.1,534.2L133.7,537.8L134.0,544.2L131.6,546.9L127.4,548.1L124.4,554.6L127.2,557.7L130.7,566.9L133.0,568.7L133.0,573.5L130.8,576.4L127.3,576.4L124.3,581.9L121.6,583.1L121.1,585.9L118.7,586.8L119.2,591.0L117.3,594.7L113.9,595.8L114.9,599.1L113.3,602.3L108.3,594.6L98.9,588.2L91.8,597.0L87.4,593.0L86.1,595.7L86.8,600.2L85.2,601.3L77.5,603.0L68.1,600.1L67.0,603.9L64.4,602.7L63.0,603.9L61.6,600.4L54.9,597.2L54.3,593.2L49.7,590.9Z"/><path id="shape-32525" d="M210.7,116.5L212.5,111.8L213.7,114.0L214.3,117.8L210.7,116.5ZM178.6,125.6L179.7,124.7L176.7,117.7L178.4,118.0L180.5,115.3L182.8,117.1L181.3,114.3L183.4,111.8L185.5,114.4L184.7,119.4L186.4,119.8L186.2,116.9L188.0,115.5L186.7,114.2L188.7,113.8L186.1,113.3L187.2,110.3L194.2,109.3L193.3,110.6L195.1,110.3L194.9,111.6L201.3,113.2L201.9,114.6L199.1,115.7L202.6,117.3L199.2,119.0L199.6,122.4L195.9,125.0L196.4,126.4L202.4,124.2L206.1,125.9L208.6,129.4L205.8,129.4L203.3,126.0L201.5,128.7L201.0,129.9L199.8,128.4L198.1,129.5L194.3,127.6L195.9,129.7L195.8,134.0L188.5,130.5L192.6,134.0L192.4,135.5L189.6,135.4L191.1,136.8L188.2,137.2L189.5,139.2L191.4,138.8L191.0,140.3L185.1,139.1L185.1,142.3L180.9,142.6L183.1,144.2L182.5,145.6L178.3,147.1L179.7,140.2L178.7,136.7L181.8,135.0L180.4,132.7L182.3,132.0L181.2,129.2L178.3,129.8L177.9,128.6L180.5,127.0L178.6,125.6Z"/><path id="shape-32526" d="M136.1,125.6L137.4,122.4L142.0,121.5L142.4,120.2L139.6,119.5L146.9,110.5L148.8,111.6L148.0,114.7L151.4,111.8L156.0,114.5L155.8,112.5L158.2,110.9L158.7,101.5L161.8,103.1L163.4,101.1L169.2,102.6L169.4,105.9L173.2,103.9L173.4,106.4L178.3,99.3L179.4,100.5L181.7,99.3L182.9,99.5L182.4,101.4L187.0,100.8L185.2,103.8L185.0,106.9L178.6,112.3L170.7,112.3L168.3,113.9L169.2,115.2L167.9,116.0L170.2,118.5L169.5,120.2L171.5,119.9L174.1,125.7L171.6,127.5L172.5,131.9L170.5,133.1L170.0,135.6L166.6,133.5L161.6,134.4L158.9,129.7L156.1,129.6L157.3,127.9L155.5,125.9L156.4,124.7L155.4,122.4L158.1,119.1L155.7,115.7L155.4,121.1L149.7,121.6L150.6,125.3L148.0,124.0L148.6,121.1L145.9,123.2L144.9,125.3L147.3,127.7L147.3,132.1L149.1,133.1L150.9,139.6L153.8,143.1L152.8,145.6L148.3,140.7L144.3,139.2L143.7,137.0L136.9,136.5L135.2,134.8L137.2,133.7L133.9,133.7L136.7,128.5L133.8,127.1L136.1,125.6Z"/><path id="shape-32527" d="M171.0,162.4L173.1,161.4L171.7,165.5L171.0,162.4ZM173.7,162.4L174.3,160.2L170.4,160.4L170.9,158.5L168.5,156.6L166.9,162.2L165.4,159.5L164.3,162.5L161.9,159.5L157.3,161.6L155.5,160.8L156.9,158.0L154.6,155.3L156.2,154.3L154.2,153.2L155.5,152.2L153.4,148.1L161.4,149.2L163.2,148.0L168.3,152.3L168.1,150.5L168.8,153.3L174.6,157.4L179.8,157.6L176.8,160.3L176.8,164.6L174.0,164.8L173.7,162.4Z"/><path id="shape-32528" d="M243.3,88.7L245.0,86.6L242.4,84.0L241.3,84.8L243.0,87.0L241.3,89.0L236.7,87.5L240.6,84.8L239.1,82.8L239.8,81.3L242.3,81.2L242.0,78.3L234.5,79.0L228.9,74.8L228.7,69.7L223.9,69.0L223.3,67.5L219.3,68.5L223.1,54.0L221.5,52.0L217.5,51.5L217.5,48.5L220.3,45.3L221.4,40.9L221.5,37.1L218.3,35.0L220.6,34.3L225.1,38.7L227.4,38.7L225.6,35.2L231.5,34.2L222.7,34.2L224.3,28.9L226.1,30.2L229.4,29.4L228.3,25.8L237.3,21.7L235.0,19.6L234.7,17.0L242.5,14.4L246.2,17.5L251.4,15.4L254.8,11.3L255.0,9.5L253.3,8.0L255.8,8.4L257.5,13.5L260.4,14.7L261.1,17.4L265.5,17.0L265.5,19.6L264.0,19.1L265.2,21.1L269.5,17.4L268.5,20.8L271.2,22.6L270.8,25.7L274.6,23.9L277.8,24.8L275.2,26.7L276.7,26.8L278.1,30.8L285.0,30.8L284.5,32.8L283.4,31.7L282.2,33.4L285.0,34.0L283.5,36.8L284.6,38.9L287.8,37.7L290.6,40.2L289.4,42.8L293.0,42.9L289.4,46.6L290.1,48.0L288.2,51.5L289.4,52.5L288.4,54.9L289.7,55.5L290.0,60.4L287.8,64.3L286.8,71.7L281.7,72.3L280.9,75.1L276.2,75.7L279.8,71.0L278.3,70.1L280.7,68.5L278.3,67.6L279.9,66.0L277.7,64.9L278.0,63.1L275.5,64.8L276.5,66.7L274.8,68.7L276.0,70.7L275.0,73.4L267.8,71.6L264.2,74.5L265.6,76.8L265.3,74.1L269.8,75.9L271.0,73.6L274.8,75.1L276.8,87.2L271.2,88.5L266.0,86.2L265.0,83.2L265.1,85.9L263.0,86.6L262.3,84.4L260.5,83.3L260.0,84.7L258.6,82.9L257.8,85.2L258.8,86.5L257.4,86.8L256.5,83.4L255.1,84.9L254.7,79.2L253.3,82.6L253.9,87.4L250.4,87.5L247.5,90.1L248.9,86.3L247.3,87.4L246.8,85.9L243.7,92.0L243.3,88.7ZM216.0,103.4L214.3,103.4L216.6,100.5L218.4,101.8L216.0,103.4Z"/><pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="#ffffff"/><rect width="6" height="18" fill="#c3c6cf"/></pattern><pattern id="mark-none-low" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><rect width="20" height="20" fill="#ffffff"/><rect width="3" height="20" fill="#2c3a70"/></pattern></defs></svg>
+<h2 id="s-period">期間ごとの広がり</h2>
+<ul class="legend">
+<li title="県全体の割合と比べて、統計的に有意に多い市町村です（片側 0.5%）。"><span class="sw f-more"></span>県全体より多い</li>
+<li title="県全体の割合と比べて、有意な差がない市町村です。"><span class="sw f-typical"></span>県全体並み</li>
+<li title="県全体の割合と比べて、統計的に有意に少ない市町村です（片側 0.5%）。"><span class="sw f-fewer"></span>県全体より少ない</li>
+<li title="この期間の論点に、この話題が付いていない市町村です。"><span class="sw f-none"></span>この期間に論点なし</li>
+<li title="この話題が付いていない市町村のうち、県全体と同じ割合ならほぼ付くはずの市町村です（付かない確率が 0.5% 以下）。"><span class="sw f-none-low"></span>論点なしで県全体より少ない</li>
+<li><span class="sw f-grey"></span>会議録のある年度が8割未満</li>
+<li><span class="sw f-unpub"></span>会議録を確認できない</li>
+</ul>
+<details class="how" id="how">
+<summary>地図の見方</summary>
+<p>判定は、県全体での割合と比べて、<a href="about.html#a-stat">統計的に有意</a>な差（片側 0.5%）があるときに「県全体より多い」「県全体より少ない」とし、有意な差がない（話題が付いている）ときは「県全体並み」とします。</p>
+<p>県全体は、色を塗った市町村の合計で、その市町村を含みます。</p>
+<p>「県全体並み」は、同じという意味ではありません。割合の小さい話題や論点の少ない町では違いが表れにくく、期間が長いほど論点が増えて、違いが表れやすくなります。</p>
+<p>論点は互いに独立ではないので、多い・少ないは、原因を示さない目安です。</p>
+<p>期待件数は、県全体と同じ割合で語られた場合の、計算上の件数で、区画を押す（選ぶ）と、件数とあわせて出ます。</p>
+</details>
+<div class="pgrid">
+<figure class="pcard" data-p="0"><figcaption><strong>4年</strong><span class="pk">県全体の割合：2.7%</span><span class="pt">令和4〜7年度・15市町村を塗っています</span></figcaption><svg class="pmap" viewBox="0 0 616 612" role="group" aria-label="地域の自治組織の地図（4年）"><rect class="inset" x="125.8" y="0" width="175.2" height="173.5"/><use href="#shape-32201" class="m f-typical" role="img" aria-label="松江市：県全体並み（論点1472件のうち42件。県全体と同じ割合で語られた場合は約39.9件）"><title>松江市：県全体並み（論点1472件のうち42件。県全体と同じ割合で語られた場合は約39.9件）</title></use><use href="#shape-32202" class="m f-typical" role="img" aria-label="浜田市：県全体並み（論点949件のうち19件。県全体と同じ割合で語られた場合は約25.7件）"><title>浜田市：県全体並み（論点949件のうち19件。県全体と同じ割合で語られた場合は約25.7件）</title></use><use href="#shape-32203" class="m f-typical" role="img" aria-label="出雲市：県全体並み（論点977件のうち23件。県全体と同じ割合で語られた場合は約26.5件）"><title>出雲市：県全体並み（論点977件のうち23件。県全体と同じ割合で語られた場合は約26.5件）</title></use><use href="#shape-32204" class="m f-typical" role="img" aria-label="益田市：県全体並み（論点519件のうち20件。県全体と同じ割合で語られた場合は約14.1件）"><title>益田市：県全体並み（論点519件のうち20件。県全体と同じ割合で語られた場合は約14.1件）</title></use><use href="#shape-32205" class="m f-typical" role="img" aria-label="大田市：県全体並み（論点337件のうち14件。県全体と同じ割合で語られた場合は約9.1件）"><title>大田市：県全体並み（論点337件のうち14件。県全体と同じ割合で語られた場合は約9.1件）</title></use><use href="#shape-32206" class="m f-typical" role="img" aria-label="安来市：県全体並み（論点584件のうち11件。県全体と同じ割合で語られた場合は約15.8件）"><title>安来市：県全体並み（論点584件のうち11件。県全体と同じ割合で語られた場合は約15.8件）</title></use><use href="#shape-32207" class="m f-typical" role="img" aria-label="江津市：県全体並み（論点394件のうち8件。県全体と同じ割合で語られた場合は約10.7件）"><title>江津市：県全体並み（論点394件のうち8件。県全体と同じ割合で語られた場合は約10.7件）</title></use><use href="#shape-32209" class="m f-typical" role="img" aria-label="雲南市：県全体並み（論点813件のうち27件。県全体と同じ割合で語られた場合は約22.1件）"><title>雲南市：県全体並み（論点813件のうち27件。県全体と同じ割合で語られた場合は約22.1件）</title></use><use href="#shape-32343" class="m f-typical" role="img" aria-label="奥出雲町：県全体並み（論点539件のうち18件。県全体と同じ割合で語られた場合は約14.6件）"><title>奥出雲町：県全体並み（論点539件のうち18件。県全体と同じ割合で語られた場合は約14.6件）</title></use><use href="#shape-32386" class="m f-typical" role="img" aria-label="飯南町：県全体並み（論点253件のうち2件。県全体と同じ割合で語られた場合は約6.9件）"><title>飯南町：県全体並み（論点253件のうち2件。県全体と同じ割合で語られた場合は約6.9件）</title></use><use href="#shape-32441" class="m f-typical" role="img" aria-label="川本町：県全体並み（論点154件のうち8件。県全体と同じ割合で語られた場合は約4.2件）"><title>川本町：県全体並み（論点154件のうち8件。県全体と同じ割合で語られた場合は約4.2件）</title></use><use href="#shape-32448" class="m f-typical" role="img" aria-label="美郷町：県全体並み（論点229件のうち4件。県全体と同じ割合で語られた場合は約6.2件）"><title>美郷町：県全体並み（論点229件のうち4件。県全体と同じ割合で語られた場合は約6.2件）</title></use><use href="#shape-32449" class="m f-typical" role="img" aria-label="邑南町：県全体並み（論点360件のうち9件。県全体と同じ割合で語られた場合は約9.8件）"><title>邑南町：県全体並み（論点360件のうち9件。県全体と同じ割合で語られた場合は約9.8件）</title></use><use href="#shape-32501" class="m f-typical" role="img" aria-label="津和野町：県全体並み（論点225件のうち7件。県全体と同じ割合で語られた場合は約6.1件）"><title>津和野町：県全体並み（論点225件のうち7件。県全体と同じ割合で語られた場合は約6.1件）</title></use><use href="#shape-32505" class="m f-grey" role="img" aria-label="吉賀町：会議録のある年度が8割未満"><title>吉賀町：会議録のある年度が8割未満</title></use><use href="#shape-32525" class="m f-unpub" role="img" aria-label="海士町：会議録を確認できない"><title>海士町：会議録を確認できない</title></use><use href="#shape-32526" class="m f-unpub" role="img" aria-label="西ノ島町：会議録を確認できない"><title>西ノ島町：会議録を確認できない</title></use><use href="#shape-32527" class="m f-unpub" role="img" aria-label="知夫村：会議録を確認できない"><title>知夫村：会議録を確認できない</title></use><use href="#shape-32528" class="m f-typical" role="img" aria-label="隠岐の島町：県全体並み（論点269件のうち7件。県全体と同じ割合で語られた場合は約7.3件）"><title>隠岐の島町：県全体並み（論点269件のうち7件。県全体と同じ割合で語られた場合は約7.3件）</title></use><g class="lab"></g></svg><p class="pnote">灰色の市町村（吉賀町）は、会議録のある年度が期間の8割に満たないため、数えていません。</p><p class="pread" aria-live="polite"></p></figure>
+<figure class="pcard" data-p="1"><figcaption><strong>8年</strong><span class="pk">県全体の割合：2.9%</span><span class="pt">平成30年度〜令和7年度・15市町村を塗っています</span></figcaption><svg class="pmap" viewBox="0 0 616 612" role="group" aria-label="地域の自治組織の地図（8年）"><rect class="inset" x="125.8" y="0" width="175.2" height="173.5"/><use href="#shape-32201" class="m f-typical" role="img" aria-label="松江市：県全体並み（論点2887件のうち70件。県全体と同じ割合で語られた場合は約84.0件）"><title>松江市：県全体並み（論点2887件のうち70件。県全体と同じ割合で語られた場合は約84.0件）</title></use><use href="#shape-32202" class="m f-typical" role="img" aria-label="浜田市：県全体並み（論点2216件のうち83件。県全体と同じ割合で語られた場合は約64.5件）"><title>浜田市：県全体並み（論点2216件のうち83件。県全体と同じ割合で語られた場合は約64.5件）</title></use><use href="#shape-32203" class="m f-typical" role="img" aria-label="出雲市：県全体並み（論点1826件のうち49件。県全体と同じ割合で語られた場合は約53.2件）"><title>出雲市：県全体並み（論点1826件のうち49件。県全体と同じ割合で語られた場合は約53.2件）</title></use><use href="#shape-32205" class="m f-typical" role="img" aria-label="大田市：県全体並み（論点653件のうち20件。県全体と同じ割合で語られた場合は約19.0件）"><title>大田市：県全体並み（論点653件のうち20件。県全体と同じ割合で語られた場合は約19.0件）</title></use><use href="#shape-32206" class="m f-fewer" role="img" aria-label="安来市：県全体より少ない（論点1169件のうち19件。県全体と同じ割合で語られた場合は約34.0件）"><title>安来市：県全体より少ない（論点1169件のうち19件。県全体と同じ割合で語られた場合は約34.0件）</title></use><use href="#shape-32207" class="m f-typical" role="img" aria-label="江津市：県全体並み（論点735件のうち15件。県全体と同じ割合で語られた場合は約21.4件）"><title>江津市：県全体並み（論点735件のうち15件。県全体と同じ割合で語られた場合は約21.4件）</title></use><use href="#shape-32209" class="m f-typical" role="img" aria-label="雲南市：県全体並み（論点1709件のうち64件。県全体と同じ割合で語られた場合は約49.8件）"><title>雲南市：県全体並み（論点1709件のうち64件。県全体と同じ割合で語られた場合は約49.8件）</title></use><use href="#shape-32343" class="m f-typical" role="img" aria-label="奥出雲町：県全体並み（論点1053件のうち30件。県全体と同じ割合で語られた場合は約30.7件）"><title>奥出雲町：県全体並み（論点1053件のうち30件。県全体と同じ割合で語られた場合は約30.7件）</title></use><use href="#shape-32386" class="m f-fewer" role="img" aria-label="飯南町：県全体より少ない（論点356件のうち2件。県全体と同じ割合で語られた場合は約10.4件）会議録は7年度分です。"><title>飯南町：県全体より少ない（論点356件のうち2件。県全体と同じ割合で語られた場合は約10.4件）会議録は7年度分です。</title></use><use href="#shape-32441" class="m f-typical" role="img" aria-label="川本町：県全体並み（論点397件のうち15件。県全体と同じ割合で語られた場合は約11.6件）"><title>川本町：県全体並み（論点397件のうち15件。県全体と同じ割合で語られた場合は約11.6件）</title></use><use href="#shape-32448" class="m f-typical" role="img" aria-label="美郷町：県全体並み（論点501件のうち13件。県全体と同じ割合で語られた場合は約14.6件）"><title>美郷町：県全体並み（論点501件のうち13件。県全体と同じ割合で語られた場合は約14.6件）</title></use><use href="#shape-32449" class="m f-typical" role="img" aria-label="邑南町：県全体並み（論点678件のうち20件。県全体と同じ割合で語られた場合は約19.7件）"><title>邑南町：県全体並み（論点678件のうち20件。県全体と同じ割合で語られた場合は約19.7件）</title></use><use href="#shape-32501" class="m f-typical" role="img" aria-label="津和野町：県全体並み（論点670件のうち11件。県全体と同じ割合で語られた場合は約19.5件）"><title>津和野町：県全体並み（論点670件のうち11件。県全体と同じ割合で語られた場合は約19.5件）</title></use><use href="#shape-32505" class="m f-grey" role="img" aria-label="吉賀町：会議録のある年度が8割未満"><title>吉賀町：会議録のある年度が8割未満</title></use><use href="#shape-32525" class="m f-unpub" role="img" aria-label="海士町：会議録を確認できない"><title>海士町：会議録を確認できない</title></use><use href="#shape-32526" class="m f-unpub" role="img" aria-label="西ノ島町：会議録を確認できない"><title>西ノ島町：会議録を確認できない</title></use><use href="#shape-32527" class="m f-unpub" role="img" aria-label="知夫村：会議録を確認できない"><title>知夫村：会議録を確認できない</title></use><use href="#shape-32528" class="m f-typical" role="img" aria-label="隠岐の島町：県全体並み（論点534件のうち9件。県全体と同じ割合で語られた場合は約15.5件）"><title>隠岐の島町：県全体並み（論点534件のうち9件。県全体と同じ割合で語られた場合は約15.5件）</title></use><use href="#shape-32204" class="m f-more" role="img" aria-label="益田市：県全体より多い（論点1069件のうち59件。県全体と同じ割合で語られた場合は約31.1件）"><title>益田市：県全体より多い（論点1069件のうち59件。県全体と同じ割合で語られた場合は約31.1件）</title></use><g class="lab"></g></svg><p class="pnote">灰色の市町村（吉賀町）は、会議録のある年度が期間の8割に満たないため、数えていません。次の市町村は、一部の年度の会議録だけで数えています：飯南町（7年度分）。</p><p class="pread" aria-live="polite"></p></figure>
+<figure class="pcard" data-p="2"><figcaption><strong>20年</strong><span class="pk">県全体の割合：3.3%</span><span class="pt">平成18年度〜令和7年度・12市町村を塗っています</span></figcaption><svg class="pmap" viewBox="0 0 616 612" role="group" aria-label="地域の自治組織の地図（20年）"><rect class="inset" x="125.8" y="0" width="175.2" height="173.5"/><use href="#shape-32201" class="m f-fewer" role="img" aria-label="松江市：県全体より少ない（論点6715件のうち156件。県全体と同じ割合で語られた場合は約224.0件）"><title>松江市：県全体より少ない（論点6715件のうち156件。県全体と同じ割合で語られた場合は約224.0件）</title></use><use href="#shape-32203" class="m f-fewer" role="img" aria-label="出雲市：県全体より少ない（論点4820件のうち124件。県全体と同じ割合で語られた場合は約160.8件）"><title>出雲市：県全体より少ない（論点4820件のうち124件。県全体と同じ割合で語られた場合は約160.8件）</title></use><use href="#shape-32205" class="m f-typical" role="img" aria-label="大田市：県全体並み（論点1708件のうち47件。県全体と同じ割合で語られた場合は約57.0件）"><title>大田市：県全体並み（論点1708件のうち47件。県全体と同じ割合で語られた場合は約57.0件）</title></use><use href="#shape-32206" class="m f-fewer" role="img" aria-label="安来市：県全体より少ない（論点3369件のうち63件。県全体と同じ割合で語られた場合は約112.4件）"><title>安来市：県全体より少ない（論点3369件のうち63件。県全体と同じ割合で語られた場合は約112.4件）</title></use><use href="#shape-32207" class="m f-typical" role="img" aria-label="江津市：県全体並み（論点2023件のうち63件。県全体と同じ割合で語られた場合は約67.5件）"><title>江津市：県全体並み（論点2023件のうち63件。県全体と同じ割合で語られた場合は約67.5件）</title></use><use href="#shape-32343" class="m f-typical" role="img" aria-label="奥出雲町：県全体並み（論点2015件のうち66件。県全体と同じ割合で語られた場合は約67.2件）会議録は17年度分です。"><title>奥出雲町：県全体並み（論点2015件のうち66件。県全体と同じ割合で語られた場合は約67.2件）会議録は17年度分です。</title></use><use href="#shape-32386" class="m f-grey" role="img" aria-label="飯南町：会議録のある年度が8割未満"><title>飯南町：会議録のある年度が8割未満</title></use><use href="#shape-32441" class="m f-grey" role="img" aria-label="川本町：会議録のある年度が8割未満"><title>川本町：会議録のある年度が8割未満</title></use><use href="#shape-32448" class="m f-grey" role="img" aria-label="美郷町：会議録のある年度が8割未満"><title>美郷町：会議録のある年度が8割未満</title></use><use href="#shape-32449" class="m f-typical" role="img" aria-label="邑南町：県全体並み（論点1586件のうち66件。県全体と同じ割合で語られた場合は約52.9件）会議録は19年度分です。"><title>邑南町：県全体並み（論点1586件のうち66件。県全体と同じ割合で語られた場合は約52.9件）会議録は19年度分です。</title></use><use href="#shape-32501" class="m f-typical" role="img" aria-label="津和野町：県全体並み（論点2222件のうち68件。県全体と同じ割合で語られた場合は約74.1件）"><title>津和野町：県全体並み（論点2222件のうち68件。県全体と同じ割合で語られた場合は約74.1件）</title></use><use href="#shape-32505" class="m f-grey" role="img" aria-label="吉賀町：会議録のある年度が8割未満"><title>吉賀町：会議録のある年度が8割未満</title></use><use href="#shape-32525" class="m f-unpub" role="img" aria-label="海士町：会議録を確認できない"><title>海士町：会議録を確認できない</title></use><use href="#shape-32526" class="m f-unpub" role="img" aria-label="西ノ島町：会議録を確認できない"><title>西ノ島町：会議録を確認できない</title></use><use href="#shape-32527" class="m f-unpub" role="img" aria-label="知夫村：会議録を確認できない"><title>知夫村：会議録を確認できない</title></use><use href="#shape-32528" class="m f-fewer" role="img" aria-label="隠岐の島町：県全体より少ない（論点1030件のうち17件。県全体と同じ割合で語られた場合は約34.4件）会議録は17年度分です。"><title>隠岐の島町：県全体より少ない（論点1030件のうち17件。県全体と同じ割合で語られた場合は約34.4件）会議録は17年度分です。</title></use><use href="#shape-32202" class="m f-more" role="img" aria-label="浜田市：県全体より多い（論点5363件のうち232件。県全体と同じ割合で語られた場合は約178.9件）"><title>浜田市：県全体より多い（論点5363件のうち232件。県全体と同じ割合で語られた場合は約178.9件）</title></use><use href="#shape-32204" class="m f-more" role="img" aria-label="益田市：県全体より多い（論点2789件のうち153件。県全体と同じ割合で語られた場合は約93.0件）会議録は19年度分です。"><title>益田市：県全体より多い（論点2789件のうち153件。県全体と同じ割合で語られた場合は約93.0件）会議録は19年度分です。</title></use><use href="#shape-32209" class="m f-more" role="img" aria-label="雲南市：県全体より多い（論点4557件のうち219件。県全体と同じ割合で語られた場合は約152.0件）"><title>雲南市：県全体より多い（論点4557件のうち219件。県全体と同じ割合で語られた場合は約152.0件）</title></use><g class="lab"></g></svg><p class="pnote">灰色の市町村（飯南町・川本町・美郷町・吉賀町）は、会議録のある年度が期間の8割に満たないため、数えていません。次の市町村は、一部の年度の会議録だけで数えています：益田市（19年度分）・奥出雲町（17年度分）・邑南町（19年度分）・隠岐の島町（17年度分）。</p><p class="pread" aria-live="polite"></p></figure>
+</div>
+
+<h2 id="s-year">年度ごとの広がり</h2>
+<p>年度ごとの地図は、判定ではなく、論点があったかどうかだけを示します。棒を押すと、その年度の地図に変わります。棒の高さは、その年度に会議録のある全市町村の論点のうち、この話題が付いた論点の割合で、全年度で同じ尺度です。棒の下の数は、その年度に会議録のある市町村の数です。</p>
+<ul class="legend">
+<li><span class="sw y-has"></span>この話題の論点があった</li>
+<li><span class="sw f-none"></span>この話題の論点が無かった</li>
+<li><span class="sw f-grey"></span>この年度の会議録なし</li>
+<li><span class="sw f-unpub"></span>会議録を確認できない</li>
+</ul>
+<p class="wscope">「一部の会議のみ」の印は、その年度の会議録が、一部の会議のものだけであることを表します。</p>
+<noscript><p class="caution">年度の切り替えと再生には JavaScript が要ります。いまは令和7年度を表示しています。</p></noscript>
+<div class="ywrap">
+<div><svg class="ymap" viewBox="0 0 616 612" role="group" aria-label="地域の自治組織の地図（令和7年度）"><rect class="inset" x="125.8" y="0" width="175.2" height="173.5"/><use href="#shape-32501" class="m f-none" role="img" aria-label="津和野町：この話題の論点が無かった（論点24件）"><title>津和野町：この話題の論点が無かった（論点24件）</title></use><use href="#shape-32505" class="m f-grey" role="img" aria-label="吉賀町：この年度の会議録なし"><title>吉賀町：この年度の会議録なし</title></use><use href="#shape-32525" class="m f-unpub" role="img" aria-label="海士町：会議録を確認できない"><title>海士町：会議録を確認できない</title></use><use href="#shape-32526" class="m f-unpub" role="img" aria-label="西ノ島町：会議録を確認できない"><title>西ノ島町：会議録を確認できない</title></use><use href="#shape-32527" class="m f-unpub" role="img" aria-label="知夫村：会議録を確認できない"><title>知夫村：会議録を確認できない</title></use><use href="#shape-32201" class="m y-has" role="img" aria-label="松江市：この話題の論点があった（論点345件のうち11件）"><title>松江市：この話題の論点があった（論点345件のうち11件）</title></use><use href="#shape-32202" class="m y-has" role="img" aria-label="浜田市：この話題の論点があった（論点295件のうち4件）"><title>浜田市：この話題の論点があった（論点295件のうち4件）</title></use><use href="#shape-32203" class="m y-has" role="img" aria-label="出雲市：この話題の論点があった（論点336件のうち12件）"><title>出雲市：この話題の論点があった（論点336件のうち12件）</title></use><use href="#shape-32204" class="m y-has" role="img" aria-label="益田市：この話題の論点があった（論点126件のうち1件）"><title>益田市：この話題の論点があった（論点126件のうち1件）</title></use><use href="#shape-32205" class="m y-has" role="img" aria-label="大田市：この話題の論点があった（論点75件のうち2件）"><title>大田市：この話題の論点があった（論点75件のうち2件）</title></use><use href="#shape-32206" class="m y-has" role="img" aria-label="安来市：この話題の論点があった（論点150件のうち4件）"><title>安来市：この話題の論点があった（論点150件のうち4件）</title></use><use href="#shape-32207" class="m y-has" role="img" aria-label="江津市：この話題の論点があった（論点85件のうち4件）"><title>江津市：この話題の論点があった（論点85件のうち4件）</title></use><use href="#shape-32209" class="m y-has" role="img" aria-label="雲南市：この話題の論点があった（論点185件のうち4件）"><title>雲南市：この話題の論点があった（論点185件のうち4件）</title></use><use href="#shape-32343" class="m y-has" role="img" aria-label="奥出雲町：この話題の論点があった（論点129件のうち4件）"><title>奥出雲町：この話題の論点があった（論点129件のうち4件）</title></use><use href="#shape-32386" class="m y-has" role="img" aria-label="飯南町：この話題の論点があった（論点61件のうち2件）"><title>飯南町：この話題の論点があった（論点61件のうち2件）</title></use><use href="#shape-32441" class="m y-has" role="img" aria-label="川本町：この話題の論点があった（論点35件のうち2件）"><title>川本町：この話題の論点があった（論点35件のうち2件）</title></use><use href="#shape-32448" class="m y-has" role="img" aria-label="美郷町：この話題の論点があった（論点68件のうち3件）"><title>美郷町：この話題の論点があった（論点68件のうち3件）</title></use><use href="#shape-32449" class="m y-has" role="img" aria-label="邑南町：この話題の論点があった（論点72件のうち3件）"><title>邑南町：この話題の論点があった（論点72件のうち3件）</title></use><use href="#shape-32528" class="m y-has" role="img" aria-label="隠岐の島町：この話題の論点があった（論点89件のうち5件）"><title>隠岐の島町：この話題の論点があった（論点89件のうち5件）</title></use><g class="lab"></g></svg><p class="pread" id="yread" aria-live="polite"></p></div>
+<div class="ybox">
+<div class="ynow"><span id="ynow">令和7年度</span><span class="ytag" id="ytag">一部の会議のみ</span></div>
+<p class="ynote" id="ynote">川本町・津和野町は、この年度の会議録が、一部の会議のものだけです。</p>
+<p class="ycount" id="ycount">この年度の割合：2.9%（会議録のある15市町村の合計）</p>
+<div class="ctl"><button type="button" id="prev" disabled>前の年度</button><button type="button" id="next" disabled>次の年度</button><button type="button" id="play" class="play" disabled>再生</button></div>
+</div>
+</div>
+<div class="ybars" id="ybars" role="group" aria-label="年度を選ぶ"><button type="button" class="ybar" data-y="0" aria-pressed="false" aria-label="平成16年度（一部の会議のみ）：この年度の割合：4.6%（会議録のある1市町村の合計）" disabled><span class="col"><span class="val" style="height:90.9%"></span></span><span class="yl">H16</span><span class="num">1</span></button><button type="button" class="ybar" data-y="1" aria-pressed="false" aria-label="平成17年度（一部の会議のみ）：この年度の割合：3.5%（会議録のある5市町村の合計）" disabled><span class="col"><span class="val" style="height:68.4%"></span></span><span class="yl">H17</span><span class="num">5</span></button><button type="button" class="ybar" data-y="2" aria-pressed="false" aria-label="平成18年度：この年度の割合：2.8%（会議録のある8市町村の合計）" disabled><span class="col"><span class="val" style="height:55%"></span></span><span class="yl">H18</span><span class="num">8</span></button><button type="button" class="ybar" data-y="3" aria-pressed="false" aria-label="平成19年度（一部の会議のみ）：この年度の割合：2.7%（会議録のある10市町村の合計）" disabled><span class="col"><span class="val" style="height:52.5%"></span></span><span class="yl">H19</span><span class="num">10</span></button><button type="button" class="ybar" data-y="4" aria-pressed="false" aria-label="平成20年度：この年度の割合：3.0%（会議録のある10市町村の合計）" disabled><span class="col"><span class="val" style="height:58.5%"></span></span><span class="yl">H20</span><span class="num">10</span></button><button type="button" class="ybar" data-y="5" aria-pressed="false" aria-label="平成21年度（一部の会議のみ）：この年度の割合：3.0%（会議録のある12市町村の合計）" disabled><span class="col"><span class="val" style="height:58.8%"></span></span><span class="yl">H21</span><span class="num">12</span></button><button type="button" class="ybar" data-y="6" aria-pressed="false" aria-label="平成22年度：この年度の割合：4.1%（会議録のある12市町村の合計）" disabled><span class="col"><span class="val" style="height:81.3%"></span></span><span class="yl">H22</span><span class="num">12</span></button><button type="button" class="ybar" data-y="7" aria-pressed="false" aria-label="平成23年度：この年度の割合：2.4%（会議録のある12市町村の合計）" disabled><span class="col"><span class="val" style="height:46.9%"></span></span><span class="yl">H23</span><span class="num">12</span></button><button type="button" class="ybar" data-y="8" aria-pressed="false" aria-label="平成24年度：この年度の割合：3.5%（会議録のある13市町村の合計）" disabled><span class="col"><span class="val" style="height:68.3%"></span></span><span class="yl">H24</span><span class="num">13</span></button><button type="button" class="ybar" data-y="9" aria-pressed="false" aria-label="平成25年度（一部の会議のみ）：この年度の割合：3.9%（会議録のある14市町村の合計）" disabled><span class="col"><span class="val" style="height:76.7%"></span></span><span class="yl">H25</span><span class="num">14</span></button><button type="button" class="ybar" data-y="10" aria-pressed="false" aria-label="平成26年度：この年度の割合：5.1%（会議録のある14市町村の合計）" disabled><span class="col"><span class="val" style="height:100%"></span></span><span class="yl">H26</span><span class="num">14</span></button><button type="button" class="ybar" data-y="11" aria-pressed="false" aria-label="平成27年度：この年度の割合：4.3%（会議録のある14市町村の合計）" disabled><span class="col"><span class="val" style="height:84.4%"></span></span><span class="yl">H27</span><span class="num">14</span></button><button type="button" class="ybar" data-y="12" aria-pressed="false" aria-label="平成28年度：この年度の割合：4.0%（会議録のある14市町村の合計）" disabled><span class="col"><span class="val" style="height:78%"></span></span><span class="yl">H28</span><span class="num">14</span></button><button type="button" class="ybar" data-y="13" aria-pressed="false" aria-label="平成29年度：この年度の割合：3.8%（会議録のある14市町村の合計）" disabled><span class="col"><span class="val" style="height:74.4%"></span></span><span class="yl">H29</span><span class="num">14</span></button><button type="button" class="ybar" data-y="14" aria-pressed="false" aria-label="平成30年度：この年度の割合：3.5%（会議録のある14市町村の合計）" disabled><span class="col"><span class="val" style="height:69.3%"></span></span><span class="yl">H30</span><span class="num">14</span></button><button type="button" class="ybar" data-y="15" aria-pressed="false" aria-label="令和元年度（一部の会議のみ）：この年度の割合：3.3%（会議録のある16市町村の合計）" disabled><span class="col"><span class="val" style="height:64.6%"></span></span><span class="yl">R1</span><span class="num">16</span></button><button type="button" class="ybar" data-y="16" aria-pressed="false" aria-label="令和2年度：この年度の割合：2.7%（会議録のある16市町村の合計）" disabled><span class="col"><span class="val" style="height:54.1%"></span></span><span class="yl">R2</span><span class="num">16</span></button><button type="button" class="ybar" data-y="17" aria-pressed="false" aria-label="令和3年度：この年度の割合：2.8%（会議録のある16市町村の合計）" disabled><span class="col"><span class="val" style="height:56.1%"></span></span><span class="yl">R3</span><span class="num">16</span></button><button type="button" class="ybar" data-y="18" aria-pressed="false" aria-label="令和4年度：この年度の割合：2.4%（会議録のある16市町村の合計）" disabled><span class="col"><span class="val" style="height:47%"></span></span><span class="yl">R4</span><span class="num">16</span></button><button type="button" class="ybar" data-y="19" aria-pressed="false" aria-label="令和5年度：この年度の割合：2.7%（会議録のある16市町村の合計）" disabled><span class="col"><span class="val" style="height:53.8%"></span></span><span class="yl">R5</span><span class="num">16</span></button><button type="button" class="ybar" data-y="20" aria-pressed="false" aria-label="令和6年度（一部の会議のみ）：この年度の割合：2.7%（会議録のある16市町村の合計）" disabled><span class="col"><span class="val" style="height:52.6%"></span></span><span class="yl">R6</span><span class="num">16</span></button><button type="button" class="ybar" data-y="21" aria-pressed="true" aria-label="令和7年度（一部の会議のみ）：この年度の割合：2.9%（会議録のある15市町村の合計）" disabled><span class="col"><span class="val" style="height:57.1%"></span></span><span class="yl">R7</span><span class="num">15</span></button><button type="button" class="ybar" data-y="22" aria-pressed="false" aria-label="令和8年度（一部の会議のみ）：この年度の割合：2.6%（会議録のある13市町村の合計）" disabled><span class="col"><span class="val" style="height:51.8%"></span></span><span class="yl">R8</span><span class="num">13</span></button></div>
+<div class="era"><span>平成16年度</span><span>令和8年度</span></div>
+
+<h2 id="s-words">市町村の言葉</h2>
+<p>市町村を選ぶと、その市町村の議会がこの話題で多く使っている言葉に絞れます。同じ話題でも、何をめぐる議論かは市町村ごとに違います。</p>
+<noscript><p class="caution">市町村での絞り込みには JavaScript が要ります。いまはすべての市町村の言葉を、見出しの下にまとめています。見出しを押すと開きます。</p></noscript>
+<div class="chips" id="chips" role="group" aria-label="市町村を選ぶ">
+<button type="button" class="chip" data-all="1" aria-pressed="true" disabled>すべて</button><button type="button" class="chip" data-c="0" aria-pressed="false" disabled>松江市</button><button type="button" class="chip" data-c="1" aria-pressed="false" disabled>浜田市</button><button type="button" class="chip" data-c="2" aria-pressed="false" disabled>出雲市</button><button type="button" class="chip" data-c="3" aria-pressed="false" disabled>益田市</button><button type="button" class="chip" data-c="4" aria-pressed="false" disabled>大田市</button><button type="button" class="chip" data-c="5" aria-pressed="false" disabled>安来市</button><button type="button" class="chip" data-c="6" aria-pressed="false" disabled>江津市</button><button type="button" class="chip" data-c="7" aria-pressed="false" disabled>雲南市</button><button type="button" class="chip" data-c="8" aria-pressed="false" disabled>奥出雲町</button><button type="button" class="chip" data-c="9" aria-pressed="false" disabled>飯南町</button><button type="button" class="chip" data-c="10" aria-pressed="false" disabled>川本町</button><button type="button" class="chip" data-c="11" aria-pressed="false" disabled>美郷町</button><button type="button" class="chip" data-c="12" aria-pressed="false" disabled>邑南町</button><button type="button" class="chip" data-c="13" aria-pressed="false" disabled>津和野町</button><button type="button" class="chip" data-c="14" aria-pressed="false" disabled>吉賀町</button><button type="button" class="chip" data-c="15" aria-pressed="false" disabled>隠岐の島町</button><button type="button" class="chip" aria-pressed="false" aria-disabled="true" title="会議録を確認できない" disabled>海士町</button><button type="button" class="chip" aria-pressed="false" aria-disabled="true" title="会議録を確認できない" disabled>西ノ島町</button><button type="button" class="chip" aria-pressed="false" aria-disabled="true" title="会議録を確認できない" disabled>知夫村</button></div>
+<p class="wnote">インターネットで会議録を確認できていない市町村（海士町・西ノ島町・知夫村）は選べません。</p>
+<div id="words">
+<details class="wbox" data-c="0"><summary><h3>松江市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">111件</span></li><li class="word">町内会<span class="n">55件</span></li><li class="word">地域協議会<span class="n">35件</span></li><li class="word">住民自治<span class="n">10件</span></li><li class="word">地域コミュニティー<span class="n">7件</span></li><li class="word">自治組織<span class="n">1件</span></li><li class="word loc">地域自主組織<span class="n">1件</span><span class="tag">この土地の呼び名</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成17年度〜令和8年度・22年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="1"><summary><h3>浜田市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word loc">自治区制度<span class="n">106件</span><span class="tag">この土地の呼び名</span></li><li class="word">地域協議会<span class="n">67件</span></li><li class="word">自治会<span class="n">64件</span></li><li class="word">町内会<span class="n">38件</span></li><li class="word">住民自治<span class="n">26件</span></li><li class="word">自治組織<span class="n">3件</span></li><li class="word">地域運営組織<span class="n">2件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成17年度〜令和8年度・22年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="2"><summary><h3>出雲市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">88件</span></li><li class="word">地域協議会<span class="n">27件</span></li><li class="word">町内会<span class="n">22件</span></li><li class="word">住民自治<span class="n">7件</span></li><li class="word">自治組織<span class="n">3件</span></li><li class="word">地域コミュニティー<span class="n">2件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成17年度〜令和8年度・22年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="3"><summary><h3>益田市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">地域自治組織<span class="n">106件</span></li><li class="word">自治会<span class="n">28件</span></li><li class="word">自治組織<span class="n">16件</span></li><li class="word">地域協議会<span class="n">9件</span></li><li class="word">住民自治<span class="n">3件</span></li><li class="word">町内会<span class="n">1件</span></li><li class="word">地域運営組織<span class="n">1件</span></li><li class="word">地域コミュニティー<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成19年度〜令和8年度・20年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="4"><summary><h3>大田市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">35件</span></li><li class="word">地域運営組織<span class="n">7件</span></li><li class="word">地域協議会<span class="n">5件</span></li><li class="word">地域自治組織<span class="n">1件</span></li><li class="word">町内会<span class="n">1件</span></li><li class="word">住民自治<span class="n">1件</span></li><li class="word">地域コミュニティー<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成18年度〜令和8年度・21年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="5"><summary><h3>安来市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">54件</span></li><li class="word">地域コミュニティー<span class="n">5件</span></li><li class="word">地域協議会<span class="n">3件</span></li><li class="word">住民自治<span class="n">3件</span></li><li class="word">地域運営組織<span class="n">2件</span></li><li class="word">地域自治組織<span class="n">1件</span></li><li class="word">町内会<span class="n">1件</span></li><li class="word loc">地域自主組織<span class="n">1件</span><span class="tag">この土地の呼び名</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成17年度〜令和8年度・22年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="6"><summary><h3>江津市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">32件</span></li><li class="word">地域コミュニティー<span class="n">13件</span></li><li class="word">地域コミュニティ組織<span class="n">8件</span></li><li class="word">地域コミュニティ事業<span class="n">5件</span></li><li class="word">地域協議会<span class="n">4件</span></li><li class="word">コミュニティ組織<span class="n">4件</span></li><li class="word">自治組織<span class="n">1件</span></li><li class="word">住民自治<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成18年度〜令和8年度・21年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="7"><summary><h3>雲南市の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word loc">地域自主組織<span class="n">154件</span><span class="tag">この土地の呼び名</span></li><li class="word">自治会<span class="n">100件</span></li><li class="word">地域協議会<span class="n">5件</span></li><li class="word">住民自治<span class="n">4件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成16年度〜令和8年度・23年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="8"><summary><h3>奥出雲町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">60件</span></li><li class="word">地域運営組織<span class="n">4件</span></li><li class="word">住民自治<span class="n">2件</span></li><li class="word">地域コミュニティー<span class="n">2件</span></li><li class="word loc">地域自主組織<span class="n">2件</span><span class="tag">この土地の呼び名</span></li><li class="word">地域協議会<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成21年度〜令和8年度・18年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="9"><summary><h3>飯南町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">2件</span></li><li class="word">自治組織<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（令和元年度〜令和8年度・8年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="10"><summary><h3>川本町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">28件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成24年度〜令和7年度・14年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="11"><summary><h3>美郷町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">25件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成25年度〜令和8年度・14年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="12"><summary><h3>邑南町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">55件</span></li><li class="word">地域運営組織<span class="n">9件</span></li><li class="word">地域協議会<span class="n">2件</span></li><li class="word">地域コミュニティー<span class="n">2件</span></li><li class="word">地域自治組織<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成19年度〜令和8年度・20年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="13"><summary><h3>津和野町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">60件</span></li><li class="word">町内会<span class="n">5件</span></li><li class="word">住民自治<span class="n">4件</span></li><li class="word">地域協議会<span class="n">2件</span></li><li class="word">自治組織<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成18年度〜令和7年度・20年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="14"><summary><h3>吉賀町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">15件</span></li><li class="word">住民自治<span class="n">3件</span></li><li class="word">地域運営組織<span class="n">1件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（令和元年度〜令和6年度・6年度分）で数えていて、地図の期間とは別です。</p></details>
+<details class="wbox" data-c="15"><summary><h3>隠岐の島町の「地域の自治組織」</h3></summary>
+<ul class="wlist"><li class="word">自治会<span class="n">12件</span></li><li class="word">地域協議会<span class="n">5件</span></li></ul>
+<p class="wscope">数字は、その言葉が出てくる論点の数です。会議録のある全期間（平成21年度〜令和8年度・18年度分）で数えていて、地図の期間とは別です。</p></details>
+</div>
+
+<p class="src">地図は『<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">国土数値情報（行政区域データ）</a>』（国土交通省）をもとに加工して作成しました。国土数値情報の原典表示によると、原典は国土地理院「数値地図（国土基本情報）」です。 隠岐の町村は、位置を本土の側へ寄せて描いています（破線の枠の中）。 <a href="about.html">この地図について</a></p>
+<script type="application/json" id="topic-page-data">{"cities":["松江市","浜田市","出雲市","益田市","大田市","安来市","江津市","雲南市","奥出雲町","飯南町","川本町","美郷町","邑南町","津和野町","吉賀町","隠岐の島町"],"shapes":["shape-32201","shape-32202","shape-32203","shape-32204","shape-32205","shape-32206","shape-32207","shape-32209","shape-32343","shape-32386","shape-32441","shape-32448","shape-32449","shape-32501","shape-32505","shape-32528"],"classes":{"y":"y-has","n":"f-none",".":"f-grey"},"years":[{"label":"平成16年度","partial":true,"note":"雲南市は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：4.6%（会議録のある1市町村の合計）"},{"label":"平成17年度","partial":true,"note":"浜田市・安来市は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：3.5%（会議録のある5市町村の合計）"},{"label":"平成18年度","partial":false,"note":"","count":"この年度の割合：2.8%（会議録のある8市町村の合計）"},{"label":"平成19年度","partial":true,"note":"益田市・邑南町は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：2.7%（会議録のある10市町村の合計）"},{"label":"平成20年度","partial":false,"note":"","count":"この年度の割合：3.0%（会議録のある10市町村の合計）"},{"label":"平成21年度","partial":true,"note":"隠岐の島町は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：3.0%（会議録のある12市町村の合計）"},{"label":"平成22年度","partial":false,"note":"","count":"この年度の割合：4.1%（会議録のある12市町村の合計）"},{"label":"平成23年度","partial":false,"note":"","count":"この年度の割合：2.4%（会議録のある12市町村の合計）"},{"label":"平成24年度","partial":false,"note":"","count":"この年度の割合：3.5%（会議録のある13市町村の合計）"},{"label":"平成25年度","partial":true,"note":"美郷町は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：3.9%（会議録のある14市町村の合計）"},{"label":"平成26年度","partial":false,"note":"","count":"この年度の割合：5.1%（会議録のある14市町村の合計）"},{"label":"平成27年度","partial":false,"note":"","count":"この年度の割合：4.3%（会議録のある14市町村の合計）"},{"label":"平成28年度","partial":false,"note":"","count":"この年度の割合：4.0%（会議録のある14市町村の合計）"},{"label":"平成29年度","partial":false,"note":"","count":"この年度の割合：3.8%（会議録のある14市町村の合計）"},{"label":"平成30年度","partial":false,"note":"","count":"この年度の割合：3.5%（会議録のある14市町村の合計）"},{"label":"令和元年度","partial":true,"note":"飯南町・吉賀町は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：3.3%（会議録のある16市町村の合計）"},{"label":"令和2年度","partial":false,"note":"","count":"この年度の割合：2.7%（会議録のある16市町村の合計）"},{"label":"令和3年度","partial":false,"note":"","count":"この年度の割合：2.8%（会議録のある16市町村の合計）"},{"label":"令和4年度","partial":false,"note":"","count":"この年度の割合：2.4%（会議録のある16市町村の合計）"},{"label":"令和5年度","partial":false,"note":"","count":"この年度の割合：2.7%（会議録のある16市町村の合計）"},{"label":"令和6年度","partial":true,"note":"吉賀町は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：2.7%（会議録のある16市町村の合計）"},{"label":"令和7年度","partial":true,"note":"川本町・津和野町は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：2.9%（会議録のある15市町村の合計）"},{"label":"令和8年度","partial":true,"note":"松江市・浜田市・出雲市・益田市・大田市・安来市・江津市・雲南市・奥出雲町・飯南町・美郷町・邑南町・隠岐の島町は、この年度の会議録が、一部の会議のものだけです。","count":"この年度の割合：2.6%（会議録のある13市町村の合計）"}],"default_year":21,"states":[".yyyyyyyyyyyyyyyyyyyyyy",".yyyyyyyyyyyyyyyyyyyyyy",".yyyyyyyyyyyyyyyyyyyyyy","...yyyyyyyyyyyyyyyyyyyy","..ynnyyynyyyyyynnyyyyyy",".yyyyyyyyynyyyyyyyyyyyy","..yyyyyyyyyyyyyyyyynyyn","yyyyyyyyyyyyyyyyyyyyyyy",".....yyyyyyyyyyyyyyyyyy","...............nnnnnnyn","........ynyyyyyyyyyyyy.",".........nyyyyyyynnnyyn","...nyyyyyyyyyyyyyyyyyyy","..yyyyyyyyyyyyynyyyyyn.","...............yyyyyy..",".....ynnnyyynyyynnynyyn"],"counts":[[0,14,13,7,7,3,8,6,4,7,8,9,7,7,11,4,4,9,8,15,8,11,7],[0,7,7,9,8,13,13,7,16,10,27,19,11,9,22,20,10,12,8,3,4,4,4],[0,12,2,8,2,11,9,9,3,10,6,5,5,5,3,11,5,7,4,3,4,12,2],[0,0,0,1,2,4,2,6,4,13,25,18,8,11,9,9,10,11,8,6,5,1,2],[0,0,1,0,0,2,4,1,0,2,5,3,4,5,3,0,0,3,5,2,5,2,1],[0,1,3,2,7,3,9,1,1,2,0,2,4,10,2,4,1,1,1,5,1,4,1],[0,0,1,8,4,1,4,4,5,4,7,3,4,3,1,3,2,1,1,0,3,4,0],[8,10,13,11,13,10,12,6,16,13,16,12,19,14,8,7,10,12,7,6,10,4,3],[0,0,0,0,0,5,3,1,2,4,2,5,6,8,6,1,1,4,1,6,7,4,2],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0],[0,0,0,0,0,0,0,0,6,0,1,1,3,2,1,2,3,1,1,3,2,2,0],[0,0,0,0,0,0,0,0,0,0,3,3,3,3,4,3,2,0,0,0,1,3,0],[0,0,0,0,7,4,3,1,8,9,6,2,5,1,4,2,2,3,1,3,2,3,1],[0,0,5,2,4,5,8,5,7,6,3,2,5,5,2,0,1,1,1,5,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,3,4,4,1,1,0,0],[0,0,0,0,0,1,0,0,0,2,1,3,0,1,1,1,0,0,1,0,1,5,0]],"points":[[0,376,367,326,315,295,290,300,296,311,328,306,311,383,347,367,294,407,367,392,368,345,148],[0,98,188,223,229,168,220,278,266,236,342,322,339,336,345,372,272,278,217,204,233,295,177],[0,335,219,248,222,340,239,302,255,300,240,198,186,245,209,185,147,308,210,244,187,336,115],[0,0,0,99,159,155,169,170,217,184,176,141,146,104,133,134,135,148,138,119,136,126,50],[0,0,104,90,68,92,90,89,70,89,96,84,102,81,88,75,85,68,86,96,80,75,26],[0,69,118,116,173,240,168,195,229,217,196,194,167,187,166,149,112,158,138,149,147,150,56],[0,0,144,225,118,131,72,68,83,59,99,90,98,101,95,93,78,75,93,95,121,85,48],[171,372,296,302,294,252,168,202,213,209,192,236,248,236,233,238,204,221,232,204,192,185,85],[0,0,0,0,0,117,84,77,91,123,115,94,112,149,151,132,86,145,129,132,149,129,60],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,32,60,51,69,72,61,20],[0,0,0,0,0,0,0,0,39,34,39,33,62,35,66,50,67,60,36,34,49,35,0],[0,0,0,0,0,0,0,0,0,18,48,43,72,72,67,61,75,69,61,60,40,68,13],[0,0,0,23,85,95,93,78,87,113,89,81,89,75,73,47,90,108,110,88,90,72,21],[0,0,154,124,131,116,145,140,141,132,123,112,109,125,122,119,98,106,92,59,50,24,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64,95,110,84,88,59,0,0],[0,0,0,0,0,48,54,45,59,52,55,69,51,63,63,68,67,67,62,62,56,89,44]],"texts":{"state":{"y":"{city}：この話題の論点があった（論点{total}件のうち{count}件）","n":"{city}：この話題の論点が無かった（論点{total}件）",".":"{city}：この年度の会議録なし"},"map_label":"地域の自治組織の地図（{year}）","play":"再生","stop":"止める"},"interval":900}</script>
+
+</main>
+<footer class="foot">
+<p>話題の地図 — 車座プロジェクト ／ <a href="about.html">この地図について</a></p>
+<p>本ページは会議録データの分類・集計結果です。分析的な判断は含まれていません。</p>
+<p><a href="https://github.com/yakumo-factory/kurumaza-pages/issues" target="_blank" rel="noopener">ご意見・ご感想はこちら</a></p>
+</footer>
+</div>
+</div>
+<script>
+/* Shell script of the cross-municipality topic map pages (task 3.4).
+   Copied from the menu and section-TOC parts of the council shell script (templates/council/v9/base.html):
+   the council script bundles tabs and switches that cannot be cut out, so the two parts this shell
+   needs are copied here. Without JS the static markup stands (the phone menu opens through the
+   noscript note's link to #side). */
+(function () {
+  "use strict";
+  var doc = document;
+  /* Maps keyed by attribute values have no prototype, so a key such as "constructor"
+     never resolves to an inherited member. */
+  function dict() { return Object.create(null); }
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+  /* ---- phone menu: .menu toggles .side.open with aria-expanded (2.8). At phone width the
+     closed sidebar is only moved off screen, so it is made inert: out of the tab order and
+     away from assistive tech until opened (2.10). Without JS nothing is inert. ---- */
+  var side = doc.getElementById("side");
+  var menu = doc.querySelector(".crumb .menu");
+  var phone = window.matchMedia ? window.matchMedia("(max-width:640px)") : null;
+  function sync() {
+    if (!side) { return; }
+    side.inert = !!(phone && phone.matches) && !side.classList.contains("open");
+  }
+  /* A sidebar that is the URL's target is shown by CSS (.side:target, the no-JS way in).
+     Closing it drops the target without moving the page, so it never stays shown but inert. */
+  function untarget() {
+    if (!side.matches(":target")) { return; }
+    var x = window.scrollX, y = window.scrollY;
+    location.replace("#");
+    window.scrollTo(x, y);
+  }
+  function setMenu(opened) {
+    if (!side || !menu) { return; }
+    side.classList.toggle("open", opened);
+    menu.setAttribute("aria-expanded", opened ? "true" : "false");
+    if (!opened) { untarget(); }
+    sync();
+  }
+  if (side && menu) {
+    sync();
+    /* The script runs before the target is applied, so read the URL's fragment. */
+    if (location.hash === "#side") { setMenu(true); }
+    if (phone) {
+      if (phone.addEventListener) { phone.addEventListener("change", sync); }
+      else if (phone.addListener) { phone.addListener(sync); }
+    }
+    menu.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var opening = !side.classList.contains("open");
+      setMenu(opening);
+      if (opening) {
+        var first = side.querySelector("a[href]");
+        if (first) { first.focus(); }
+      }
+    });
+    doc.addEventListener("click", function (ev) {
+      if (side.classList.contains("open") && !side.contains(ev.target)) { setMenu(false); }
+    });
+    doc.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && side.classList.contains("open")) { setMenu(false); menu.focus(); }
+    });
+    each(side.querySelectorAll("a[href]"), function (a) {
+      a.addEventListener("click", function () { setMenu(false); });
+    });
+  }
+
+  /* ---- section TOC: mark the section in view, as the legacy shell does ---- */
+  var tocLinks = side ? side.querySelectorAll('.toc a[href^="#"]') : [];
+  var linkById = dict();
+  var sections = [];
+  function mark(link) {
+    each(tocLinks, function (a) { a.removeAttribute("aria-current"); });
+    link.setAttribute("aria-current", "location");
+  }
+  each(tocLinks, function (a) {
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var section = doc.getElementById(id);
+    if (!section) { return; }
+    linkById[id] = a;
+    sections.push(section);
+    a.addEventListener("click", function () { mark(a); });
+  });
+  if ("IntersectionObserver" in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      each(entries, function (en) {
+        if (en.isIntersecting && linkById[en.target.id]) { mark(linkById[en.target.id]); }
+      });
+    }, { rootMargin: "0px 0px -68% 0px", threshold: 0 });
+    each(sections, function (s) { spy.observe(s); });
+  }
+})();
+
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  var data = JSON.parse(doc.getElementById("topic-page-data").textContent);
+  var ymap = doc.querySelector(".ymap");
+  var lab = ymap.querySelector("g.lab");
+  var yread = doc.getElementById("yread");
+  var yopen = null;
+  var barButtons = doc.querySelectorAll(".ybar");
+  var chipButtons = doc.querySelectorAll(".chip");
+  var boxes = doc.querySelectorAll(".wbox");
+  var prev = doc.getElementById("prev");
+  var next = doc.getElementById("next");
+  var play = doc.getElementById("play");
+  var last = data.years.length - 1;
+  var year = data.default_year;
+  var timer = null;
+  var regionIndex = {};
+  var pmapLists = [];
+
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function fill(pattern, values) {
+    var out = pattern;
+    Object.keys(values).forEach(function (key) {
+      out = out.split("{" + key + "}").join(String(values[key]));
+    });
+    return out;
+  }
+  function regions(svg) {
+    var found = [];
+    each(svg.querySelectorAll("use.m"), function (u) {
+      var j = regionIndex[u.getAttribute("href")];
+      if (j !== undefined) { found[j] = u; }
+    });
+    return found;
+  }
+
+  function drawYear() {
+    var Y = data.years[year];
+    var has = [];
+    var rest = [];
+    var held = doc.activeElement;
+    regions(ymap).forEach(function (u, j) {
+      var state = data.states[j].charAt(year);
+      u.setAttribute("class", "m " + data.classes[state]);
+      u.querySelector("title").textContent = fill(data.texts.state[state], {
+        city: data.cities[j], total: data.points[j][year], count: data.counts[j][year]
+      });
+      u.setAttribute("aria-label", u.querySelector("title").textContent);
+      (state === "y" ? has : rest).push(u);
+    });
+    rest.concat(has).forEach(function (u) { u.parentNode.insertBefore(u, lab); });
+    if (held !== doc.activeElement && ymap.contains(held)) { held.focus({ preventScroll: true }); }
+    if (yopen !== null) { yread.textContent = yopen.querySelector("title").textContent; }
+    ymap.setAttribute("aria-label", fill(data.texts.map_label, { year: Y.label }));
+    doc.getElementById("ynow").textContent = Y.label;
+    doc.getElementById("ytag").hidden = !Y.partial;
+    doc.getElementById("ynote").textContent = Y.note;
+    doc.getElementById("ynote").hidden = Y.note === "";
+    doc.getElementById("ycount").textContent = Y.count;
+    each(barButtons, function (b, i) { b.setAttribute("aria-pressed", i === year ? "true" : "false"); });
+    prev.disabled = year === 0;
+    next.disabled = year === last;
+  }
+
+  function stop() {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+      play.textContent = data.texts.play;
+      yread.setAttribute("aria-live", "polite");
+      if (yopen !== null) {
+        yread.textContent = "";
+        setTimeout(function () {
+          if (yopen !== null && yread.textContent === "") { yread.textContent = yopen.querySelector("title").textContent; }
+        }, 0);
+      }
+    }
+  }
+
+  function showCity(value) {
+    pmapLists.forEach(function (list) {
+      list.forEach(function (u, k) { u.setAttribute("aria-pressed", String(k) === value ? "true" : "false"); });
+    });
+    each(boxes, function (box) {
+      box.hidden = value !== "" && box.getAttribute("data-c") !== value;
+      box.open = value !== "" && !box.hidden;
+    });
+    each(chipButtons, function (chip) {
+      var mine = chip.hasAttribute("data-all") ? "" : chip.getAttribute("data-c");
+      chip.setAttribute("aria-pressed", mine === value ? "true" : "false");
+    });
+  }
+
+  data.shapes.forEach(function (id, j) { regionIndex["#" + id] = j; });
+  each(barButtons, function (b, i) { b.addEventListener("click", function () { stop(); year = i; drawYear(); }); });
+  doc.getElementById("ybars").addEventListener("keydown", function (ev) {
+    var to = ev.key === "ArrowLeft" ? year - 1 : (ev.key === "ArrowRight" ? year + 1 : year);
+    if (to !== year && to >= 0 && to <= last) {
+      stop();
+      year = to;
+      drawYear();
+      barButtons[year].focus();
+      ev.preventDefault();
+    }
+  });
+  prev.addEventListener("click", function () { stop(); if (year > 0) { year -= 1; drawYear(); } });
+  next.addEventListener("click", function () { stop(); if (year < last) { year += 1; drawYear(); } });
+  play.addEventListener("click", function () {
+    if (timer !== null) { stop(); return; }
+    if (year >= last) { year = 0; drawYear(); }
+    play.textContent = data.texts.stop;
+    yread.setAttribute("aria-live", "off");
+    timer = setInterval(function () {
+      if (year >= last) { stop(); return; }
+      year += 1;
+      drawYear();
+      if (year >= last) { stop(); }
+    }, data.interval);
+  });
+  each(chipButtons, function (chip) {
+    if (chip.hasAttribute("data-all")) {
+      chip.addEventListener("click", function () { showCity(""); });
+    } else if (chip.hasAttribute("data-c")) {
+      chip.addEventListener("click", function () { showCity(chip.getAttribute("data-c")); });
+    }
+  });
+  function choose(readout, u) {
+    var j = regionIndex[u.getAttribute("href")];
+    readout.textContent = u.querySelector("title").textContent;
+    if (j !== undefined) { showCity(String(j)); }
+  }
+  function operate(svg, list, act, close) {
+    var active = 0;
+    list.forEach(function (u, k) {
+      u.setAttribute("role", "button");
+      u.setAttribute("tabindex", k === 0 ? "0" : "-1");
+      u.addEventListener("click", function () { act(u); });
+      u.addEventListener("focus", function () {
+        list[active].setAttribute("tabindex", "-1");
+        active = k;
+        u.setAttribute("tabindex", "0");
+      });
+      u.addEventListener("keydown", function (ev) {
+        var to = k;
+        if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { to = k + 1; }
+        else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { to = k - 1; }
+        else if (ev.key === "Home") { to = 0; }
+        else if (ev.key === "End") { to = list.length - 1; }
+        else if (ev.key === "Enter" || ev.key === " ") { act(u); ev.preventDefault(); return; }
+        else if (ev.key === "Escape") { close(); return; }
+        else { return; }
+        if (to >= 0 && to < list.length) { list[to].focus(); }
+        ev.preventDefault();
+      });
+    });
+  }
+  each(doc.querySelectorAll(".pmap"), function (svg) {
+    var readout = svg.parentNode.querySelector(".pread");
+    var list = regions(svg).filter(function (u) { return u; });
+    operate(svg, list, function (u) { choose(readout, u); }, function () { readout.textContent = ""; });
+    list.forEach(function (u) { u.setAttribute("aria-pressed", "false"); });
+    pmapLists.push(list);
+    each(svg.querySelectorAll("use.m"), function (u) {
+      if (list.indexOf(u) < 0) { u.addEventListener("click", function () { choose(readout, u); }); }
+    });
+  });
+  var yall = regions(ymap).filter(function (u) { return u; });
+  each(ymap.querySelectorAll("use.m"), function (u) { if (yall.indexOf(u) < 0) { yall.push(u); } });
+  operate(ymap, yall, function (u) { yopen = u; yread.textContent = u.querySelector("title").textContent; }, function () { yopen = null; yread.textContent = ""; });
+  doc.documentElement.setAttribute("data-js", "1");
+  each(doc.querySelectorAll(".ybar, .ctl button, .chip[data-c], .chip[data-all]"), function (el) { el.removeAttribute("disabled"); });
+  drawYear();
+})();
+</script>
+
+</body>
+</html>
