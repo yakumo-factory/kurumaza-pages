@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ページが見つかりません — 車座</title>
+</head>
+<body>
+<h1>ページが見つかりません</h1>
+<p>お探しの住所にページはありません。</p>
+<div id="notice" role="status" hidden>
+<p>これは古い版の住所です。5秒後に次のページへ移ります。</p>
+<p>移る先（すぐに移るには押してください）: <a id="destination" href="/kurumaza-pages/latest/"></a></p>
+</div>
+<p><a href="/kurumaza-pages/latest/">最新版の入口へ</a></p>
+<p><a href="https://github.com/yakumo-factory/kurumaza-pages#readme">公開しているものと過去の版の説明（GitHub）</a></p>
+<script type="application/json" id="towns">{"gotsu": "shimane", "hamada": "shimane", "iinan": "shimane", "izumo": "shimane", "kawamoto": "shimane", "kurayoshi": "tottori", "masuda": "shimane", "matsue": "shimane", "misato": "shimane", "oda": "shimane", "ohnan": "shimane", "okinoshima": "shimane", "okuizumo": "shimane", "tsuwano": "shimane", "unnan": "shimane", "yasugi": "shimane", "yonago": "tottori", "yoshika": "shimane"}</script>
+<script>
+(function () {
+  "use strict";
+  var LATEST = "/kurumaza-pages/latest/";
+  // Only addresses that start with a version number move on their own.
+  var match = /^\/kurumaza-pages\/v\d+\.\d+\.\d+(\/.*)?$/.exec(location.pathname);
+  if (!match) { return; }
+  var rest = (match[1] || "/").slice(1);
+  var towns = JSON.parse(document.getElementById("towns").textContent);
+
+  // Pages to try in order, all below LATEST. The top entrance is the fallback.
+  function candidates() {
+    if (!/^[A-Za-z0-9_.\/-]*$/.test(rest) || rest.indexOf("..") !== -1) { return []; }
+    var parts = rest.split("/");
+    var head = parts.shift();
+    var base, entrance;
+    if (head === "cross") {
+      base = LATEST + "cross/";
+      entrance = base + "index.html";
+    } else if (Object.prototype.hasOwnProperty.call(towns, head)) {
+      base = LATEST + towns[head] + "/" + head + "/";
+      entrance = base + "council/index.html";
+      if (parts.join("") === "") { return [entrance]; }
+    } else {
+      return [];
+    }
+    var page = base + parts.join("/");
+    // A trailing slash or a name without an extension means a directory.
+    if ((parts[parts.length - 1] || "").indexOf(".") === -1) {
+      page += (page.slice(-1) === "/" ? "" : "/") + "index.html";
+    }
+    return page === entrance ? [entrance] : [page, entrance];
+  }
+
+  function probe(url) {
+    return fetch(url, { method: "HEAD" }).then(
+      function (response) { return response.ok ? url : null; },
+      function () { return null; });
+  }
+
+  candidates().reduce(function (found, url) {
+    return found.then(function (hit) { return hit || probe(url); });
+  }, Promise.resolve(null)).then(function (hit) {
+    var destination = hit || LATEST;
+    var link = document.getElementById("destination");
+    link.href = destination;
+    link.textContent = location.origin + destination;
+    document.getElementById("notice").hidden = false;
+    setTimeout(function () { location.replace(destination); }, 5000);
+  });
+})();
+</script>
+</body>
+</html>
